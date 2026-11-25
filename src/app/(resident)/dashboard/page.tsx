@@ -15,7 +15,8 @@ import type { ReportStatus } from "@/types";
 const STATUSES = Object.keys(STATUS_META) as ReportStatus[];
 const ACTIVITY_TITLE: Record<ReportStatus, string> = {
   pending: "You submitted a report", under_review: "Moderator review started", approved: "Report approved",
-  in_progress: "Repair in progress", resolved: "Completion approved", rejected: "Report rejected",
+  in_progress: "Repair in progress", waiting_confirmation: "Repair evidence sent, waiting for confirmation",
+  resolved: "Completion approved", rejected: "Report rejected",
 };
 
 function greeting() {
@@ -56,7 +57,7 @@ export default function DashboardPage() {
         </Link>
       </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
+      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
         <div className="rounded-xl bg-ink p-4 text-white">
           <p className="flex items-center gap-2 text-small"><FileText className="size-4" aria-hidden /> My Reports</p>
           <p className="mt-2 text-3xl font-bold">{loading ? "–" : total}</p>

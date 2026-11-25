@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
+// @ts-ignore Next.js handles CSS imports at build time.
 import "./globals.css";
 
 const plex = IBM_Plex_Sans({

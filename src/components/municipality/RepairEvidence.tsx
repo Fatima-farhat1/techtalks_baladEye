@@ -57,17 +57,17 @@ export function RepairEvidence({ report, onUpdated }: { report: Report; onUpdate
       )}
       {!evidence && canSubmit && (
         <>
-          <p className="mt-3 text-sm font-normal text-muted">Upload a clear photo of the finished repair. A BaladEye moderator will compare it with the original photo.</p>
+          <p className="mt-3 text-sm font-normal text-muted">Upload a clear photo of the finished repair. A BaladEye admin will compare it with the original photo and confirm the repair.</p>
           <EvidenceForm report={report} onUpdated={onUpdated} />
         </>
       )}
 
       {evidence?.status === "pending" && (
-        <Notice variant="info" className="mt-4" title="Pending verification"
-          message={`Submitted ${formatDate(evidence.submittedAt)}. A BaladEye moderator is checking it. This is not an official municipal verification.`} />
+        <Notice variant="info" className="mt-4" title="Waiting for admin confirmation"
+          message={`Submitted ${formatDate(evidence.submittedAt)}. A BaladEye admin will compare the before and after photos and confirm the repair is fixed. This is not an official municipal verification.`} />
       )}
       {evidence?.status === "approved" && (
-        <Notice className="mt-4" title="Repair evidence approved" message="A BaladEye moderator approved the evidence and the report is marked Resolved." />
+        <Notice className="mt-4" title="Repair confirmed" message="A BaladEye admin confirmed the repair and the report is marked Resolved." />
       )}
       {evidence?.status === "rejected" && (
         <>

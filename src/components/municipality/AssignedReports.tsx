@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ClipboardList, MapPin } from "lucide-react";
+import { ClipboardList, FileText, MapPin } from "lucide-react";
 import { Button, buttonStyles, Card, CategoryIcon, EmptyState, ErrorMessage, LoadingState, StatusBadge } from "@/components/ui";
 import { ReportThumb } from "@/components/reports/ReportThumb";
 import { CATEGORY_META, STATUS_META } from "@/lib/constants";
@@ -10,10 +10,29 @@ import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Report, ReportStatus } from "@/types";
 
-// Statuses a municipality works with. Pending/rejected reports are never assigned.
-const FILTERS: ReportStatus[] = ["approved", "in_progress", "resolved"];
+// Statuses a municipality works with. Pending, under review and rejected reports are never assigned.
+const FILTERS: ReportStatus[] = ["approved", "in_progress", "waiting_confirmation", "resolved"];
 
 interface Props { reports: Report[] | null; loading: boolean; error: string | null; onRetry: () => void }
+
+function StatCard({ label, count, dot, active, dark, onClick }: { label: string; count: string | number; dot?: string; active: boolean; dark?: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button" aria-pressed={active} onClick={onClick}
+      className={cn(
+        "rounded-xl border p-4 text-left transition-shadow hover:shadow-sm",
+        dark ? "border-ink bg-ink text-white" : "border-line bg-white",
+        active && "ring-2 ring-ink ring-offset-2",
+      )}
+    >
+      <p className={cn("flex items-center gap-2 text-small", dark ? "text-white" : "text-muted")}>
+        {dark ? <FileText className="size-4" aria-hidden /> : <span className={cn("size-2 shrink-0 rounded-full", dot)} aria-hidden />}
+        {label}
+      </p>
+      <p className="mt-2 text-3xl font-bold">{count}</p>
+    </button>
+  );
+}
 
 export function AssignedReports({ reports, loading, error, onRetry }: Props) {
   const [filter, setFilter] = useState<ReportStatus | "all">("all");
@@ -22,19 +41,14 @@ export function AssignedReports({ reports, loading, error, onRetry }: Props) {
 
   return (
     <div>
-      <div role="group" aria-label="Filter by status" className="flex flex-wrap gap-2">
-        {(["all", ...FILTERS] as const).map((s) => (
-          <button
-            key={s} type="button" aria-pressed={filter === s} onClick={() => setFilter(s)}
-            className={cn("flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold", filter === s ? "border-ink bg-ink text-white" : "border-line bg-white hover:bg-paper")}
-          >
-            {s === "all" ? "All" : STATUS_META[s].label}
-            <span className={cn("rounded-full px-2 py-0.5 text-xs", filter === s ? "bg-white/20" : "bg-line/70")}>{count(s)}</span>
-          </button>
+      <div role="group" aria-label="Filter by status" className="grid grid-cols-2 gap-3 md:grid-cols-5">
+        <StatCard dark label="Assigned reports" count={loading ? "–" : count("all")} active={filter === "all"} onClick={() => setFilter("all")} />
+        {FILTERS.map((s) => (
+          <StatCard key={s} label={STATUS_META[s].label} dot={STATUS_META[s].dot} count={loading ? "–" : count(s)} active={filter === s} onClick={() => setFilter(s)} />
         ))}
       </div>
 
-      <div className="mt-5">
+      <div className="mt-6">
         {loading ? (
           <Card><LoadingState label="Loading assigned reports…" /></Card>
         ) : error ? (

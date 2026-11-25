@@ -8,6 +8,7 @@ import type { Report } from "@/types";
 const COPY: Partial<Record<Report["status"], string>> = {
   approved: "This report is approved and public. Mark it as In Progress when work begins.",
   in_progress: "Repair is in progress. When the work is done, submit after-repair evidence below.",
+  waiting_confirmation: "Repair evidence was sent. A BaladEye admin needs to confirm the repair before the report is marked Resolved.",
   resolved: "This report is resolved.",
 };
 

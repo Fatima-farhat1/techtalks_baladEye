@@ -4,7 +4,7 @@ import { formatShortDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ReportStatus, StatusHistoryEntry } from "@/types";
 
-const FLOW: ReportStatus[] = ["pending", "under_review", "approved", "in_progress", "resolved"];
+const FLOW: ReportStatus[] = ["pending", "under_review", "approved", "in_progress", "waiting_confirmation", "resolved"];
 
 /** History of status changes, followed by the steps that haven't happened yet. */
 export function StatusTimeline({ history, status }: { history: StatusHistoryEntry[]; status: ReportStatus }) {

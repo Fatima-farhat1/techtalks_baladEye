@@ -16,6 +16,7 @@ const config: Config = {
           review: { DEFAULT: "#1D5FD1", text: "#1D5FD1" },
           approved: { DEFAULT: "#0E7C86", text: "#0E7C86" },
           progress: { DEFAULT: "#D98A06", text: "#9A5B00" },
+          waiting: { DEFAULT: "#7C5CBF", text: "#5B3FA3" },
           resolved: { DEFAULT: "#1E7A46", text: "#1E7A46" },
           rejected: { DEFAULT: "#C0362C", text: "#C0362C" },
         },

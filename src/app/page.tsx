@@ -1,19 +1,32 @@
 import Link from "next/link";
-import { SiteShell } from "@/components/layout/SiteShell";
+import { Camera, Map, MapPin } from "lucide-react";
+import { HeroMap } from "@/components/home/HeroMap";
+import { PublicLayout } from "@/components/layout/PublicLayout";
 import { buttonStyles } from "@/components/ui";
 
-// Placeholder: the full landing page is built after the foundation sprint.
 export default function HomePage() {
   return (
-    <SiteShell>
-      <section className="container-page py-16">
-        <h1 className="text-h1 sm:text-display text-ink">See a broken street? Put it on the map.</h1>
-        <p className="mt-4 max-w-xl text-body text-muted">Foundation is ready. Landing page comes next.</p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/report/new" className={buttonStyles({ variant: "primary", size: "lg" })}>Report an Issue</Link>
-          <Link href="/design-system" className={buttonStyles({ variant: "outline", size: "lg" })}>View design system</Link>
+    <PublicLayout>
+      <section className="container-page grid items-center gap-10 py-12 lg:grid-cols-[1.05fr_1fr] lg:py-20">
+        <div>
+          <p className="inline-flex items-center gap-1.5 rounded-full border border-cone/30 bg-cone/10 px-3 py-1 text-small text-cone">
+            <MapPin className="size-3.5" aria-hidden /> Covering districts across Lebanon
+          </p>
+          <h1 className="mt-5 text-[2.5rem] font-bold leading-[1.1] sm:text-display">See a broken street? Put it on the map.</h1>
+          <p className="mt-5 max-w-xl text-body font-normal text-muted">
+            Report potholes, dead streetlights, overflowing bins and water leaks with a photo and a pin. Every report is reviewed, made public, and tracked until it's fixed.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Link href="/report/new" className={buttonStyles({ variant: "primary", size: "lg" })}>
+              <Camera className="size-5" aria-hidden /> Report an Issue
+            </Link>
+            <Link href="/explore" className={buttonStyles({ variant: "outline", size: "lg" })}>
+              <Map className="size-5" aria-hidden /> Explore Map
+            </Link>
+          </div>
         </div>
+        <HeroMap />
       </section>
-    </SiteShell>
+    </PublicLayout>
   );
 }
