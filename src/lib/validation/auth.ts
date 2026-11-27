@@ -42,3 +42,6 @@ export function getPasswordStrength(password: string): { score: 0 | 1 | 2 | 3 | 
   const score = Math.max(1, points) as 1 | 2 | 3 | 4;
   return { score, label: ["Weak", "Fair", "Good", "Strong"][score - 1] };
 }
+
+export const forgotPasswordSchema = z.object({ email });
+export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;

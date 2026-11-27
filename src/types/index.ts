@@ -1,6 +1,13 @@
 export type Role = "guest" | "resident" | "admin" | "municipality";
 
-export type ReportStatus = "pending" | "under_review" | "approved" | "in_progress" | "resolved" | "rejected";
+export type ReportStatus =
+  | "pending"
+  | "under_review"
+  | "approved"
+  | "in_progress"
+  | "waiting_confirmation" // repair evidence sent, an admin must confirm it is fixed
+  | "resolved"
+  | "rejected";
 
 export type IssueCategory =
   | "potholes" | "damaged_roads" | "broken_streetlights" | "overflowing_garbage" | "water_leaks" | "other";

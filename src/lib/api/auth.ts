@@ -59,3 +59,11 @@ export function register(values: SignupValues) {
     ? mockRegister(values)
     : apiFetch<AuthResponse>("/auth/register", { json: { fullName: values.fullName, email: values.email, password: values.password } });
 }
+
+/**
+ *   POST {API_URL}/auth/forgot-password  body { email } -> 200 (always the same response, so it doesn't reveal which emails have accounts)
+ */
+export async function requestPasswordReset(email: string): Promise<void> {
+  if (!USE_MOCKS) { await apiFetch("/auth/forgot-password", { json: { email } }); return; }
+  await wait(700);
+}

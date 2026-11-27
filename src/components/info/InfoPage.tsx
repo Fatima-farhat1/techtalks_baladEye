@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 
 const PAGES = [
   { label: "About", href: "/about" },
+  { label: "How it works", href: "/how-it-works" },
   { label: "FAQ", href: "/faq" },
   { label: "Community guidelines", href: "/guidelines" },
   { label: "Privacy Policy", href: "/privacy" },

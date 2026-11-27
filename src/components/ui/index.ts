@@ -7,3 +7,4 @@ export * from "./CategoryIcon";
 export * from "./Feedback";
 export * from "./Checkbox";
 export * from "./Textarea";
+export * from "./Select";

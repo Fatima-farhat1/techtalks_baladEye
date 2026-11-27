@@ -7,7 +7,8 @@ import { byNewest, find, store } from "./reports";
  *   GET   /municipality/reports            -> Report[]            (assigned to the municipality)
  *   PATCH /reports/:id/status              { status, note? }      -> Report
  *   POST  /reports/:id/repair-evidence     multipart: photo, comment? -> Report
- * Repair evidence is verified by a BaladEye moderator, not officially by the municipality.
+ * Submitting repair evidence sets the report status to "waiting_confirmation". A BaladEye admin then confirms it is fixed
+ * (-> "resolved") or rejects the evidence (-> back to "in_progress"). This is not an official municipal verification.
  */
 
 export async function getAssignedReports(): Promise<Report[]> {
@@ -38,5 +39,9 @@ export async function submitRepairEvidence(id: string, input: { photo: File; com
   report.repairEvidence = {
     status: "pending", photoUrl: URL.createObjectURL(input.photo), comment: input.comment, submittedAt: new Date().toISOString(),
   };
+  // Sending evidence moves the report to "Waiting Confirmation": an admin must confirm it is fixed.
+  report.status = "waiting_confirmation";
+  report.statusNote = "Evidence sent, waiting for admin confirmation";
+  report.history = [...report.history, { status: "waiting_confirmation", date: new Date().toISOString(), comment: "Repair evidence submitted" }];
   return { ...report };
 }
