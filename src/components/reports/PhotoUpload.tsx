@@ -1,0 +1,78 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AlertTriangle, Camera, Trash2, Upload } from "lucide-react";
+import { Button } from "@/components/ui";
+import { ACCEPTED_PHOTO_TYPES, MAX_PHOTO_SIZE_MB } from "@/lib/constants";
+import { formatFileSize } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+interface Props {
+  value: File | null;
+  onChange: (file: File | null) => void;
+  error?: string;
+  label?: string;
+}
+
+export function validatePhoto(file: File): string | null {
+  if (!ACCEPTED_PHOTO_TYPES.includes(file.type)) return "Use a JPG or PNG photo.";
+  if (file.size > MAX_PHOTO_SIZE_MB * 1024 * 1024) return `Photo is larger than ${MAX_PHOTO_SIZE_MB} MB. Try a smaller one.`;
+  return null;
+}
+
+export function PhotoUpload({ value, onChange, error, label = "Photo" }: Props) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [localError, setLocalError] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const preview = useMemo(() => (value ? URL.createObjectURL(value) : null), [value]);
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+
+  function handle(file?: File) {
+    if (!file) return;
+    const problem = validatePhoto(file);
+    setLocalError(problem);
+    if (!problem) onChange(file);
+    if (inputRef.current) inputRef.current.value = "";
+  }
+
+  const message = localError ?? error;
+
+  return (
+    <div>
+      <input ref={inputRef} type="file" accept={ACCEPTED_PHOTO_TYPES.join(",")} className="sr-only" aria-label={`${label} file`} tabIndex={-1} onChange={(e) => handle(e.target.files?.[0])} />
+      {value && preview ? (
+        <div className="flex flex-col gap-4 sm:flex-row">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={preview} alt="Selected photo preview" className="h-44 w-full rounded-xl object-cover sm:w-56" />
+          <div className="flex flex-col justify-center gap-3">
+            <div>
+              <p className="font-bold">{value.name}</p>
+              <p className="text-small font-normal text-muted">{formatFileSize(value.size)}</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" size="sm" leftIcon={<Upload className="size-4" />} onClick={() => inputRef.current?.click()}>Replace Photo</Button>
+              <Button variant="dangerOutline" size="sm" leftIcon={<Trash2 className="size-4" />} onClick={() => { onChange(null); setLocalError(null); }}>Remove Photo</Button>
+            </div>
+            <p className="text-small font-normal text-muted">JPG or PNG, up to {MAX_PHOTO_SIZE_MB} MB.</p>
+          </div>
+        </div>
+      ) : (
+        <div
+          onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => { e.preventDefault(); setDragging(false); handle(e.dataTransfer.files?.[0]); }}
+          className={cn(
+            "flex flex-col items-center rounded-xl border-2 border-dashed px-6 py-10 text-center",
+            message ? "border-status-rejected/60 bg-status-rejected/5" : dragging ? "border-link bg-link/5" : "border-line bg-paper/50",
+          )}
+        >
+          <span className="flex size-12 items-center justify-center rounded-full bg-white shadow-sm"><Camera className="size-5" aria-hidden /></span>
+          <p className="mt-3 text-sm font-bold">Drag a photo here, or</p>
+          <Button variant="outline" size="sm" className="mt-2" leftIcon={<Upload className="size-4" />} onClick={() => inputRef.current?.click()}>Upload Photo</Button>
+          <p className="mt-3 text-small font-normal text-muted">JPG or PNG, up to {MAX_PHOTO_SIZE_MB} MB</p>
+        </div>
+      )}
+      {message && <p role="alert" className="mt-2 flex items-center gap-1.5 text-small text-status-rejected"><AlertTriangle className="size-3.5" aria-hidden /> {message}</p>}
+    </div>
+  );
+}
