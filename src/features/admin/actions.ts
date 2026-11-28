@@ -1,30 +1,28 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdminAction } from "./auth";
 import * as service from "./data/admin.service";
 import type { ActionResult } from "./types";
 
 /**
  * Server Actions called by the admin UI. Each one:
- *  1. re-checks the admin session (actions are public HTTP endpoints, the
- *     layout guard alone does not protect them),
- *  2. calls the service (mock now, real API later),
- *  3. revalidates the admin pages so lists and counters refresh.
+ *  1. calls the service (mock now, real API later),
+ *  2. revalidates the admin pages so lists and counters refresh.
+ *
+ * TODO(TB-38): the main login is a browser-only mock session, so these actions
+ * cannot verify the caller yet. When the backend issues real session cookies or
+ * tokens, check them here before calling the service.
  */
 
 async function run(fn: () => Promise<ActionResult>): Promise<ActionResult> {
   try {
-    await requireAdminAction();
     const result = await fn();
     if (result.ok) {
       revalidatePath("/admin", "layout");
       revalidatePath("/explore", "layout");
     }
     return result;
-  } catch (e) {
-    if (e instanceof Error && e.message === "UNAUTHORIZED")
-      return { ok: false, error: "Your session expired. Please log in again." };
+  } catch {
     return { ok: false, error: "Something went wrong. Please try again." };
   }
 }

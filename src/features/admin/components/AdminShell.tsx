@@ -1,13 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/features/reports/components/Icon";
 import { Logo } from "@/components/layout/SiteChrome";
-import { logoutAction } from "../auth-actions";
-import type { AdminSession } from "../auth";
+import { clearSession, getSession } from "@/lib/session";
 import { ToastProvider } from "./Toast";
+
+/** What the sidebar shows about the signed-in admin. */
+interface AdminUser {
+  name: string;
+  role: string;
+  initials: string;
+}
 
 export interface NavCounts {
   awaitingReview: number;
@@ -34,16 +40,55 @@ const TITLES: [string, string][] = [
 
 /** Admin console frame: navy sidebar (drawer on small screens) + top bar. */
 export function AdminShell({
-  session,
   counts,
   children,
 }: {
-  session: AdminSession;
   counts: NavCounts;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [session, setSession] = useState<AdminUser | null>(null);
+
+  // Uses the MAIN login (src/lib/session.ts). Not signed in, or not an admin:
+  // go to /login. The session lives in the browser, so this check runs here.
+  useEffect(() => {
+    const u = getSession() as unknown as {
+      role?: string;
+      name?: string;
+      fullName?: string;
+      email?: string;
+    } | null;
+    if (!u || u.role !== "admin") {
+      router.replace("/login");
+      return;
+    }
+    const name = u.name ?? u.fullName ?? u.email ?? "Admin";
+    setSession({
+      name,
+      role: "Moderator",
+      initials: name
+        .split(/\s+/)
+        .map((w) => w[0])
+        .join("")
+        .slice(0, 2)
+        .toUpperCase(),
+    });
+  }, [router]);
+
+  function logout() {
+    clearSession();
+    router.push("/login");
+  }
+
+  if (!session) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-[color:var(--bg)] text-[14px] text-[color:var(--muted)]">
+        Checking access…
+      </div>
+    );
+  }
   const title = TITLES.find(([p]) => pathname.startsWith(p))?.[1] ?? "Admin";
 
   const sidebar = (
@@ -98,15 +143,14 @@ export function AdminShell({
             <span className="text-[12.5px] text-white/65">{session.role}</span>
           </span>
         </div>
-        <form action={logoutAction}>
-          <button
-            type="submit"
+        <button
+          type="button"
+          onClick={logout}
             className="mt-2 flex w-full items-center gap-3 rounded-[var(--r-sm)] px-3 py-2.5 text-[14.5px] font-medium text-white/[0.08]0 hover:bg-white/[0.08]"
           >
             <Icon name="logout" size={18} />
             Logout
           </button>
-        </form>
       </div>
     </div>
   );
