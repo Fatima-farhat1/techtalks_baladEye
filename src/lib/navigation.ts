@@ -1,0 +1,52 @@
+import { Camera, FileText, Home, Info, LayoutDashboard, Map, type LucideIcon } from "lucide-react";
+import type { Role } from "@/types";
+
+export interface NavItem {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+}
+
+// UI navigation only. Real authorization is enforced by the backend (TB-19).
+export const NAV_ITEMS: Record<Role, NavItem[]> = {
+  guest: [
+    { label: "Home", href: "/", icon: Home },
+    { label: "Explore Reports", href: "/explore", icon: Map },
+    { label: "Report an Issue", href: "/report/new", icon: Camera },
+    { label: "How It Works", href: "/how-it-works", icon: Info },
+  ],
+  resident: [
+    { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+    { label: "My Reports", href: "/my-reports", icon: FileText },
+    { label: "Explore Reports", href: "/explore", icon: Map },
+    { label: "How It Works", href: "/how-it-works", icon: Info },
+  ],
+  // Placeholders, completed in TB-19 / Sprint 3
+  municipality: [{ label: "Assigned Reports", href: "/municipality", icon: FileText }],
+  admin: [{ label: "Reports", href: "/admin", icon: FileText }],
+};
+
+export const FOOTER_LINKS = {
+  Platform: [
+    { label: "Explore Reports", href: "/explore" },
+    { label: "Report an Issue", href: "/report/new" },
+    { label: "How It Works", href: "/how-it-works" },
+  ],
+  BaladEye: [
+    { label: "About", href: "/about" },
+    { label: "Contact", href: "/contact" },
+    { label: "Privacy Policy", href: "/privacy" },
+  ],
+  Help: [
+    { label: "FAQ", href: "/faq" },
+    { label: "Community guidelines", href: "/guidelines" },
+    { label: "Report misuse", href: "/report-misuse" },
+  ],
+};
+
+// Where each role lands after login (UI routing only, not authorization).
+export const ROLE_HOME: Record<Exclude<Role, "guest">, string> = {
+  resident: "/dashboard",
+  municipality: "/municipality",
+  admin: "/admin",
+};
