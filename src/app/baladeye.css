@@ -1,0 +1,59 @@
+/*
+ * BaladEye design tokens for the Explore map and the Admin console.
+ * Imported by src/app/reports/layout.tsx and src/app/admin/layout.tsx, so it
+ * does not touch the global styles of the rest of the site.
+ * Values come from the UI design system (Ink #12233F, Cone Orange #E0582A,
+ * Paper #F7F6F2, Line #E3E0D8, Muted #667085, Info #1D5FD1).
+ */
+:root {
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --sage: #efeee8;
+  --ink: #12233f;
+  --muted: #667085;
+  --line: #e3e0d8;
+  --brand: #12233f;
+  --brand-ink: #12233f;
+  --on-brand: #ffffff;
+  --brand-soft: #e7ebf3;
+  --terra: #e0582a;
+  --terra-ink: #b8431a;
+  --terra-soft: #fce9e1;
+  --info: #1d5fd1;
+  --teal: #0e7c86;
+  --teal-soft: #dcf1f2;
+  --amber: #d98a06;
+  --amber-ink: #9a6200;
+  --amber-soft: #fdf1d6;
+  --green: #1e7a46;
+  --green-ink: #1e7a46;
+  --green-soft: #dff2e6;
+  --red: #c0362c;
+  --red-soft: #fbe6e4;
+  --neutral-soft: #efeee8;
+  --neutral-ink: #4b5565;
+  --map-land: #ece9e1;
+  --shadow: 0 1px 2px rgba(18, 35, 63, 0.06), 0 6px 20px rgba(18, 35, 63, 0.07);
+  --r: 12px;
+  --r-sm: 8px;
+}
+
+.be-ar {
+  font-family: var(--font-plex-arabic), var(--font-plex), system-ui, sans-serif;
+  letter-spacing: 0;
+}
+
+/* Google Maps InfoWindow: remove Google's default padding so our card fills it. */
+.be-map .gm-style .gm-style-iw-c {
+  padding: 0 !important;
+  border-radius: var(--r) !important;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow), 0 8px 30px rgba(18, 35, 63, 0.2) !important;
+}
+.be-map .gm-style .gm-style-iw-d {
+  overflow: hidden !important;
+  max-height: none !important;
+}
+.be-map .gm-style .gm-style-iw-tc::after {
+  background: var(--surface) !important;
+}

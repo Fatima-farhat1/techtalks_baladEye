@@ -6,8 +6,8 @@
  */
 export const SITE_LINKS = {
   home: "/",
-  explore: "/reports",
-  reportIssue: "/report",
+  explore: "/explore",
+  reportIssue: "/report/new",
   howItWorks: "/how-it-works",
   login: "/login",
   signup: "/signup",

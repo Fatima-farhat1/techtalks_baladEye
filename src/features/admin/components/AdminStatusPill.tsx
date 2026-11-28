@@ -1,12 +1,12 @@
 import type { ReportStatus } from "@/features/reports/types";
 
 const META: Record<ReportStatus, { label: string; cls: string }> = {
-  pending: { label: "Pending", cls: "bg-(--neutral-soft) text-(--neutral-ink)" },
-  under_review: { label: "Under Review", cls: "bg-[#E4EDFB] text-(--info)" },
-  approved: { label: "Approved", cls: "bg-(--teal-soft) text-(--teal)" },
-  in_progress: { label: "In Progress", cls: "bg-(--amber-soft) text-(--amber-ink)" },
-  resolved: { label: "Resolved", cls: "bg-(--green-soft) text-(--green-ink)" },
-  rejected: { label: "Rejected", cls: "bg-(--red-soft) text-(--red)" },
+  pending: { label: "Pending", cls: "bg-[color:var(--neutral-soft)] text-[color:var(--neutral-ink)]" },
+  under_review: { label: "Under Review", cls: "bg-[#E4EDFB] text-[color:var(--info)]" },
+  approved: { label: "Approved", cls: "bg-[color:var(--teal-soft)] text-[color:var(--teal)]" },
+  in_progress: { label: "In Progress", cls: "bg-[color:var(--amber-soft)] text-[color:var(--amber-ink)]" },
+  resolved: { label: "Resolved", cls: "bg-[color:var(--green-soft)] text-[color:var(--green-ink)]" },
+  rejected: { label: "Rejected", cls: "bg-[color:var(--red-soft)] text-[color:var(--red)]" },
 };
 
 export const statusLabel = (s: ReportStatus) => META[s].label;

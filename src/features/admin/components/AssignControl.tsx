@@ -48,8 +48,8 @@ export function AssignControl({
             onChange={(e) => setValue(e.target.value)}
             disabled={pending}
             aria-invalid={missing}
-            className={`h-10 min-w-[220px] cursor-pointer appearance-none rounded-(--r-sm) border bg-(--surface) pl-3 pr-9 text-[14px] outline-0 focus:border-(--info) ${
-              missing ? "border-(--red)" : "border-(--line)"
+            className={`h-10 min-w-[220px] cursor-pointer appearance-none rounded-[var(--r-sm)] border bg-[color:var(--surface)] pl-3 pr-9 text-[14px] outline-0 focus:border-[color:var(--info)] ${
+              missing ? "border-[color:var(--red)]" : "border-[color:var(--line)]"
             }`}
           >
             <option value="">Select municipality</option>
@@ -59,7 +59,7 @@ export function AssignControl({
               </option>
             ))}
           </select>
-          <Icon name="chevron" size={16} className="pointer-events-none absolute right-3 top-3 text-(--muted)" />
+          <Icon name="chevron" size={16} className="pointer-events-none absolute right-3 top-3 text-[color:var(--muted)]" />
         </label>
         <button type="button" onClick={assign} disabled={pending} className={btn.primary}>
           {pending ? (
@@ -70,9 +70,9 @@ export function AssignControl({
           {pending ? "Assigning…" : "Assign"}
         </button>
       </div>
-      {missing && <p className="mt-1.5 text-[13px] font-medium text-(--red)">Choose a municipality first.</p>}
+      {missing && <p className="mt-1.5 text-[13px] font-medium text-[color:var(--red)]">Choose a municipality first.</p>}
       {error && !missing && (
-        <p role="alert" className="mt-1.5 text-[13px] font-medium text-(--red)">
+        <p role="alert" className="mt-1.5 text-[13px] font-medium text-[color:var(--red)]">
           {error}
         </p>
       )}

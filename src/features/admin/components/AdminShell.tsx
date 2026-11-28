@@ -47,7 +47,7 @@ export function AdminShell({
   const title = TITLES.find(([p]) => pathname.startsWith(p))?.[1] ?? "Admin";
 
   const sidebar = (
-    <div className="flex h-full flex-col bg-(--ink) text-white">
+    <div className="flex h-full flex-col bg-[color:var(--ink)] text-white">
       <div className="px-5 pb-2 pt-5">
         <Logo onDark />
         <p className="mt-3 text-[11px] font-bold uppercase tracking-[.1em] text-white/60">Admin console</p>
@@ -64,14 +64,14 @@ export function AdminShell({
                   href={n.href}
                   onClick={() => setOpen(false)}
                   aria-current={on ? "page" : undefined}
-                  className={`flex items-center gap-3 rounded-(--r-sm) px-3 py-2.5 text-[14.5px] font-medium ${
-                    on ? "bg-white/12 text-white" : "text-white/80 hover:bg-white/8"
+                  className={`flex items-center gap-3 rounded-[var(--r-sm)] px-3 py-2.5 text-[14.5px] font-medium ${
+                    on ? "bg-white/[0.12] text-white" : "text-white/[0.08]0 hover:bg-white/[0.08]"
                   }`}
                 >
                   <Icon name={n.icon} size={18} />
                   <span className="flex-1">{n.label}</span>
                   {badge > 0 && (
-                    <span className="rounded-full bg-(--terra) px-2 py-0.5 text-[12px] font-bold">{badge}</span>
+                    <span className="rounded-full bg-[color:var(--terra)] px-2 py-0.5 text-[12px] font-bold">{badge}</span>
                   )}
                 </Link>
               </li>
@@ -80,8 +80,8 @@ export function AdminShell({
         </ul>
         <p className="px-2 pb-1.5 pt-6 text-[11px] font-bold uppercase tracking-[.08em] text-white/50">Workspace</p>
         <Link
-          href="/reports"
-          className="flex items-center gap-3 rounded-(--r-sm) px-3 py-2.5 text-[14.5px] font-medium text-white/80 hover:bg-white/8"
+          href="/explore"
+          className="flex items-center gap-3 rounded-[var(--r-sm)] px-3 py-2.5 text-[14.5px] font-medium text-white/[0.08]0 hover:bg-white/[0.08]"
         >
           <Icon name="map" size={18} />
           <span className="flex-1">Public map</span>
@@ -89,8 +89,8 @@ export function AdminShell({
         </Link>
       </nav>
       <div className="p-3">
-        <div className="flex items-center gap-3 rounded-(--r-sm) bg-white/10 p-3">
-          <span className="grid size-9 place-items-center rounded-full bg-(--terra) text-[13px] font-bold">
+        <div className="flex items-center gap-3 rounded-[var(--r-sm)] bg-white/10 p-3">
+          <span className="grid size-9 place-items-center rounded-full bg-[color:var(--terra)] text-[13px] font-bold">
             {session.initials}
           </span>
           <span className="min-w-0 leading-tight">
@@ -101,7 +101,7 @@ export function AdminShell({
         <form action={logoutAction}>
           <button
             type="submit"
-            className="mt-2 flex w-full items-center gap-3 rounded-(--r-sm) px-3 py-2.5 text-[14.5px] font-medium text-white/80 hover:bg-white/8"
+            className="mt-2 flex w-full items-center gap-3 rounded-[var(--r-sm)] px-3 py-2.5 text-[14.5px] font-medium text-white/[0.08]0 hover:bg-white/[0.08]"
           >
             <Icon name="logout" size={18} />
             Logout
@@ -113,7 +113,7 @@ export function AdminShell({
 
   return (
     <ToastProvider>
-      <div className="min-h-screen bg-(--bg) lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
+      <div className="min-h-screen bg-[color:var(--bg)] lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside className="sticky top-0 hidden h-screen lg:block">{sidebar}</aside>
 
         {open && (
@@ -129,17 +129,17 @@ export function AdminShell({
         )}
 
         <div className="min-w-0">
-          <header className="sticky top-0 z-40 flex h-[68px] items-center gap-3 border-b border-(--line) bg-(--surface) px-4 sm:px-6">
+          <header className="sticky top-0 z-40 flex h-[68px] items-center gap-3 border-b border-[color:var(--line)] bg-[color:var(--surface)] px-4 sm:px-6">
             <button
               type="button"
               aria-label="Open menu"
               onClick={() => setOpen(true)}
-              className="grid size-10 place-items-center rounded-(--r-sm) border border-(--line) lg:hidden"
+              className="grid size-10 place-items-center rounded-[var(--r-sm)] border border-[color:var(--line)] lg:hidden"
             >
               <Icon name="menu" size={20} />
             </button>
             <div className="leading-tight">
-              <p className="text-[12px] text-(--muted)">Admin console</p>
+              <p className="text-[12px] text-[color:var(--muted)]">Admin console</p>
               <h1 className="text-[18px] font-bold">{title}</h1>
             </div>
           </header>

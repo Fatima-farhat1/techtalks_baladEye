@@ -54,18 +54,18 @@ export default async function AssignmentsPage({ searchParams }: PageProps<"/admi
                       <CategoryIcon category={r.category} size={14} />
                       {CATEGORY_META[r.category].label}
                     </span>
-                    <span className="font-mono font-normal text-(--muted)">#{r.id.toUpperCase()}</span>
+                    <span className="font-mono font-normal text-[color:var(--muted)]">#{r.id.toUpperCase()}</span>
                     <AdminStatusPill status={r.status} />
                   </p>
                   <h3 className="mt-1 text-[16.5px] font-bold leading-snug">{reportTitle(r)}</h3>
-                  <p className="mt-0.5 flex flex-wrap gap-x-4 text-[13px] text-(--muted)">
+                  <p className="mt-0.5 flex flex-wrap gap-x-4 text-[13px] text-[color:var(--muted)]">
                     <span className="inline-flex items-center gap-1.5">
                       <Icon name="pin" size={14} />
                       {r.locationName}, {r.city}
                     </span>
                     <span>{formatDate(r.submittedAt)}</span>
                   </p>
-                  <Link href={`/admin/reviews/${r.id}`} className="mt-1 inline-block text-[13px] font-semibold text-(--info) hover:underline">
+                  <Link href={`/admin/reviews/${r.id}`} className="mt-1 inline-block text-[13px] font-semibold text-[color:var(--info)] hover:underline">
                     Open details
                   </Link>
                 </div>
@@ -73,13 +73,13 @@ export default async function AssignmentsPage({ searchParams }: PageProps<"/admi
                 {tab === "ready" ? (
                   <AssignControl reportId={r.id} municipalities={munis} suggestedId={suggested} />
                 ) : (
-                  <div className="rounded-(--r-sm) bg-(--sage) px-4 py-2.5 text-[13.5px]">
-                    <p className="text-[12px] font-semibold uppercase tracking-[.05em] text-(--muted)">Assigned to</p>
+                  <div className="rounded-[var(--r-sm)] bg-[color:var(--sage)] px-4 py-2.5 text-[13.5px]">
+                    <p className="text-[12px] font-semibold uppercase tracking-[.05em] text-[color:var(--muted)]">Assigned to</p>
                     <p className="flex items-center gap-1.5 font-bold">
                       <Icon name="building" size={15} />
                       {nameOf(r.assignment?.municipalityId)}
                     </p>
-                    {r.assignment && <p className="text-[12.5px] text-(--muted)">{formatDateTime(r.assignment.at)}</p>}
+                    {r.assignment && <p className="text-[12.5px] text-[color:var(--muted)]">{formatDateTime(r.assignment.at)}</p>}
                   </div>
                 )}
               </li>

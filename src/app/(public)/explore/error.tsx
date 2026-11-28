@@ -13,13 +13,13 @@ export default function ReportsError({
         <h1 className="text-[28px] font-bold tracking-[-.01em]">
           We couldn&apos;t load the reports
         </h1>
-        <p className="mt-2 text-(--muted)">
+        <p className="mt-2 text-[color:var(--muted)]">
           Something went wrong on our side. Please try again in a moment.
         </p>
         <button
           type="button"
           onClick={reset}
-          className="mt-6 rounded-(--r-sm) bg-(--brand) px-5 py-3 text-[15px] font-semibold text-(--on-brand) hover:bg-[#1c3358]"
+          className="mt-6 rounded-[var(--r-sm)] bg-[color:var(--brand)] px-5 py-3 text-[15px] font-semibold text-[color:var(--on-brand)] hover:bg-[#1c3358]"
         >
           Try again
         </button>

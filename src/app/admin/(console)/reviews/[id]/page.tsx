@@ -28,7 +28,7 @@ export default async function AdminReportDetailPage({ params }: PageProps<"/admi
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <Link href="/admin/reviews" className="inline-flex items-center gap-1.5 text-[14px] font-semibold hover:text-(--terra-ink)">
+        <Link href="/admin/reviews" className="inline-flex items-center gap-1.5 text-[14px] font-semibold hover:text-[color:var(--terra-ink)]">
           <Icon name="back" size={16} />
           Back to review queue
         </Link>
@@ -55,26 +55,26 @@ export default async function AdminReportDetailPage({ params }: PageProps<"/admi
           <CategoryIcon category={r.category} size={15} />
           {CATEGORY_META[r.category].label}
         </span>
-        <span className="font-mono font-normal text-(--muted)">#{r.id.toUpperCase()}</span>
+        <span className="font-mono font-normal text-[color:var(--muted)]">#{r.id.toUpperCase()}</span>
         <AdminStatusPill status={r.status} />
       </p>
       <h2 className="mt-2 text-[clamp(24px,3vw,30px)] font-bold leading-tight tracking-[-.01em]">{title}</h2>
-      <p className="mt-1 text-[13.5px] text-(--muted)">
+      <p className="mt-1 text-[13.5px] text-[color:var(--muted)]">
         Submitted {formatDateTime(r.submittedAt)} by {r.reporter.name}
       </p>
 
       <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="grid gap-5">
           <div className={`${card} p-3`}>
-            <div className="relative aspect-[16/10] overflow-hidden rounded-[8px] bg-(--sage)">
+            <div className="relative aspect-[16/10] overflow-hidden rounded-[8px] bg-[color:var(--sage)]">
               <ReportImage report={r} sizes="(min-width:1024px) 700px, 100vw" priority />
             </div>
-            {!r.imageUrl && <p className="px-1 pt-2 text-[13px] text-(--muted)">The reporter did not attach a photo.</p>}
+            {!r.imageUrl && <p className="px-1 pt-2 text-[13px] text-[color:var(--muted)]">The reporter did not attach a photo.</p>}
           </div>
 
           <section className={`${card} p-5`}>
             <h3 className="text-[17px] font-bold">Description</h3>
-            <p className="mt-2 max-w-[65ch] text-[15px] leading-[1.65] text-(--neutral-ink)">{r.description}</p>
+            <p className="mt-2 max-w-[65ch] text-[15px] leading-[1.65] text-[color:var(--neutral-ink)]">{r.description}</p>
           </section>
 
           <section className={`${card} p-5`}>
@@ -82,7 +82,7 @@ export default async function AdminReportDetailPage({ params }: PageProps<"/admi
             <p className="mt-2 text-[14.5px] font-semibold">
               {r.locationName}, {r.city}
             </p>
-            <p className="mt-0.5 font-mono text-[12.5px] text-(--muted)">
+            <p className="mt-0.5 font-mono text-[12.5px] text-[color:var(--muted)]">
               {r.latitude.toFixed(5)}° N, {r.longitude.toFixed(5)}° E
             </p>
             <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className={`${btn.outline} mt-3`}>
@@ -97,7 +97,7 @@ export default async function AdminReportDetailPage({ params }: PageProps<"/admi
             <h3 className="text-[17px] font-bold">Decision</h3>
             {canDecide ? (
               <>
-                <p className="mb-4 mt-1 text-[13.5px] text-(--muted)">Approving publishes the report on the public map.</p>
+                <p className="mb-4 mt-1 text-[13.5px] text-[color:var(--muted)]">Approving publishes the report on the public map.</p>
                 <ReportDecisionButtons reportId={r.id} reportTitle={title} />
               </>
             ) : r.status === "rejected" && r.rejection ? (
@@ -110,7 +110,7 @@ export default async function AdminReportDetailPage({ params }: PageProps<"/admi
                 />
               </div>
             ) : (
-              <p className="mt-2 text-[14px] text-(--muted)">
+              <p className="mt-2 text-[14px] text-[color:var(--muted)]">
                 This report was already approved
                 {muni ? ` and assigned to ${muni.name}` : ""}.
               </p>
@@ -127,8 +127,8 @@ export default async function AdminReportDetailPage({ params }: PageProps<"/admi
                 ["City", r.city],
                 ...(muni ? [["Assigned to", muni.name]] : []),
               ].map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-3 border-t border-(--line) py-2.5 text-[14px]">
-                  <dt className="text-(--muted)">{k}</dt>
+                <div key={k} className="flex justify-between gap-3 border-t border-[color:var(--line)] py-2.5 text-[14px]">
+                  <dt className="text-[color:var(--muted)]">{k}</dt>
                   <dd className="m-0 text-right font-semibold">{v}</dd>
                 </div>
               ))}
@@ -142,7 +142,7 @@ export default async function AdminReportDetailPage({ params }: PageProps<"/admi
         </aside>
       </div>
 
-      <p className="mt-5 flex items-start gap-2.5 rounded-(--r-sm) bg-(--sage) px-4 py-3 text-[13px] text-(--neutral-ink)">
+      <p className="mt-5 flex items-start gap-2.5 rounded-[var(--r-sm)] bg-[color:var(--sage)] px-4 py-3 text-[13px] text-[color:var(--neutral-ink)]">
         <Icon name="info" size={16} className="mt-0.5 shrink-0" />
         BaladEye moderators review reports and evidence. Their decisions are not official municipality verification and do not
         guarantee that a repair will take place.

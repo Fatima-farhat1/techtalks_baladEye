@@ -19,7 +19,7 @@ async function run(fn: () => Promise<ActionResult>): Promise<ActionResult> {
     const result = await fn();
     if (result.ok) {
       revalidatePath("/admin", "layout");
-      revalidatePath("/reports", "layout");
+      revalidatePath("/explore", "layout");
     }
     return result;
   } catch (e) {

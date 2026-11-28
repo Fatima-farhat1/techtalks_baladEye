@@ -6,7 +6,7 @@ export function MapLegend() {
   return (
     <ul
       aria-label="Map legend"
-      className="pointer-events-none absolute bottom-6 left-3 flex items-center gap-4 rounded-(--r-sm) bg-(--surface) px-3.5 py-2 text-[13px] font-medium shadow-(--shadow)"
+      className="pointer-events-none absolute bottom-6 left-3 flex items-center gap-4 rounded-[var(--r-sm)] bg-[color:var(--surface)] px-3.5 py-2 text-[13px] font-medium [box-shadow:var(--shadow)]"
     >
       {PUBLIC_REPORT_STATUSES.map((s) => (
         <li key={s} className="flex items-center gap-1.5">

@@ -15,11 +15,11 @@ import { StatusPill } from "./StatusPill";
 export function ReportCard({ report }: { report: PublicReport }) {
   return (
     <li className="min-w-0">
-      <article className="flex h-full flex-col overflow-hidden rounded-(--r) border border-(--line) bg-(--surface) transition-shadow duration-150 hover:shadow-(--shadow)">
+      <article className="flex h-full flex-col overflow-hidden rounded-[var(--r)] border border-[color:var(--line)] bg-[color:var(--surface)] transition-shadow duration-150 hover:[box-shadow:var(--shadow)]">
         <Link
           href={reportHref(report.id)}
           aria-label={reportTitle(report)}
-          className="relative block aspect-[16/9] w-full overflow-hidden bg-(--sage)"
+          className="relative block aspect-[16/9] w-full overflow-hidden bg-[color:var(--sage)]"
         >
           <ReportImage
             report={report}
@@ -36,22 +36,22 @@ export function ReportCard({ report }: { report: PublicReport }) {
               <CategoryIcon category={report.category} size={15} />
               {CATEGORY_META[report.category].label}
             </span>
-            <span className="font-mono text-[12.5px] font-normal text-(--muted)">
+            <span className="font-mono text-[12.5px] font-normal text-[color:var(--muted)]">
               #{report.id.toUpperCase()}
             </span>
           </p>
           <h3 className="text-[16.5px] font-bold leading-snug">{reportTitle(report)}</h3>
-          <p className="flex items-start gap-1.5 text-[13.5px] text-(--muted)">
+          <p className="flex items-start gap-1.5 text-[13.5px] text-[color:var(--muted)]">
             <Icon name="pin" size={15} className="mt-[3px] shrink-0" />
             <span className="min-w-0">
               {report.locationName}, {report.city}
             </span>
           </p>
-          <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-[13px] text-(--muted)">
+          <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-[13px] text-[color:var(--muted)]">
             <span>{formatDate(report.submittedAt)}</span>
             <Link
               href={reportHref(report.id)}
-              className="rounded-(--r-sm) border border-(--line) bg-(--surface) px-3.5 py-1.5 text-[13.5px] font-semibold text-(--ink) hover:border-(--ink)"
+              className="rounded-[var(--r-sm)] border border-[color:var(--line)] bg-[color:var(--surface)] px-3.5 py-1.5 text-[13.5px] font-semibold text-[color:var(--ink)] hover:border-[color:var(--ink)]"
             >
               View Details
             </Link>

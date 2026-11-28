@@ -19,16 +19,16 @@ import { useToast } from "./Toast";
 
 export const btn = {
   primary:
-    "inline-flex items-center justify-center gap-1.5 rounded-(--r-sm) bg-(--brand) px-4 py-2 text-[14px] font-semibold text-(--on-brand) hover:bg-[#1c3358] disabled:cursor-not-allowed disabled:opacity-60",
+    "inline-flex items-center justify-center gap-1.5 rounded-[var(--r-sm)] bg-[color:var(--brand)] px-4 py-2 text-[14px] font-semibold text-[color:var(--on-brand)] hover:bg-[#1c3358] disabled:cursor-not-allowed disabled:opacity-60",
   approve:
-    "inline-flex items-center justify-center gap-1.5 rounded-(--r-sm) bg-(--green) px-4 py-2 text-[14px] font-semibold text-white hover:bg-[#186a3c] disabled:cursor-not-allowed disabled:opacity-60",
+    "inline-flex items-center justify-center gap-1.5 rounded-[var(--r-sm)] bg-[color:var(--green)] px-4 py-2 text-[14px] font-semibold text-white hover:bg-[#186a3c] disabled:cursor-not-allowed disabled:opacity-60",
   reject:
-    "inline-flex items-center justify-center gap-1.5 rounded-(--r-sm) border border-[#EFC3BF] bg-(--surface) px-4 py-2 text-[14px] font-semibold text-(--red) hover:bg-(--red-soft) disabled:cursor-not-allowed disabled:opacity-60",
+    "inline-flex items-center justify-center gap-1.5 rounded-[var(--r-sm)] border border-[#EFC3BF] bg-[color:var(--surface)] px-4 py-2 text-[14px] font-semibold text-[color:var(--red)] hover:bg-[color:var(--red-soft)] disabled:cursor-not-allowed disabled:opacity-60",
   rejectSolid:
-    "inline-flex items-center justify-center gap-1.5 rounded-(--r-sm) bg-(--red) px-4 py-2 text-[14px] font-semibold text-white hover:bg-[#a52d24] disabled:cursor-not-allowed disabled:opacity-60",
+    "inline-flex items-center justify-center gap-1.5 rounded-[var(--r-sm)] bg-[color:var(--red)] px-4 py-2 text-[14px] font-semibold text-white hover:bg-[#a52d24] disabled:cursor-not-allowed disabled:opacity-60",
   outline:
-    "inline-flex items-center justify-center gap-1.5 rounded-(--r-sm) border border-(--line) bg-(--surface) px-4 py-2 text-[14px] font-semibold text-(--ink) hover:border-(--ink) disabled:cursor-not-allowed disabled:opacity-60",
-  cta: "inline-flex items-center justify-center gap-1.5 rounded-(--r-sm) bg-(--terra) px-4 py-2 text-[14px] font-semibold text-white hover:bg-[#c94d22] disabled:cursor-not-allowed disabled:opacity-60",
+    "inline-flex items-center justify-center gap-1.5 rounded-[var(--r-sm)] border border-[color:var(--line)] bg-[color:var(--surface)] px-4 py-2 text-[14px] font-semibold text-[color:var(--ink)] hover:border-[color:var(--ink)] disabled:cursor-not-allowed disabled:opacity-60",
+  cta: "inline-flex items-center justify-center gap-1.5 rounded-[var(--r-sm)] bg-[color:var(--terra)] px-4 py-2 text-[14px] font-semibold text-white hover:bg-[#c94d22] disabled:cursor-not-allowed disabled:opacity-60",
 };
 
 function Spinner() {
@@ -68,14 +68,14 @@ function useAdminAction() {
 
 const Err = ({ text }: { text: string | null }) =>
   text ? (
-    <p role="alert" className="mt-3 flex items-start gap-2 rounded-(--r-sm) bg-(--red-soft) px-3 py-2 text-[13.5px] font-medium text-(--red)">
+    <p role="alert" className="mt-3 flex items-start gap-2 rounded-[var(--r-sm)] bg-[color:var(--red-soft)] px-3 py-2 text-[13.5px] font-medium text-[color:var(--red)]">
       <Icon name="alert" size={16} className="mt-0.5 shrink-0" />
       {text}
     </p>
   ) : null;
 
 const field =
-  "w-full rounded-(--r-sm) border bg-(--surface) px-3 py-2.5 text-[14.5px] outline-0 focus:border-(--info) focus:shadow-[0_0_0_3px_rgba(29,95,209,.15)]";
+  "w-full rounded-[var(--r-sm)] border bg-[color:var(--surface)] px-3 py-2.5 text-[14.5px] outline-0 focus:border-[color:var(--info)] focus:shadow-[0_0_0_3px_rgba(29,95,209,.15)]";
 
 /* ------------------------------------------------------------------ */
 /* Reject dialog (reason is required)                                    */
@@ -130,7 +130,7 @@ function RejectDialog({
   return (
     <Modal open={open} onClose={close} title={title} description={description} busy={pending}>
       <label className="block text-[13.5px] font-semibold" htmlFor="reject-reason">
-        Rejection reason <span className="text-(--red)">*</span>
+        Rejection reason <span className="text-[color:var(--red)]">*</span>
       </label>
       <select
         id="reject-reason"
@@ -138,7 +138,7 @@ function RejectDialog({
         onChange={(e) => setReason(e.target.value)}
         aria-invalid={reasonMissing}
         aria-describedby={reasonMissing ? "reject-reason-err" : undefined}
-        className={`${field} mt-1.5 ${reasonMissing ? "border-(--red)" : "border-(--line)"}`}
+        className={`${field} mt-1.5 ${reasonMissing ? "border-[color:var(--red)]" : "border-[color:var(--line)]"}`}
       >
         <option value="">Choose a reason</option>
         {reasons.map((r) => (
@@ -146,14 +146,14 @@ function RejectDialog({
         ))}
       </select>
       {reasonMissing && (
-        <p id="reject-reason-err" className="mt-1 text-[13px] font-medium text-(--red)">
+        <p id="reject-reason-err" className="mt-1 text-[13px] font-medium text-[color:var(--red)]">
           Choose a rejection reason.
         </p>
       )}
 
       <label className="mt-4 block text-[13.5px] font-semibold" htmlFor="reject-message">
         {messageLabel}
-        {needsMessage && <span className="text-(--red)"> *</span>}
+        {needsMessage && <span className="text-[color:var(--red)]"> *</span>}
       </label>
       <textarea
         id="reject-message"
@@ -162,10 +162,10 @@ function RejectDialog({
         onChange={(e) => setMessage(e.target.value)}
         placeholder={messagePlaceholder}
         aria-invalid={messageMissing}
-        className={`${field} mt-1.5 resize-y ${messageMissing ? "border-(--red)" : "border-(--line)"}`}
+        className={`${field} mt-1.5 resize-y ${messageMissing ? "border-[color:var(--red)]" : "border-[color:var(--line)]"}`}
       />
       {messageMissing && (
-        <p className="mt-1 text-[13px] font-medium text-(--red)">Explain the reason when you choose &quot;Other&quot;.</p>
+        <p className="mt-1 text-[13px] font-medium text-[color:var(--red)]">Explain the reason when you choose &quot;Other&quot;.</p>
       )}
 
       <Err text={error} />

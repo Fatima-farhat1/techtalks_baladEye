@@ -41,12 +41,12 @@ export function Modal({
       onClick={(e) => {
         if (e.target === ref.current && !busy) onClose();
       }}
-      className="m-auto w-[min(480px,calc(100vw-32px))] rounded-(--r) border border-(--line) bg-(--surface) p-0 text-(--ink) shadow-[0_20px_60px_rgba(18,35,63,.3)] backdrop:bg-[rgba(18,35,63,.45)]"
+      className="m-auto w-[min(480px,calc(100vw-32px))] rounded-[var(--r)] border border-[color:var(--line)] bg-[color:var(--surface)] p-0 text-[color:var(--ink)] shadow-[0_20px_60px_rgba(18,35,63,.3)] backdrop:bg-[rgba(18,35,63,.45)]"
     >
       {open && (
         <div className="p-6">
           <h2 className="text-[19px] font-bold">{title}</h2>
-          {description && <p className="mt-1 text-[14px] text-(--muted)">{description}</p>}
+          {description && <p className="mt-1 text-[14px] text-[color:var(--muted)]">{description}</p>}
           <div className="mt-4">{children}</div>
         </div>
       )}

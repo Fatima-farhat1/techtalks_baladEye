@@ -7,7 +7,7 @@ import { ReportImage } from "./ReportImage";
 import { StatusPill } from "./StatusPill";
 
 /** Public report details route. Single source of truth for the link. */
-export const reportHref = (id: string) => `/reports/${encodeURIComponent(id)}`;
+export const reportHref = (id: string) => `/explore/${encodeURIComponent(id)}`;
 
 /** Popup shown when a marker is selected (design: photo, category, status, View Details + Directions). */
 export function ReportPreview({
@@ -19,14 +19,14 @@ export function ReportPreview({
 }) {
   const directions = `https://www.google.com/maps/dir/?api=1&destination=${report.latitude},${report.longitude}`;
   return (
-    <article className="w-[min(300px,calc(100vw-96px))] overflow-hidden rounded-(--r) bg-(--surface) text-(--ink)">
-      <div className="relative aspect-[16/9] overflow-hidden bg-(--sage)">
+    <article className="w-[min(300px,calc(100vw-96px))] overflow-hidden rounded-[var(--r)] bg-[color:var(--surface)] text-[color:var(--ink)]">
+      <div className="relative aspect-[16/9] overflow-hidden bg-[color:var(--sage)]">
         <ReportImage report={report} sizes="300px" iconSize={40} />
         <button
           type="button"
           onClick={onClose}
           aria-label="Close preview"
-          className="absolute right-2.5 top-2.5 grid size-7 place-items-center rounded-full bg-white text-(--ink) shadow-[0_1px_3px_rgba(0,0,0,.25)] hover:bg-(--bg)"
+          className="absolute right-2.5 top-2.5 grid size-7 place-items-center rounded-full bg-white text-[color:var(--ink)] shadow-[0_1px_3px_rgba(0,0,0,.25)] hover:bg-[color:var(--bg)]"
         >
           <Icon name="x" size={14} />
         </button>
@@ -40,19 +40,19 @@ export function ReportPreview({
           <StatusPill status={report.status} />
         </p>
         <h3 className="text-[16.5px] font-bold leading-snug">{reportTitle(report)}</h3>
-        <p className="flex items-start gap-1.5 text-[13px] text-(--muted)">
+        <p className="flex items-start gap-1.5 text-[13px] text-[color:var(--muted)]">
           <Icon name="pin" size={14} className="mt-0.5 shrink-0" />
           <span>
             {report.locationName}, {report.city} · {formatDate(report.submittedAt)}
           </span>
         </p>
-        <p className="line-clamp-2 text-[13.5px] leading-snug text-(--muted)">
+        <p className="line-clamp-2 text-[13.5px] leading-snug text-[color:var(--muted)]">
           {report.description}
         </p>
         <div className="mt-2 flex gap-2">
           <Link
             href={reportHref(report.id)}
-            className="flex-1 rounded-(--r-sm) bg-(--brand) px-3 py-2.5 text-center text-[14px] font-semibold text-(--on-brand) hover:bg-[#1c3358]"
+            className="flex-1 rounded-[var(--r-sm)] bg-[color:var(--brand)] px-3 py-2.5 text-center text-[14px] font-semibold text-[color:var(--on-brand)] hover:bg-[#1c3358]"
           >
             View Details
           </Link>
@@ -60,7 +60,7 @@ export function ReportPreview({
             href={directions}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-1.5 rounded-(--r-sm) border border-(--line) bg-(--surface) px-3 py-2.5 text-[14px] font-semibold hover:border-(--ink)"
+            className="inline-flex items-center justify-center gap-1.5 rounded-[var(--r-sm)] border border-[color:var(--line)] bg-[color:var(--surface)] px-3 py-2.5 text-[14px] font-semibold hover:border-[color:var(--ink)]"
           >
             <Icon name="map" size={15} />
             Directions

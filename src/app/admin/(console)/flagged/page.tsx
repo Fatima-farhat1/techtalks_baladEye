@@ -42,18 +42,18 @@ export default async function FlaggedPage({ searchParams }: PageProps<"/admin/fl
                 {r && <ReportThumb report={r} size={88} />}
                 <div className="min-w-[240px] flex-1">
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-semibold">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-(--red-soft) px-2.5 py-1 text-(--red)">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[color:var(--red-soft)] px-2.5 py-1 text-[color:var(--red)]">
                       <Icon name="flag" size={13} />
                       {f.reason}
                     </span>
-                    <span className="text-(--muted)">
+                    <span className="text-[color:var(--muted)]">
                       {f.count} flag{f.count === 1 ? "" : "s"} · {formatDateTime(f.flaggedAt)}
                     </span>
                   </p>
                   {r ? (
                     <>
                       <h3 className="mt-2 text-[17px] font-bold leading-snug">{reportTitle(r)}</h3>
-                      <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-(--muted)">
+                      <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[color:var(--muted)]">
                         <span className="flex items-center gap-1.5">
                           <CategoryIcon category={r.category} size={14} />
                           {CATEGORY_META[r.category].label}
@@ -66,15 +66,15 @@ export default async function FlaggedPage({ searchParams }: PageProps<"/admin/fl
                       </p>
                     </>
                   ) : (
-                    <p className="mt-2 text-[14px] text-(--muted)">The flagged report no longer exists.</p>
+                    <p className="mt-2 text-[14px] text-[color:var(--muted)]">The flagged report no longer exists.</p>
                   )}
-                  <p className="mt-3 rounded-(--r-sm) bg-(--bg) px-3 py-2.5 text-[14px] text-(--neutral-ink)">
+                  <p className="mt-3 rounded-[var(--r-sm)] bg-[color:var(--bg)] px-3 py-2.5 text-[14px] text-[color:var(--neutral-ink)]">
                     <b className="font-semibold">What residents said:</b> {f.details}
                   </p>
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-(--line) pt-4">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[color:var(--line)] pt-4">
                 {r && (
                   <Link href={`/admin/reviews/${r.id}`} className={btn.primary}>
                     Open report
@@ -83,7 +83,7 @@ export default async function FlaggedPage({ searchParams }: PageProps<"/admin/fl
                 {f.status === "open" && r ? (
                   <FlagActions flagId={f.id} reportTitle={reportTitle(r)} />
                 ) : f.resolution ? (
-                  <p className="text-[13px] text-(--muted)">
+                  <p className="text-[13px] text-[color:var(--muted)]">
                     {f.status === "dismissed" ? "Dismissed" : "Report unpublished"} by {f.resolution.by} ·{" "}
                     {formatDateTime(f.resolution.at)} — {f.resolution.note}
                   </p>

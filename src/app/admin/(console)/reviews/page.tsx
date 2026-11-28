@@ -58,7 +58,7 @@ function ReviewCard({ report: r }: { report: AdminReport }) {
         <Link
           href={`/admin/reviews/${r.id}`}
           aria-label={`Open details: ${title}`}
-          className="relative block aspect-[16/10] bg-(--sage) min-[760px]:aspect-auto min-[760px]:min-h-[200px]"
+          className="relative block aspect-[16/10] bg-[color:var(--sage)] min-[760px]:aspect-auto min-[760px]:min-h-[200px]"
         >
           <ReportImage report={r} sizes="260px" />
         </Link>
@@ -68,12 +68,12 @@ function ReviewCard({ report: r }: { report: AdminReport }) {
               <CategoryIcon category={r.category} size={15} />
               {CATEGORY_META[r.category].label}
             </span>
-            <span className="font-mono font-normal text-(--muted)">#{r.id.toUpperCase()}</span>
+            <span className="font-mono font-normal text-[color:var(--muted)]">#{r.id.toUpperCase()}</span>
             <AdminStatusPill status={r.status} />
           </div>
           <h3 className="text-[18px] font-bold leading-snug">{title}</h3>
-          <p className="line-clamp-3 max-w-[70ch] text-[14.5px] leading-relaxed text-(--neutral-ink)">{r.description}</p>
-          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-(--muted)">
+          <p className="line-clamp-3 max-w-[70ch] text-[14.5px] leading-relaxed text-[color:var(--neutral-ink)]">{r.description}</p>
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-[color:var(--muted)]">
             <span className="inline-flex items-center gap-1.5">
               <Icon name="pin" size={14} />
               {r.locationName}, {r.city}

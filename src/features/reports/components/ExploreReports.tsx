@@ -159,10 +159,10 @@ function ExploreReportsView({
       />
 
       {view === "map" ? (
-        <div className="grid bg-(--surface) lg:h-[max(560px,calc(100vh-148px))] lg:grid-cols-[400px_minmax(0,1fr)]">
+        <div className="grid bg-[color:var(--surface)] lg:h-[max(560px,calc(100vh-148px))] lg:grid-cols-[400px_minmax(0,1fr)]">
           <div
             ref={mapWrapRef}
-            className="be-map relative order-1 h-[440px] scroll-mt-20 overflow-hidden bg-(--map-land) lg:order-2 lg:h-auto"
+            className="be-map relative order-1 h-[440px] scroll-mt-20 overflow-hidden bg-[color:var(--map-land)] lg:order-2 lg:h-auto"
           >
             {mapUnavailable ? (
               <MapUnavailable reason={mapStatus} />
@@ -196,7 +196,7 @@ function ExploreReportsView({
       ) : (
         <div className="mx-auto w-full max-w-[1100px] px-4 pb-16 pt-6 sm:px-6">
           {chips.length > 0 && (
-            <div className="mb-5 flex flex-wrap items-center gap-2 text-[13px] text-(--muted)">
+            <div className="mb-5 flex flex-wrap items-center gap-2 text-[13px] text-[color:var(--muted)]">
               <span>Active filters:</span>
               {chips.map((c) => (
                 <button
@@ -204,7 +204,7 @@ function ExploreReportsView({
                   type="button"
                   onClick={c.clear}
                   aria-label={`Remove filter ${c.label}`}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-(--line) bg-(--surface) px-3 py-1 font-medium text-(--ink) hover:border-(--ink)"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[color:var(--line)] bg-[color:var(--surface)] px-3 py-1 font-medium text-[color:var(--ink)] hover:border-[color:var(--ink)]"
                 >
                   {c.label}
                   <Icon name="x" size={12} />
@@ -213,7 +213,7 @@ function ExploreReportsView({
               <button
                 type="button"
                 onClick={clearFilters}
-                className="ml-1 font-semibold text-(--info) hover:underline"
+                className="ml-1 font-semibold text-[color:var(--info)] hover:underline"
               >
                 Clear Filters
               </button>
@@ -225,7 +225,7 @@ function ExploreReportsView({
               {filtered.length} report{filtered.length === 1 ? "" : "s"}
               {isFiltered ? " match" : ""}
             </h2>
-            <label className="flex items-center gap-2 rounded-(--r-sm) border border-(--line) bg-(--surface) px-3 py-1.5 text-[14px] font-semibold">
+            <label className="flex items-center gap-2 rounded-[var(--r-sm)] border border-[color:var(--line)] bg-[color:var(--surface)] px-3 py-1.5 text-[14px] font-semibold">
               <span>Sort:</span>
               <select
                 value={sort}
@@ -239,9 +239,9 @@ function ExploreReportsView({
           </div>
 
           {filtered.length === 0 ? (
-            <div className="grid place-items-center rounded-(--r) border border-dashed border-(--line) bg-(--surface) px-5 py-16 text-center text-(--muted)">
+            <div className="grid place-items-center rounded-[var(--r)] border border-dashed border-[color:var(--line)] bg-[color:var(--surface)] px-5 py-16 text-center text-[color:var(--muted)]">
               <div>
-                <b className="mb-1.5 block text-[17px] text-(--ink)">
+                <b className="mb-1.5 block text-[17px] text-[color:var(--ink)]">
                   {reports.length === 0 ? "No public reports yet" : "No reports match"}
                 </b>
                 {reports.length === 0
@@ -252,7 +252,7 @@ function ExploreReportsView({
                     <button
                       type="button"
                       onClick={clearFilters}
-                      className="rounded-(--r-sm) border border-(--line) px-4 py-2 text-[14px] font-semibold text-(--ink) hover:border-(--ink)"
+                      className="rounded-[var(--r-sm)] border border-[color:var(--line)] px-4 py-2 text-[14px] font-semibold text-[color:var(--ink)] hover:border-[color:var(--ink)]"
                     >
                       Clear Filters
                     </button>
@@ -275,7 +275,7 @@ function ExploreReportsView({
                 aria-label="Previous page"
                 disabled={currentPage === 1}
                 onClick={() => setPage(currentPage - 1)}
-                className="grid size-9 place-items-center rounded-(--r-sm) border border-(--line) bg-(--surface) disabled:opacity-40"
+                className="grid size-9 place-items-center rounded-[var(--r-sm)] border border-[color:var(--line)] bg-[color:var(--surface)] disabled:opacity-40"
               >
                 <Icon name="back" size={16} />
               </button>
@@ -285,10 +285,10 @@ function ExploreReportsView({
                   type="button"
                   aria-current={n === currentPage ? "page" : undefined}
                   onClick={() => setPage(n)}
-                  className={`size-9 rounded-(--r-sm) border text-[14px] font-semibold ${
+                  className={`size-9 rounded-[var(--r-sm)] border text-[14px] font-semibold ${
                     n === currentPage
-                      ? "border-(--ink) bg-(--ink) text-white"
-                      : "border-(--line) bg-(--surface) hover:border-(--ink)"
+                      ? "border-[color:var(--ink)] bg-[color:var(--ink)] text-white"
+                      : "border-[color:var(--line)] bg-[color:var(--surface)] hover:border-[color:var(--ink)]"
                   }`}
                 >
                   {n}
@@ -299,7 +299,7 @@ function ExploreReportsView({
                 aria-label="Next page"
                 disabled={currentPage === totalPages}
                 onClick={() => setPage(currentPage + 1)}
-                className="grid size-9 place-items-center rounded-(--r-sm) border border-(--line) bg-(--surface) disabled:opacity-40"
+                className="grid size-9 place-items-center rounded-[var(--r-sm)] border border-[color:var(--line)] bg-[color:var(--surface)] disabled:opacity-40"
               >
                 <Icon name="arrow" size={16} />
               </button>

@@ -34,8 +34,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={t.id}
             role={t.kind === "error" ? "alert" : "status"}
-            className={`pointer-events-auto flex items-start gap-2.5 rounded-(--r-sm) px-4 py-3 text-[14px] font-medium text-white shadow-[0_8px_24px_rgba(18,35,63,.25)] ${
-              t.kind === "success" ? "bg-(--green)" : "bg-(--red)"
+            className={`pointer-events-auto flex items-start gap-2.5 rounded-[var(--r-sm)] px-4 py-3 text-[14px] font-medium text-white shadow-[0_8px_24px_rgba(18,35,63,.25)] ${
+              t.kind === "success" ? "bg-[color:var(--green)]" : "bg-[color:var(--red)]"
             }`}
           >
             <Icon name={t.kind === "success" ? "circlecheck" : "alert"} size={18} className="mt-0.5 shrink-0" />

@@ -11,8 +11,8 @@ export const metadata: Metadata = { title: "Admin login | BaladEye" };
 export default async function AdminLoginPage() {
   if (await getAdminSession()) redirect("/admin");
   return (
-    <div className="grid min-h-screen bg-(--surface) lg:grid-cols-2">
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-(--ink) p-12 text-white lg:flex">
+    <div className="grid min-h-screen bg-[color:var(--surface)] lg:grid-cols-2">
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-[color:var(--ink)] p-12 text-white lg:flex">
         <div
           aria-hidden="true"
           className="absolute inset-0 opacity-[.12]"
@@ -36,13 +36,13 @@ export default async function AdminLoginPage() {
       </aside>
 
       <main className="flex flex-col px-6 py-6 sm:px-12">
-        <Link href="/" className="inline-flex w-fit items-center gap-2 text-[14px] text-(--muted) hover:text-(--ink)">
+        <Link href="/" className="inline-flex w-fit items-center gap-2 text-[14px] text-[color:var(--muted)] hover:text-[color:var(--ink)]">
           <Icon name="back" size={15} />
           Back to Home
         </Link>
         <div className="m-auto w-full max-w-[420px] py-10">
           <h1 className="text-[30px] font-bold tracking-[-.01em]">Admin login</h1>
-          <p className="mt-1.5 text-[15.5px] text-(--muted)">Sign in to the BaladEye moderation console.</p>
+          <p className="mt-1.5 text-[15.5px] text-[color:var(--muted)]">Sign in to the BaladEye moderation console.</p>
           <LoginForm />
         </div>
       </main>

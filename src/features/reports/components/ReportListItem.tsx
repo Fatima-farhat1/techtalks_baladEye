@@ -28,7 +28,7 @@ export function ReportListItem({
 }) {
   const body = (
     <>
-      <span className="relative block h-[54px] w-[74px] shrink-0 overflow-hidden rounded-[6px] bg-(--sage)">
+      <span className="relative block h-[54px] w-[74px] shrink-0 overflow-hidden rounded-[6px] bg-[color:var(--sage)]">
         <ReportImage report={report} sizes="74px" iconSize={22} />
       </span>
       <span className="block min-w-0 flex-1">
@@ -42,7 +42,7 @@ export function ReportListItem({
         <span className="mt-1 block text-[14.5px] font-bold leading-snug">
           {reportTitle(report)}
         </span>
-        <span className="mt-0.5 block text-[12.5px] text-(--muted)">
+        <span className="mt-0.5 block text-[12.5px] text-[color:var(--muted)]">
           {report.locationName} · {formatDate(report.submittedAt)}
         </span>
       </span>
@@ -50,10 +50,10 @@ export function ReportListItem({
   );
 
   const base =
-    "flex w-full items-start gap-3 border-b border-l-[3px] border-b-(--line) px-4 py-3.5 text-left transition-colors";
+    "flex w-full items-start gap-3 border-b border-l-[3px] border-b-[color:var(--line)] px-4 py-3.5 text-left transition-colors";
   const state = selected
-    ? "border-l-(--terra) bg-[#FDF3EE]"
-    : "border-l-transparent bg-(--surface) hover:bg-(--bg)";
+    ? "border-l-[color:var(--terra)] bg-[#FDF3EE]"
+    : "border-l-transparent bg-[color:var(--surface)] hover:bg-[color:var(--bg)]";
 
   return (
     <li ref={(el) => registerRef(report.id, el)}>

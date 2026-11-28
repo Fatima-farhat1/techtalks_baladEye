@@ -37,7 +37,7 @@ export function ReportImage({
     <div
       role="img"
       aria-label={`${reportTitle(report)} (no photo available)`}
-      className="grid size-full place-items-center bg-(--sage) text-(--muted)"
+      className="grid size-full place-items-center bg-[color:var(--sage)] text-[color:var(--muted)]"
       style={{
         backgroundImage:
           "repeating-linear-gradient(135deg, transparent 0 14px, rgba(18,35,63,.04) 14px 15px)",

@@ -11,7 +11,7 @@ import { Icon, type IconName } from "./Icon";
 export type ViewMode = "map" | "list";
 
 const field =
-  "h-11 rounded-(--r-sm) border border-(--line) bg-(--surface) text-[14.5px] focus-within:border-(--info) focus-within:shadow-[0_0_0_3px_rgba(29,95,209,.15)]";
+  "h-11 rounded-[var(--r-sm)] border border-[color:var(--line)] bg-[color:var(--surface)] text-[14.5px] focus-within:border-[color:var(--info)] focus-within:shadow-[0_0_0_3px_rgba(29,95,209,.15)]";
 
 function SelectField({
   id,
@@ -31,7 +31,7 @@ function SelectField({
   return (
     <label className={`${field} relative flex items-center gap-2 pl-3 pr-9`} htmlFor={id}>
       <span className="sr-only">{label}</span>
-      <Icon name={icon} size={16} className="shrink-0 text-(--muted)" />
+      <Icon name={icon} size={16} className="shrink-0 text-[color:var(--muted)]" />
       <select
         id={id}
         value={value}
@@ -43,7 +43,7 @@ function SelectField({
       <Icon
         name="chevron"
         size={16}
-        className="pointer-events-none absolute right-3 text-(--muted)"
+        className="pointer-events-none absolute right-3 text-[color:var(--muted)]"
       />
     </label>
   );
@@ -71,21 +71,21 @@ export function ReportFilters({
   const active = hasActiveFilters(filters);
   const seg = (on: boolean) =>
     `inline-flex items-center gap-1.5 rounded-[6px] px-3.5 py-1.5 text-[14px] font-semibold ${
-      on ? "bg-(--surface) text-(--ink) shadow-[0_1px_3px_rgba(18,35,63,.15)]" : "text-(--muted)"
+      on ? "bg-[color:var(--surface)] text-[color:var(--ink)] shadow-[0_1px_3px_rgba(18,35,63,.15)]" : "text-[color:var(--muted)]"
     }`;
 
   return (
-    <div className="border-b border-(--line) bg-(--surface)">
+    <div className="border-b border-[color:var(--line)] bg-[color:var(--surface)]">
       <div className="mx-auto flex w-full max-w-[1280px] flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
         <label className={`${field} flex min-w-[220px] flex-1 items-center gap-2 px-3 lg:max-w-[340px]`}>
-          <Icon name="search" size={17} className="shrink-0 text-(--muted)" />
+          <Icon name="search" size={17} className="shrink-0 text-[color:var(--muted)]" />
           <span className="sr-only">Search reports</span>
           <input
             type="search"
             value={filters.q}
             onChange={(e) => onChange({ ...filters, q: e.target.value })}
             placeholder="Search by street, area or report ID"
-            className="h-full min-w-0 flex-1 border-0 bg-transparent outline-0 placeholder:text-(--muted)"
+            className="h-full min-w-0 flex-1 border-0 bg-transparent outline-0 placeholder:text-[color:var(--muted)]"
           />
         </label>
 
@@ -142,7 +142,7 @@ export function ReportFilters({
           <button
             type="button"
             onClick={onClear}
-            className="inline-flex items-center gap-1.5 px-2 text-[14px] font-semibold hover:text-(--terra-ink)"
+            className="inline-flex items-center gap-1.5 px-2 text-[14px] font-semibold hover:text-[color:var(--terra-ink)]"
           >
             <Icon name="x" size={14} />
             Clear Filters
@@ -152,7 +152,7 @@ export function ReportFilters({
         <div
           role="group"
           aria-label="View"
-          className="ml-auto flex rounded-(--r-sm) bg-(--sage) p-1"
+          className="ml-auto flex rounded-[var(--r-sm)] bg-[color:var(--sage)] p-1"
         >
           <button type="button" aria-pressed={view === "map"} onClick={() => onViewChange("map")} className={seg(view === "map")}>
             <Icon name="map" size={15} />

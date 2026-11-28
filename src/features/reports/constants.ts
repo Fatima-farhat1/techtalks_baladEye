@@ -61,17 +61,17 @@ export const STATUS_META: Record<
 > = {
   approved: {
     label: "Approved",
-    pill: "bg-(--teal-soft) text-(--teal)",
+    pill: "bg-[color:var(--teal-soft)] text-[color:var(--teal)]",
     color: "#0E7C86",
   },
   in_progress: {
     label: "In Progress",
-    pill: "bg-(--amber-soft) text-(--amber-ink)",
+    pill: "bg-[color:var(--amber-soft)] text-[color:var(--amber-ink)]",
     color: "#D98A06",
   },
   resolved: {
     label: "Resolved",
-    pill: "bg-(--green-soft) text-(--green-ink)",
+    pill: "bg-[color:var(--green-soft)] text-[color:var(--green-ink)]",
     color: "#1E7A46",
   },
 };

@@ -59,7 +59,7 @@ export function ReportList({
   return (
     <section
       aria-label="Reports"
-      className="flex min-h-0 flex-col border-(--line) bg-(--surface) lg:border-r"
+      className="flex min-h-0 flex-col border-[color:var(--line)] bg-[color:var(--surface)] lg:border-r"
     >
       <div className="flex items-start justify-between gap-3 px-4 pb-3 pt-4">
         <div>
@@ -67,7 +67,7 @@ export function ReportList({
             {reports.length} report{reports.length === 1 ? "" : "s"}
             {cityLabel ? ` in ${cityLabel}` : ""}
           </h2>
-          <p className="text-[12.5px] text-(--muted)">
+          <p className="text-[12.5px] text-[color:var(--muted)]">
             Sorted by {sort === "newest" ? "most recent" : "oldest first"}
           </p>
         </div>
@@ -85,7 +85,7 @@ export function ReportList({
         </label>
       </div>
 
-      <div className="mx-4 mb-3 flex items-start gap-2.5 rounded-(--r-sm) bg-(--sage) px-3 py-2.5 text-[13px] text-(--neutral-ink)">
+      <div className="mx-4 mb-3 flex items-start gap-2.5 rounded-[var(--r-sm)] bg-[color:var(--sage)] px-3 py-2.5 text-[13px] text-[color:var(--neutral-ink)]">
         <Icon name="shield" size={16} className="mt-0.5 shrink-0" />
         <p>
           Only reports approved by moderators are shown. Pending and rejected
@@ -94,9 +94,9 @@ export function ReportList({
       </div>
 
       {reports.length === 0 ? (
-        <div className="grid flex-1 place-items-center border-t border-(--line) px-5 py-14 text-center text-(--muted)">
+        <div className="grid flex-1 place-items-center border-t border-[color:var(--line)] px-5 py-14 text-center text-[color:var(--muted)]">
           <div>
-            <b className="mb-1.5 block text-[17px] text-(--ink)">
+            <b className="mb-1.5 block text-[17px] text-[color:var(--ink)]">
               {totalCount === 0 ? "No public reports yet" : "No reports match"}
             </b>
             {totalCount === 0
@@ -107,7 +107,7 @@ export function ReportList({
                 <button
                   type="button"
                   onClick={onClearFilters}
-                  className="rounded-(--r-sm) border border-(--line) bg-(--surface) px-4 py-2 text-[14px] font-semibold text-(--ink) hover:border-(--ink)"
+                  className="rounded-[var(--r-sm)] border border-[color:var(--line)] bg-[color:var(--surface)] px-4 py-2 text-[14px] font-semibold text-[color:var(--ink)] hover:border-[color:var(--ink)]"
                 >
                   Clear Filters
                 </button>
@@ -118,7 +118,7 @@ export function ReportList({
       ) : (
         <div
           ref={containerRef}
-          className="relative min-h-0 flex-1 overflow-y-auto border-t border-(--line) max-lg:max-h-[520px]"
+          className="relative min-h-0 flex-1 overflow-y-auto border-t border-[color:var(--line)] max-lg:max-h-[520px]"
         >
           <ul>
             {reports.map((r) => (

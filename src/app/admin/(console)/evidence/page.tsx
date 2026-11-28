@@ -9,9 +9,9 @@ import { listEvidenceRequests } from "@/features/admin/data/admin.service";
 import type { EvidenceStatus } from "@/features/admin/types";
 
 const EV_PILL: Record<EvidenceStatus, { label: string; cls: string }> = {
-  pending: { label: "Waiting for review", cls: "bg-(--terra-soft) text-(--terra-ink)" },
-  approved: { label: "Evidence approved", cls: "bg-(--green-soft) text-(--green-ink)" },
-  rejected: { label: "Evidence rejected", cls: "bg-(--red-soft) text-(--red)" },
+  pending: { label: "Waiting for review", cls: "bg-[color:var(--terra-soft)] text-[color:var(--terra-ink)]" },
+  approved: { label: "Evidence approved", cls: "bg-[color:var(--green-soft)] text-[color:var(--green-ink)]" },
+  rejected: { label: "Evidence rejected", cls: "bg-[color:var(--red-soft)] text-[color:var(--red)]" },
 };
 
 export function EvidencePill({ status }: { status: EvidenceStatus }) {
@@ -55,15 +55,15 @@ export default async function EvidenceListPage({ searchParams }: PageProps<"/adm
               <li key={r.id} className={`${card} grid gap-4 p-4 min-[820px]:grid-cols-[minmax(0,320px)_minmax(0,1fr)]`}>
                 <div className="grid grid-cols-2 gap-2">
                   <figure className="m-0">
-                    <div className="relative aspect-[4/3] overflow-hidden rounded-[8px] bg-(--sage)">
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-[8px] bg-[color:var(--sage)]">
                       <ReportImage report={r} sizes="160px" iconSize={28} />
                       <figcaption className="absolute left-1.5 top-1.5 rounded bg-black/65 px-1.5 py-0.5 text-[10.5px] font-bold tracking-wide text-white">BEFORE</figcaption>
                     </div>
                   </figure>
                   <figure className="m-0">
-                    <div className="relative aspect-[4/3] overflow-hidden rounded-[8px] bg-(--sage)">
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-[8px] bg-[color:var(--sage)]">
                       <ReportImage report={{ ...r, imageUrl: ev.afterPhotoUrl }} sizes="160px" iconSize={28} />
-                      <figcaption className="absolute left-1.5 top-1.5 rounded bg-(--green) px-1.5 py-0.5 text-[10.5px] font-bold tracking-wide text-white">AFTER</figcaption>
+                      <figcaption className="absolute left-1.5 top-1.5 rounded bg-[color:var(--green)] px-1.5 py-0.5 text-[10.5px] font-bold tracking-wide text-white">AFTER</figcaption>
                     </div>
                   </figure>
                 </div>
@@ -73,16 +73,16 @@ export default async function EvidenceListPage({ searchParams }: PageProps<"/adm
                       <CategoryIcon category={r.category} size={14} />
                       {CATEGORY_META[r.category].label}
                     </span>
-                    <span className="font-mono font-normal text-(--muted)">#{r.id.toUpperCase()}</span>
+                    <span className="font-mono font-normal text-[color:var(--muted)]">#{r.id.toUpperCase()}</span>
                     <EvidencePill status={ev.status} />
                   </p>
                   <h3 className="text-[17px] font-bold leading-snug">{reportTitle(r)}</h3>
-                  <p className="text-[13px] text-(--muted)">
+                  <p className="text-[13px] text-[color:var(--muted)]">
                     Sent by {ev.submittedBy} · {formatDateTime(ev.submittedAt)}
                   </p>
-                  <p className="line-clamp-2 text-[14px] text-(--neutral-ink)">“{ev.comment}”</p>
+                  <p className="line-clamp-2 text-[14px] text-[color:var(--neutral-ink)]">“{ev.comment}”</p>
                   {ev.status === "rejected" && ev.decision?.reason && (
-                    <p className="text-[13px] font-semibold text-(--red)">Rejected: {ev.decision.reason}</p>
+                    <p className="text-[13px] font-semibold text-[color:var(--red)]">Rejected: {ev.decision.reason}</p>
                   )}
                   <div className="mt-auto pt-2">
                     <Link href={`/admin/evidence/${r.id}`} className={ev.status === "pending" ? btn.cta : btn.outline}>
