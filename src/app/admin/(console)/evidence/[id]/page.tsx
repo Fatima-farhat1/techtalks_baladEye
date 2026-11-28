@@ -1,0 +1,133 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { CATEGORY_META } from "@/features/reports/constants";
+import { CategoryIcon, Icon } from "@/features/reports/components/Icon";
+import { ReportImage } from "@/features/reports/components/ReportImage";
+import { formatDate, reportTitle } from "@/features/reports/lib/format";
+import { EvidenceDecisionButtons, btn } from "@/features/admin/components/ActionButtons";
+import { AdminStatusPill } from "@/features/admin/components/AdminStatusPill";
+import { RejectionNote, card, formatDateTime } from "@/features/admin/components/ui";
+import { getAdminReport } from "@/features/admin/data/admin.service";
+import { EvidencePill } from "../page";
+
+/** TB-35: original vs after-repair photos, municipality comment, verify actions and result. */
+export default async function EvidenceDetailPage({ params }: PageProps<"/admin/evidence/[id]">) {
+  const { id } = await params;
+  const r = await getAdminReport(id);
+  if (!r || !r.evidence) notFound();
+  const ev = r.evidence;
+  const title = reportTitle(r);
+
+  const checks: { ok: boolean; text: string }[] = [
+    { ok: ev.distanceFromPinM <= 25, text: `After-photo taken ${ev.distanceFromPinM} m from the report pin` },
+    { ok: new Date(ev.submittedAt) > new Date(r.submittedAt), text: "Photo sent after the report was submitted" },
+    { ok: Boolean(r.assignment), text: "Sent by the assigned municipality" },
+    { ok: ev.comment.trim().length > 20, text: "Municipality left a repair comment" },
+  ];
+
+  return (
+    <>
+      <Link href="/admin/evidence" className="mb-4 inline-flex items-center gap-1.5 text-[14px] font-semibold hover:text-(--terra-ink)">
+        <Icon name="back" size={16} />
+        Back to completion requests
+      </Link>
+
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] font-semibold">
+            <span className="flex items-center gap-1.5">
+              <CategoryIcon category={r.category} size={15} />
+              {CATEGORY_META[r.category].label}
+            </span>
+            <span className="font-mono font-normal text-(--muted)">#{r.id.toUpperCase()}</span>
+            <AdminStatusPill status={r.status} />
+            <EvidencePill status={ev.status} />
+          </p>
+          <h2 className="mt-2 text-[clamp(24px,3vw,30px)] font-bold leading-tight tracking-[-.01em]">{title}</h2>
+          <p className="mt-1 text-[13.5px] text-(--muted)">
+            Completion request sent {formatDateTime(ev.submittedAt)} by {ev.submittedBy}
+          </p>
+        </div>
+        <Link href={`/admin/reviews/${r.id}`} className={btn.outline}>
+          <Icon name="list" size={15} />
+          Open report
+        </Link>
+      </div>
+
+      <section className={`${card} mt-5 p-5`}>
+        <h3 className="text-[17px] font-bold">Evidence comparison</h3>
+        <div className="mt-4 grid gap-4 min-[700px]:grid-cols-2">
+          <figure className="m-0">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-(--r-sm) bg-(--sage)">
+              <ReportImage report={r} sizes="(min-width:700px) 50vw, 100vw" />
+              <span className="absolute left-3 top-3 rounded bg-black/65 px-2 py-1 text-[11.5px] font-bold tracking-wide text-white">BEFORE</span>
+            </div>
+            <figcaption className="mt-2 text-[12.5px] text-(--muted)">
+              {formatDate(r.submittedAt)} · original report photo
+            </figcaption>
+          </figure>
+          <figure className="m-0">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-(--r-sm) bg-(--sage)">
+              <ReportImage report={{ ...r, imageUrl: ev.afterPhotoUrl }} sizes="(min-width:700px) 50vw, 100vw" />
+              <span className="absolute left-3 top-3 rounded bg-(--green) px-2 py-1 text-[11.5px] font-bold tracking-wide text-white">AFTER</span>
+            </div>
+            <figcaption className="mt-2 text-[12.5px] text-(--muted)">
+              {formatDateTime(ev.submittedAt)} · {ev.distanceFromPinM} m from report pin
+            </figcaption>
+          </figure>
+        </div>
+
+        <div className="mt-5 grid gap-5 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
+          <div>
+            <h4 className="text-[14px] font-bold">Municipality repair comment</h4>
+            <p className="mt-2 rounded-(--r-sm) bg-(--bg) px-4 py-3 text-[14.5px] leading-relaxed text-(--neutral-ink)">“{ev.comment}”</p>
+            <p className="mt-1.5 text-[12.5px] text-(--muted)">— {ev.submittedBy}</p>
+          </div>
+          <ul className="grid content-start gap-2.5 text-[14px]">
+            {checks.map((c) => (
+              <li key={c.text} className="flex items-start gap-2.5">
+                <Icon name={c.ok ? "circlecheck" : "alert"} size={17} className={`mt-0.5 shrink-0 ${c.ok ? "text-(--green)" : "text-(--amber)"}`} />
+                {c.text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <section className={`${card} p-5`}>
+          <h3 className="text-[17px] font-bold">{ev.status === "pending" ? "Decision" : "Verification result"}</h3>
+          {ev.status === "pending" ? (
+            <>
+              <p className="mb-4 mt-1 text-[13.5px] text-(--muted)">
+                Approving marks the report <b>Resolved</b> and opens it for repair ratings. Rejecting needs a reason.
+              </p>
+              <EvidenceDecisionButtons reportId={r.id} reportTitle={title} />
+            </>
+          ) : ev.status === "approved" ? (
+            <p className="mt-3 flex items-start gap-2 rounded-(--r-sm) bg-(--green-soft) px-4 py-3 text-[14px] font-semibold text-(--green-ink)">
+              <Icon name="circlecheck" size={17} className="mt-0.5 shrink-0" />
+              Evidence approved
+              {ev.decision ? ` by ${ev.decision.by} on ${formatDateTime(ev.decision.at)}` : ""}. The report is Resolved.
+            </p>
+          ) : (
+            <div className="mt-3">
+              <RejectionNote
+                title="Evidence rejected"
+                reason={ev.decision?.reason ?? "No reason recorded"}
+                message={ev.decision?.message}
+                meta={ev.decision ? `By ${ev.decision.by} · ${formatDateTime(ev.decision.at)}` : undefined}
+              />
+              <p className="mt-2 text-[13px] text-(--muted)">The report stays In Progress until new evidence is approved.</p>
+            </div>
+          )}
+        </section>
+        <p className="flex items-start gap-2.5 rounded-(--r-sm) bg-(--sage) px-4 py-3 text-[13px] text-(--neutral-ink)">
+          <Icon name="info" size={16} className="mt-0.5 shrink-0" />
+          BaladEye moderators review reports and evidence. Their decisions are not official municipality verification and do not
+          guarantee that a repair will take place.
+        </p>
+      </div>
+    </>
+  );
+}

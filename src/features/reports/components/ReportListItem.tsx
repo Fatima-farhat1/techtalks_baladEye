@@ -1,0 +1,77 @@
+import Link from "next/link";
+import { CATEGORY_META } from "../constants";
+import { formatDate, reportTitle } from "../lib/format";
+import type { PublicReport } from "../types";
+import { CategoryIcon } from "./Icon";
+import { reportHref } from "./ReportPreview";
+import { ReportImage } from "./ReportImage";
+import { StatusPill } from "./StatusPill";
+
+/**
+ * One row of the side list in map view: thumbnail, category + status badge,
+ * bold title, "street · date". The selected row gets the orange left rule and
+ * tint from the design. Selecting a row focuses its marker on the map; when
+ * the map is unavailable the row is a plain link to the details page.
+ */
+export function ReportListItem({
+  report,
+  selected,
+  asLink,
+  onSelect,
+  registerRef,
+}: {
+  report: PublicReport;
+  selected: boolean;
+  asLink: boolean;
+  onSelect: (id: string) => void;
+  registerRef: (id: string, el: HTMLLIElement | null) => void;
+}) {
+  const body = (
+    <>
+      <span className="relative block h-[54px] w-[74px] shrink-0 overflow-hidden rounded-[6px] bg-(--sage)">
+        <ReportImage report={report} sizes="74px" iconSize={22} />
+      </span>
+      <span className="block min-w-0 flex-1">
+        <span className="flex items-center justify-between gap-2 text-[12.5px] font-semibold">
+          <span className="flex min-w-0 items-center gap-1.5">
+            <CategoryIcon category={report.category} size={14} />
+            <span className="truncate">{CATEGORY_META[report.category].label}</span>
+          </span>
+          <StatusPill status={report.status} className="shrink-0 !px-2 !py-0.5 !text-[12px]" />
+        </span>
+        <span className="mt-1 block text-[14.5px] font-bold leading-snug">
+          {reportTitle(report)}
+        </span>
+        <span className="mt-0.5 block text-[12.5px] text-(--muted)">
+          {report.locationName} · {formatDate(report.submittedAt)}
+        </span>
+      </span>
+    </>
+  );
+
+  const base =
+    "flex w-full items-start gap-3 border-b border-l-[3px] border-b-(--line) px-4 py-3.5 text-left transition-colors";
+  const state = selected
+    ? "border-l-(--terra) bg-[#FDF3EE]"
+    : "border-l-transparent bg-(--surface) hover:bg-(--bg)";
+
+  return (
+    <li ref={(el) => registerRef(report.id, el)}>
+      {asLink ? (
+        <Link href={reportHref(report.id)} className={`${base} ${state}`}>
+          {body}
+        </Link>
+      ) : (
+        <button
+          type="button"
+          aria-pressed={selected}
+          aria-label={`Show on map: ${reportTitle(report)}`}
+          onClick={() => onSelect(report.id)}
+          className={`${base} ${state}`}
+        >
+          {body}
+        </button>
+      )}
+    </li>
+  );
+}

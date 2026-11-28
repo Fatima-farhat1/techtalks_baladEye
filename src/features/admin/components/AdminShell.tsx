@@ -1,0 +1,151 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { Icon, type IconName } from "@/features/reports/components/Icon";
+import { Logo } from "@/components/layout/SiteChrome";
+import { logoutAction } from "../auth-actions";
+import type { AdminSession } from "../auth";
+import { ToastProvider } from "./Toast";
+
+export interface NavCounts {
+  awaitingReview: number;
+  pendingEvidence: number;
+  openFlags: number;
+  readyToAssign: number;
+}
+
+const NAV: { href: string; label: string; icon: IconName; badge?: keyof NavCounts; exact?: boolean }[] = [
+  { href: "/admin", label: "Overview", icon: "grid", exact: true },
+  { href: "/admin/reviews", label: "Review Queue", icon: "shield", badge: "awaitingReview" },
+  { href: "/admin/assignments", label: "Assignments", icon: "building", badge: "readyToAssign" },
+  { href: "/admin/evidence", label: "Completion Requests", icon: "circlecheck", badge: "pendingEvidence" },
+  { href: "/admin/flagged", label: "Flagged Reports", icon: "flag", badge: "openFlags" },
+];
+
+const TITLES: [string, string][] = [
+  ["/admin/reviews", "Review Queue"],
+  ["/admin/assignments", "Assignments"],
+  ["/admin/evidence", "Completion Requests"],
+  ["/admin/flagged", "Flagged Reports"],
+  ["/admin", "Overview"],
+];
+
+/** Admin console frame: navy sidebar (drawer on small screens) + top bar. */
+export function AdminShell({
+  session,
+  counts,
+  children,
+}: {
+  session: AdminSession;
+  counts: NavCounts;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const title = TITLES.find(([p]) => pathname.startsWith(p))?.[1] ?? "Admin";
+
+  const sidebar = (
+    <div className="flex h-full flex-col bg-(--ink) text-white">
+      <div className="px-5 pb-2 pt-5">
+        <Logo onDark />
+        <p className="mt-3 text-[11px] font-bold uppercase tracking-[.1em] text-white/60">Admin console</p>
+      </div>
+      <nav aria-label="Admin" className="mt-4 flex-1 overflow-y-auto px-3">
+        <p className="px-2 pb-1.5 text-[11px] font-bold uppercase tracking-[.08em] text-white/50">Moderation</p>
+        <ul className="grid gap-1">
+          {NAV.map((n) => {
+            const on = n.exact ? pathname === n.href : pathname.startsWith(n.href);
+            const badge = n.badge ? counts[n.badge] : 0;
+            return (
+              <li key={n.href}>
+                <Link
+                  href={n.href}
+                  onClick={() => setOpen(false)}
+                  aria-current={on ? "page" : undefined}
+                  className={`flex items-center gap-3 rounded-(--r-sm) px-3 py-2.5 text-[14.5px] font-medium ${
+                    on ? "bg-white/12 text-white" : "text-white/80 hover:bg-white/8"
+                  }`}
+                >
+                  <Icon name={n.icon} size={18} />
+                  <span className="flex-1">{n.label}</span>
+                  {badge > 0 && (
+                    <span className="rounded-full bg-(--terra) px-2 py-0.5 text-[12px] font-bold">{badge}</span>
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="px-2 pb-1.5 pt-6 text-[11px] font-bold uppercase tracking-[.08em] text-white/50">Workspace</p>
+        <Link
+          href="/reports"
+          className="flex items-center gap-3 rounded-(--r-sm) px-3 py-2.5 text-[14.5px] font-medium text-white/80 hover:bg-white/8"
+        >
+          <Icon name="map" size={18} />
+          <span className="flex-1">Public map</span>
+          <Icon name="external" size={14} />
+        </Link>
+      </nav>
+      <div className="p-3">
+        <div className="flex items-center gap-3 rounded-(--r-sm) bg-white/10 p-3">
+          <span className="grid size-9 place-items-center rounded-full bg-(--terra) text-[13px] font-bold">
+            {session.initials}
+          </span>
+          <span className="min-w-0 leading-tight">
+            <b className="block truncate text-[14px]">{session.name}</b>
+            <span className="text-[12.5px] text-white/65">{session.role}</span>
+          </span>
+        </div>
+        <form action={logoutAction}>
+          <button
+            type="submit"
+            className="mt-2 flex w-full items-center gap-3 rounded-(--r-sm) px-3 py-2.5 text-[14.5px] font-medium text-white/80 hover:bg-white/8"
+          >
+            <Icon name="logout" size={18} />
+            Logout
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+
+  return (
+    <ToastProvider>
+      <div className="min-h-screen bg-(--bg) lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
+        <aside className="sticky top-0 hidden h-screen lg:block">{sidebar}</aside>
+
+        {open && (
+          <div className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true" aria-label="Admin menu">
+            <button
+              type="button"
+              aria-label="Close menu"
+              onClick={() => setOpen(false)}
+              className="absolute inset-0 bg-[rgba(18,35,63,.5)]"
+            />
+            <div className="absolute inset-y-0 left-0 w-[280px] max-w-[85vw]">{sidebar}</div>
+          </div>
+        )}
+
+        <div className="min-w-0">
+          <header className="sticky top-0 z-40 flex h-[68px] items-center gap-3 border-b border-(--line) bg-(--surface) px-4 sm:px-6">
+            <button
+              type="button"
+              aria-label="Open menu"
+              onClick={() => setOpen(true)}
+              className="grid size-10 place-items-center rounded-(--r-sm) border border-(--line) lg:hidden"
+            >
+              <Icon name="menu" size={20} />
+            </button>
+            <div className="leading-tight">
+              <p className="text-[12px] text-(--muted)">Admin console</p>
+              <h1 className="text-[18px] font-bold">{title}</h1>
+            </div>
+          </header>
+          <main className="mx-auto w-full max-w-[1180px] px-4 pb-16 pt-6 sm:px-6">{children}</main>
+        </div>
+      </div>
+    </ToastProvider>
+  );
+}

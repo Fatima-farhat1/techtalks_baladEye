@@ -1,0 +1,72 @@
+import Link from "next/link";
+import { CATEGORY_META } from "../constants";
+import { formatDate, reportTitle } from "../lib/format";
+import type { PublicReport } from "../types";
+import { CategoryIcon, Icon } from "./Icon";
+import { ReportImage } from "./ReportImage";
+import { StatusPill } from "./StatusPill";
+
+/** Public report details route. Single source of truth for the link. */
+export const reportHref = (id: string) => `/reports/${encodeURIComponent(id)}`;
+
+/** Popup shown when a marker is selected (design: photo, category, status, View Details + Directions). */
+export function ReportPreview({
+  report,
+  onClose,
+}: {
+  report: PublicReport;
+  onClose: () => void;
+}) {
+  const directions = `https://www.google.com/maps/dir/?api=1&destination=${report.latitude},${report.longitude}`;
+  return (
+    <article className="w-[min(300px,calc(100vw-96px))] overflow-hidden rounded-(--r) bg-(--surface) text-(--ink)">
+      <div className="relative aspect-[16/9] overflow-hidden bg-(--sage)">
+        <ReportImage report={report} sizes="300px" iconSize={40} />
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close preview"
+          className="absolute right-2.5 top-2.5 grid size-7 place-items-center rounded-full bg-white text-(--ink) shadow-[0_1px_3px_rgba(0,0,0,.25)] hover:bg-(--bg)"
+        >
+          <Icon name="x" size={14} />
+        </button>
+      </div>
+      <div className="flex flex-col gap-1.5 p-4">
+        <p className="flex items-center justify-between gap-2 text-[13px] font-semibold">
+          <span className="flex items-center gap-1.5">
+            <CategoryIcon category={report.category} size={15} />
+            {CATEGORY_META[report.category].label}
+          </span>
+          <StatusPill status={report.status} />
+        </p>
+        <h3 className="text-[16.5px] font-bold leading-snug">{reportTitle(report)}</h3>
+        <p className="flex items-start gap-1.5 text-[13px] text-(--muted)">
+          <Icon name="pin" size={14} className="mt-0.5 shrink-0" />
+          <span>
+            {report.locationName}, {report.city} · {formatDate(report.submittedAt)}
+          </span>
+        </p>
+        <p className="line-clamp-2 text-[13.5px] leading-snug text-(--muted)">
+          {report.description}
+        </p>
+        <div className="mt-2 flex gap-2">
+          <Link
+            href={reportHref(report.id)}
+            className="flex-1 rounded-(--r-sm) bg-(--brand) px-3 py-2.5 text-center text-[14px] font-semibold text-(--on-brand) hover:bg-[#1c3358]"
+          >
+            View Details
+          </Link>
+          <a
+            href={directions}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1.5 rounded-(--r-sm) border border-(--line) bg-(--surface) px-3 py-2.5 text-[14px] font-semibold hover:border-(--ink)"
+          >
+            <Icon name="map" size={15} />
+            Directions
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}
