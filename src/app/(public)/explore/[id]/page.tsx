@@ -24,7 +24,7 @@ export async function generateMetadata({
 const card = "rounded-[var(--r)] border border-[color:var(--line)] bg-[color:var(--surface)]";
 
 /**
- * PUBLIC report details: /reports/[id]
+ * PUBLIC report details: /explore/[id]
  * Layout follows the "Report Details" design: back link + view-on-map, category
  * and #ID, title with status badge, photo card, description, and a side column
  * with details. Non-public (pending, under review, rejected) and unknown ids
@@ -35,7 +35,7 @@ export default async function PublicReportPage({ params }: { params: Params }) {
   const report = await getPublicReportById((await params).id);
   if (!report) notFound();
 
-  const mapHref = `/reports?report=${encodeURIComponent(report.id)}`;
+  const mapHref = `/explore?report=${encodeURIComponent(report.id)}`;
   const facts: [string, string][] = [
     ["Category", CATEGORY_META[report.category].label],
     ["Submitted", formatDate(report.submittedAt)],
@@ -47,7 +47,7 @@ export default async function PublicReportPage({ params }: { params: Params }) {
     <div className="mx-auto w-full max-w-[1100px] px-4 pb-20 pt-6 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          href="/reports"
+          href="/explore"
           className="inline-flex items-center gap-1.5 text-[14px] font-semibold hover:text-[color:var(--terra-ink)]"
         >
           <Icon name="back" size={16} />

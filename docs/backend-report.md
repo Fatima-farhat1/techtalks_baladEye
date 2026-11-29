@@ -24,7 +24,7 @@ in `CLAUDE.md` at the repository root; read this report only for the detail you 
 | TB-86 | Rating eligibility rules | `tb86-rating-eligibility` |
 
 Also built because those tasks need it: database layer, real login, photo storage, seed script
-(`auth`, `seed` and `smoke` specs). All 81 tests passed on 29 November 2026 against a production build
+(`auth`, `seed` and `smoke` specs). All 83 tests passed on 29 November 2026 against a production build
 on Windows. **Not yet deployed to Vercel or tested against MongoDB Atlas.**
 
 ## Run it
@@ -113,6 +113,8 @@ Admin endpoints: `docs/admin-api-contract.md`. Errors are `{ message, attemptsLe
 - **TB-38:** `admin.service.ts` calls the database; every admin read and action checks the admin role
   (previously nothing did); flag dismiss and unpublish APIs; mock stores deleted.
 - **TB-86 / TB-85:** only the reporter, only when resolved with approved evidence, once and final.
+- **Explore links fix:** "Back to Reports", both "View on Map" links and the "Report not found" button
+  pointed at `/reports`, which is a 404. They now go to `/explore` (spec `explore-links.spec.ts`).
 
 ## Frontend changes and why
 Paths are under `src/`. None of these changes the design.
@@ -134,6 +136,7 @@ Paths are under `src/`. None of these changes the design.
 | `features/admin/types.ts`, `app/admin/(console)/evidence/[id]/page.tsx` | Distance optional; hidden when unknown | Real uploads have no distance |
 | `features/admin/data/admin.service.ts`, `auth.ts`, `auth-actions.ts`, `actions.ts` (comment) | Database and real sessions, same signatures | TB-38 |
 | Deleted `features/reports/data/{store,mock-reports}.ts`, `features/admin/data/mock-admin.ts` | Demo data moved to `server/seed/` | Replaced by the database |
+| `app/(public)/explore/[id]/page.tsx`, `explore/[id]/not-found.tsx`, `explore/(list)/page.tsx` (comment) | Links `/reports` -> `/explore` | Bug fix requested by the owner of this branch (not required by the backend) |
 
 Config: `next.config.mjs` and the new `tsconfig.e2e.json` give tests a separate build folder.
 
@@ -162,8 +165,19 @@ list, detail, progress and evidence all exist.
 - A free Atlas cluster (512 MB) holds roughly 120 photos of the maximum size.
 - A public photo may stay in a browser cache for up to 60 seconds after unpublishing.
 
+## Test and audit results (29 November 2026)
+- 83 of 83 Playwright tests pass; the type check passes.
+- A link scan of the running app found no broken links after the explore fix; all public photos loaded.
+- `npm audit` reports 3 findings, all in versions already on `main`:
+  - `zod` 3.25.76 (high: memory use with oversized constrained collections). The code defines no
+    array, set or map schemas, so it appears not to apply. Fix is Zod 4, a breaking change.
+  - `postcss` 8.4.31 bundled in `next` (high; flags `next` too). Used on our own CSS at build time. The
+    offered fix is Next.js 16, a breaking change.
+  - Do not run `npm audit fix --force`; plan these upgrades separately.
+- Not covered by tests: Vercel, Atlas, browsers other than desktop Chrome, mobile layouts, Google
+  Maps, login lock expiry, cookie lifetimes, performance under load.
+
 ## Existing problems left alone (frontend, not required by the backend)
-- Explore detail and not-found pages link to `/reports`, which does not exist.
 - `app/(public)/Layout.tsx` has a capital L, so Next.js likely ignores it.
 - Explore search says it matches report IDs but does not.
 - `/admin/login` alone returns to `/login`, because the console frame also reads the browser session.

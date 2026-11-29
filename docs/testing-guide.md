@@ -25,7 +25,7 @@ empty for `npm run dev`.
 ## 1. Automated tests
 
 ```powershell
-npm run test:e2e                  # everything: 81 tests, a few minutes
+npm run test:e2e                  # everything: 83 tests, a few minutes
 npx playwright test tb75          # one task
 ```
 
@@ -41,6 +41,7 @@ a running `npm run dev` are not affected.
 | `tb83` `tb84` | Repair verification and decisions |
 | `tb85` `tb86` | Repair rating and eligibility |
 | `seed` `smoke` | Demo data script, basic page loads |
+| `explore-links` | Links on the public report pages |
 
 If it fails to start:
 - **No Chrome:** run `npx playwright install chromium`, then `$env:PW_CHANNEL="chromium"`.
@@ -102,6 +103,8 @@ Start from fresh demo data. Report ids (`BE-....`) depend on the data, so report
 - [ ] On `/explore`, change Category, Status and Location. The list matches each choice.
 - [ ] Open `/api/public/reports?category=pothole&status=resolved`: only resolved potholes.
 - [ ] Open `/api/public/reports?status=pending`: an "Unknown status" error, and no reports.
+- [ ] Open a report from `/explore` (**View Details**). **Back to Reports** and both **View on Map**
+      links open the explore page, not a "404" page.
 
 ### TB-74 and TB-75: review (admin)
 - [ ] **Review Queue** shows the report you submitted, with its photo and your name.

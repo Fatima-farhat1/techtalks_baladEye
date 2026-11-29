@@ -7,9 +7,9 @@ export const dynamic = "force-dynamic";
 type SearchParams = Promise<{ report?: string | string[] }>;
 
 /**
- * Public "Explore Reports" page: /reports
+ * Public "Explore Reports" page: /explore
  * Works without login. Only publicly approved reports reach the browser.
- * Optional deep link: /reports?report=<id> opens that report on the map.
+ * Optional deep link: /explore?report=<id> opens that report on the map.
  */
 export default async function ReportsPage({
   searchParams,

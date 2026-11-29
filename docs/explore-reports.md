@@ -1,7 +1,7 @@
 # Explore Reports (public map): developer guide
 
-Route: **`/reports`** (public, no login). Details page: **`/reports/[id]`**.
-Deep link to a marker: `/reports?report=<id>`.
+Route: **`/explore`** (public, no login). Details page: **`/explore/[id]`**.
+Deep link to a marker: `/explore?report=<id>`.
 
 ## 1. Google Maps API key
 
@@ -39,7 +39,7 @@ to change it. No Map ID or Cloud styling is needed.
 
 | Piece | File |
 |---|---|
-| Page (server) | `src/app/reports/(explore)/page.tsx` |
+| Page (server) | `src/app/(public)/explore/(list)/page.tsx` |
 | Orchestrator (filters + selection state) | `src/features/reports/components/ExploreReports.tsx` |
 | Google Map, markers, preview popup, camera | `.../components/ReportsMap.tsx` |
 | List ↔ map sync | `ExploreReports.tsx` (state) + `ReportList.tsx` |
