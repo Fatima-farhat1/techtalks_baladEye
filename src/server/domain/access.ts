@@ -1,0 +1,16 @@
+/** Who may see what. TB-77 adds the assigned municipality here. */
+import { PUBLIC_REPORT_STATUSES } from "@/features/reports/types";
+import type { SessionUser } from "../auth/session";
+import type { ReportDoc } from "../models/report";
+
+export const isPublicReport = (report: ReportDoc) =>
+  (PUBLIC_REPORT_STATUSES as readonly string[]).includes(report.status);
+
+export const isReporter = (report: ReportDoc, user: SessionUser | null) => !!user && report.reporter.id === user.id;
+
+/** Full private details: the reporter and admins. */
+export const canViewReport = (report: ReportDoc, user: SessionUser | null) =>
+  isReporter(report, user) || user?.role === "admin";
+
+export const canViewReportPhoto = (report: ReportDoc, user: SessionUser | null) =>
+  isPublicReport(report) || canViewReport(report, user);

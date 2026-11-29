@@ -87,7 +87,7 @@ export default function DesignSystemPage() {
             <Button variant="outline">Explore Reports</Button>
           </EmptyState></Card>
           <Card><LoadingState label="Loading reports…" rows={3} /></Card>
-          <Card><ErrorMessage title="Upload failed" message="Photo is larger than 10 MB. Try a smaller one." onRetry={() => {}} /></Card>
+          <Card><ErrorMessage title="Upload failed" message="Photo is larger than 4 MB. Try a smaller one." onRetry={() => {}} /></Card>
         </div>
 
         <Card>

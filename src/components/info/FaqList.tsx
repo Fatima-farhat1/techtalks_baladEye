@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
-import { STATUS_META } from "@/lib/constants";
+import { MAX_PHOTO_SIZE_MB, STATUS_META } from "@/lib/constants";
 
 interface Faq { q: string; a: ReactNode }
 
@@ -22,7 +22,7 @@ const FAQS: { group: string; items: Faq[] }[] = [
   ]},
   { group: "Reporting", items: [
     { q: "How do I report an issue?", a: <>Log in or <Link href="/signup">create a free account</Link>, then choose <strong>Report an Issue</strong>. Pick a category, add a photo, describe the problem and place the pin on the map. Submit, and you can follow its progress from your dashboard.</> },
-    { q: "What kind of photo should I upload?", a: "A clear JPG or PNG up to 10 MB, taken in daylight from a few steps back. Include something for scale, like a car, curb or shoe. Please don't include faces or licence plates." },
+    { q: "What kind of photo should I upload?", a: `A clear JPG or PNG up to ${MAX_PHOTO_SIZE_MB} MB, taken in daylight from a few steps back. Include something for scale, like a car, curb or shoe. Please don't include faces or licence plates.` },
     { q: "Can I report more than one problem at once?", a: "Please send one issue per report. It helps moderators check it and helps the right crew find it." },
   ]},
   { group: "Review and status", items: [

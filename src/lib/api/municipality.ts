@@ -1,5 +1,5 @@
 import type { Report, ReportStatus } from "@/types";
-import { apiFetch, USE_MOCKS, wait } from "./client";
+import { apiFetch, wait } from "./client";
 import { byNewest, find, store } from "./reports";
 
 /**
@@ -11,14 +11,23 @@ import { byNewest, find, store } from "./reports";
  * (-> "resolved") or rejects the evidence (-> back to "in_progress"). This is not an official municipal verification.
  */
 
+// Sample data until the municipality APIs exist (TB-77, TB-78, TB-82). Then set this to "false".
+const USE_SAMPLE_DATA = process.env.NEXT_PUBLIC_MUNICIPALITY_MOCKS !== "false";
+
+export async function getAssignedReport(id: string): Promise<Report> {
+  if (!USE_SAMPLE_DATA) return apiFetch(`/reports/${id}`);
+  await wait(300);
+  return { ...find(id) };
+}
+
 export async function getAssignedReports(): Promise<Report[]> {
-  if (!USE_MOCKS) return apiFetch("/municipality/reports");
+  if (!USE_SAMPLE_DATA) return apiFetch("/municipality/reports");
   await wait();
   return store.filter((r) => r.assignedToMunicipality).sort(byNewest);
 }
 
 export async function updateProgress(id: string, status: ReportStatus, note?: string): Promise<Report> {
-  if (!USE_MOCKS) return apiFetch(`/reports/${id}/status`, { method: "PATCH", json: { status, note } });
+  if (!USE_SAMPLE_DATA) return apiFetch(`/reports/${id}/status`, { method: "PATCH", json: { status, note } });
   await wait(700);
   const report = find(id);
   report.status = status;
@@ -28,7 +37,7 @@ export async function updateProgress(id: string, status: ReportStatus, note?: st
 }
 
 export async function submitRepairEvidence(id: string, input: { photo: File; comment?: string }): Promise<Report> {
-  if (!USE_MOCKS) {
+  if (!USE_SAMPLE_DATA) {
     const body = new FormData();
     body.append("photo", input.photo);
     if (input.comment) body.append("comment", input.comment);

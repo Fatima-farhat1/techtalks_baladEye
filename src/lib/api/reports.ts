@@ -4,7 +4,7 @@ import { PUBLIC_STATUSES } from "@/lib/constants";
 import { ApiError, apiFetch, USE_MOCKS, wait } from "./client";
 
 /**
- * API CONTRACT (to confirm with backend):
+ * Served by this app (src/app/api):
  *   GET   /reports/mine                    -> Report[]            (resident's own reports)
  *   GET   /reports/:id                     -> Report
  *   GET   /public/reports                  -> Report[]            (approved, in progress, waiting confirmation, resolved only)
@@ -12,7 +12,7 @@ import { ApiError, apiFetch, USE_MOCKS, wait } from "./client";
  *   POST  /reports            multipart: category, description, latitude, longitude, address, photo -> Report
  */
 
-// In-memory store for mock mode (resets on reload).
+// In-memory sample data: used by the municipality screens (until TB-77) and the public mock.
 export const store: Report[] = MOCK_REPORTS.map((r) => ({ ...r, history: [...r.history] }));
 export const byNewest = (a: Report, b: Report) => +new Date(b.submittedAt) - +new Date(a.submittedAt);
 export const find = (id: string) => {
@@ -21,16 +21,12 @@ export const find = (id: string) => {
   return report;
 };
 
-export async function getMyReports(): Promise<Report[]> {
-  if (!USE_MOCKS) return apiFetch("/reports/mine");
-  await wait();
-  return [...store].sort(byNewest);
+export function getMyReports(): Promise<Report[]> {
+  return apiFetch("/reports/mine");
 }
 
-export async function getReport(id: string): Promise<Report> {
-  if (!USE_MOCKS) return apiFetch(`/reports/${id}`);
-  await wait(300);
-  return { ...find(id) };
+export function getReport(id: string): Promise<Report> {
+  return apiFetch(`/reports/${encodeURIComponent(id)}`);
 }
 
 const isPublic = (r: Report) => PUBLIC_STATUSES.includes(r.status);
@@ -59,22 +55,8 @@ export interface CreateReportInput {
   photo: File;
 }
 
-export async function createReport(input: CreateReportInput): Promise<Report> {
-  if (!USE_MOCKS) {
-    const body = new FormData();
-    Object.entries(input).forEach(([k, v]) => body.append(k, v instanceof File ? v : String(v)));
-    return apiFetch("/reports", { body });
-  }
-  await wait(900);
-  const n = 1484 + store.filter((r) => Number(r.id) >= 1484).length;
-  const now = new Date().toISOString();
-  const report: Report = {
-    id: String(n), code: `BE-${n}`, category: input.category,
-    title: input.description.split(/[.\n]/)[0].slice(0, 70).trim(),
-    description: input.description, address: input.address, latitude: input.latitude, longitude: input.longitude,
-    photoUrl: URL.createObjectURL(input.photo), status: "pending", submittedAt: now,
-    statusNote: "Waiting for moderator review", history: [{ status: "pending", date: now, comment: "Submitted" }],
-  };
-  store.unshift(report);
-  return { ...report };
+export function createReport(input: CreateReportInput): Promise<Report> {
+  const body = new FormData();
+  Object.entries(input).forEach(([k, v]) => body.append(k, v instanceof File ? v : String(v)));
+  return apiFetch("/reports", { body });
 }

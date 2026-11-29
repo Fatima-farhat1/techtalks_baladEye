@@ -42,5 +42,6 @@ export const CATEGORY_OPTIONS = (Object.keys(CATEGORY_META) as IssueCategory[]).
   ...CATEGORY_META[id],
 }));
 
-export const MAX_PHOTO_SIZE_MB = 10;
+// Vercel refuses request bodies over 4.5 MB, so one photo can be at most 4 MB.
+export const MAX_PHOTO_SIZE_MB = 4;
 export const ACCEPTED_PHOTO_TYPES = ["image/jpeg", "image/png"];

@@ -10,7 +10,7 @@ change is listed in the table below with its reason. Project context is in `CLAU
 
 ### Step 0: test harness and build fix
 - Added Playwright (`playwright.config.ts`, `tests/e2e/`). `start-server.ts` starts an in-memory
-  MongoDB, builds, and serves on port 3100, so tests never use a real database.
+  MongoDB, builds, and serves the app, so tests never use a real database.
 - Added packages: `mongoose`; dev: `@playwright/test`, `mongodb-memory-server-core`, `tsx`.
 - Fixed the production build, which already failed on `main` (see the table below).
 - Tests build into `.next-e2e` on ports 3417 / 27427, using the installed Google Chrome and, if present,
@@ -31,6 +31,16 @@ change is listed in the table below with its reason. Project context is in `CLAU
 - New env: `SESSION_SECRET` (required in production). `ADMIN_*` variables are no longer used by login.
 - Spec: `auth.spec.ts`.
 
+### TB-73: validate report submissions and uploaded files
+- `POST /api/reports` (resident only, multipart), `GET /api/reports/mine`, `GET /api/reports/[id]` and
+  `/photo` (reporter or admin; photos of public reports are open to everyone; otherwise 404).
+- Text rules (`server/validation/report.ts`): known category; description 20 to 500 characters; address
+  required, at most 200; numeric coordinates.
+- File rules (`server/storage/upload.ts`): exactly one non-empty JPG or PNG up to 4 MB, checked by its
+  first bytes; requests over 4.5 MB are refused before parsing. Rejected uploads store nothing.
+- Resident "submit", "My Reports", dashboard and report pages now use the database.
+- Spec: `tb73-report-validation.spec.ts`.
+
 ## Frontend changes and why
 | File | Change | Reason |
 |---|---|---|
@@ -39,3 +49,7 @@ change is listed in the table below with its reason. Project context is in `CLAU
 | `lib/api/auth.ts` | Mock login removed; calls the API and sends `remember` | Real login |
 | `lib/api/client.ts` | Default API URL `/api`; a 401 outside `/auth/*` logs the browser out | Same-origin API, real sessions expire |
 | `lib/session.ts` | `clearSession()` also calls the logout API | Only the server can delete the httpOnly cookie |
+| `lib/api/reports.ts` | Resident functions call the API; sample `store` kept for municipality screens | Database wiring |
+| `lib/api/municipality.ts` | Own switch `NEXT_PUBLIC_MUNICIPALITY_MOCKS`; new `getAssignedReport` | These screens must stay on sample data |
+| `(municipality)/municipality/reports/[id]/page.tsx` | Calls `getAssignedReport` | Sample report ids are not in the database |
+| `lib/constants.ts`, `FaqList.tsx`, `design-system/page.tsx` | Photo limit 10 MB -> 4 MB | Vercel refuses requests over 4.5 MB |
