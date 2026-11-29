@@ -1,8 +1,17 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { InfoPage, InfoSection } from "@/components/info/InfoPage";
 import { buttonStyles, CategoryIcon } from "@/components/ui";
 import { CATEGORY_OPTIONS } from "@/lib/constants";
+// @ts-ignore Next.js handles CSS imports at build time.
+import "@/app/baladeye.css";
+import {
+  SiteFooter,
+  SiteHeader,
+  SiteTabBar,
+} from "@/components/layout/SiteChrome";
+
 
 export const metadata: Metadata = { title: "About" };
 
@@ -13,9 +22,15 @@ const STEPS = [
   ["Track it to the end", "Follow status updates until the repair is confirmed."],
 ];
 
-export default function AboutPage() {
+
+
+
+export default function AboutPage({ children }: { children: ReactNode }) {
   return (
-    <InfoPage title="About BaladEye" intro="BaladEye (عين البلد) is a community platform for documenting public infrastructure problems across Lebanon, built by residents and reviewed by volunteer moderators.">
+    <div className="flex min-h-screen flex-col bg-[color:var(--bg)] text-[color:var(--ink)]">
+      <SiteHeader />
+      <main className="flex-1">{children}</main>
+      <InfoPage title="About BaladEye" intro="BaladEye (عين البلد) is a community platform for documenting public infrastructure problems across Lebanon, built by residents and reviewed by volunteer moderators.">
       <InfoSection title="Why we exist">
         <p>Broken streets, dark corners and leaking pipes are easy to notice and hard to track. BaladEye puts them on a public map, with a photo and an exact location, so problems are visible and their progress can be followed.</p>
       </InfoSection>
@@ -46,5 +61,11 @@ export default function AboutPage() {
         <Link href="/explore" className={buttonStyles({ variant: "outline", size: "lg" })}>Explore Map</Link>
       </div>
     </InfoPage>
+
+      <SiteFooter />
+      <SiteTabBar />
+    </div>
+    
   );
 }
+

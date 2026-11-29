@@ -1,14 +1,29 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { InfoPage, InfoSection } from "@/components/info/InfoPage";
+// @ts-ignore Next.js handles CSS imports at build time.
+import "@/app/baladeye.css";
+import {
+  SiteFooter,
+  SiteHeader,
+  SiteTabBar,
+} from "@/components/layout/SiteChrome";
+
 
 export const metadata: Metadata = { title: "Privacy Policy" };
 
+
+
 // NOTE: draft text written from how the app works today. The team should review it (and update
 // the date and any contact details) before launch.
-export default function PrivacyPage() {
+
+export default function  PrivacyPage({ children }: { children: ReactNode }) {
   return (
-    <InfoPage title="Privacy Policy" updated="24 November 2026" intro="This page explains what information BaladEye collects, how it is used and what is shown publicly.">
+    <div className="flex min-h-screen flex-col bg-[color:var(--bg)] text-[color:var(--ink)]">
+      <SiteHeader />
+      <main className="flex-1">{children}</main>
+       <InfoPage title="Privacy Policy" updated="24 November 2026" intro="This page explains what information BaladEye collects, how it is used and what is shown publicly.">
       <InfoSection title="Who we are">
         <p>BaladEye is an independent civic project for reporting public infrastructure problems in Lebanon. It is not affiliated with any municipality or ministry.</p>
       </InfoSection>
@@ -61,5 +76,9 @@ export default function PrivacyPage() {
         <p>Questions about your privacy? Use the <Link href="/contact">Contact</Link> page.</p>
       </InfoSection>
     </InfoPage>
+      <SiteFooter />
+      <SiteTabBar />
+    </div>
+    
   );
 }

@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Camera, Info, MapPin, RefreshCw, Shield } from "lucide-react";
 import { InfoPage, InfoSection } from "@/components/info/InfoPage";
 import { buttonStyles } from "@/components/ui";
 import { STATUS_META } from "@/lib/constants";
 import type { ReportStatus } from "@/types";
+// @ts-ignore Next.js handles CSS imports at build time.
+import "@/app/baladeye.css";
+import {
+  SiteFooter,
+  SiteHeader,
+  SiteTabBar,
+} from "@/components/layout/SiteChrome";
 
 export const metadata: Metadata = { title: "How It Works" };
 
@@ -31,9 +39,14 @@ const ROLES = [
   ["BaladEye admins", "assign approved reports to a municipality and confirm that a repair is really fixed."],
 ];
 
-export default function HowItWorksPage() {
+
+
+export default function HowItWorksLayout({ children }: { children: ReactNode }) {
   return (
-    <InfoPage title="How BaladEye works" intro="Four steps from “someone should fix this” to fixed.">
+    <div className="flex min-h-screen flex-col bg-[color:var(--bg)] text-[color:var(--ink)]">
+      <SiteHeader />
+      <main className="flex-1">{children}</main>
+       <InfoPage title="How BaladEye works" intro="Four steps from “someone should fix this” to fixed.">
       <ol className="mt-8 grid gap-4 sm:grid-cols-2">
         {STEPS.map(({ icon: Icon, title, text }, i) => (
           <li key={title} className="rounded-xl border border-line bg-white p-5">
@@ -73,5 +86,12 @@ export default function HowItWorksPage() {
         <Link href="/explore" className={buttonStyles({ variant: "outline", size: "lg" })}>Explore Map</Link>
       </div>
     </InfoPage>
+
+      <SiteFooter />
+      <SiteTabBar />
+    </div>
+    
   );
 }
+
+
