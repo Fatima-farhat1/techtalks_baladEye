@@ -34,3 +34,19 @@ export const municipalityId = z
   .refine((id) => !!findMunicipality(id), CHOOSE_MUNICIPALITY);
 
 export const assignmentBody = z.object({ municipalityId });
+
+export const reportCode = z
+  .string({ invalid_type_error: "This report no longer exists." })
+  .regex(/^BE-\d+$/, "This report no longer exists.");
+
+export const flagId = z
+  .string({ invalid_type_error: "This flag no longer exists." })
+  .regex(/^[a-f0-9]{24}$/i, "This flag no longer exists.");
+
+export const flagNote = z
+  .string({ invalid_type_error: "The note must be text." })
+  .trim()
+  .max(500, "Keep the note under 500 characters.")
+  .default("");
+
+export const flagBody = z.object({ note: flagNote });

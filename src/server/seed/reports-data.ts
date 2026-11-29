@@ -1,8 +1,7 @@
-import type { ReportCategory, ReportRecord, ReportStatus } from "../types";
+import type { ReportCategory, ReportRecord, ReportStatus } from "@/features/reports/types";
 
 /**
- * MOCK DATA ONLY. Replace `loadReportRecords()` in `reports.service.ts` with a
- * real MongoDB query and delete this file. Nothing in the UI imports it.
+ * DEMO DATA for `npm run seed -- --demo`. Nothing in the app imports it.
  *
  * Includes a few pending / under_review / rejected records on purpose, to prove
  * they never reach the public pages.
@@ -91,7 +90,7 @@ const rows: Row[] = [
 
 const REPORTERS = ["Rana Haddad", "Ziad Khoury", "Hadi Saad", "Maya Karam", "Lara Nasr", "Omar Idriss", "Elie Rahme"];
 
-export const MOCK_REPORT_RECORDS: ReportRecord[] = rows.map(
+export const DEMO_REPORTS: ReportRecord[] = rows.map(
   ([id, category, title, description, imageUrl, latitude, longitude, locationName, city, status, date]) => ({
     id,
     category,

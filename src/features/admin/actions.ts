@@ -6,12 +6,9 @@ import type { ActionResult } from "./types";
 
 /**
  * Server Actions called by the admin UI. Each one:
- *  1. calls the service (mock now, real API later),
+ *  1. calls the service, which checks that the caller is a signed-in admin and
+ *     validates the arguments (actions are public endpoints),
  *  2. revalidates the admin pages so lists and counters refresh.
- *
- * TODO(TB-38): the main login is a browser-only mock session, so these actions
- * cannot verify the caller yet. When the backend issues real session cookies or
- * tokens, check them here before calling the service.
  */
 
 async function run(fn: () => Promise<ActionResult>): Promise<ActionResult> {

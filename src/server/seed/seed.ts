@@ -5,7 +5,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import mongoose from "mongoose";
-import { MOCK_REPORT_RECORDS } from "@/features/reports/data/mock-reports";
 import type { ReportRecord } from "@/features/reports/types";
 import { hashPassword } from "../auth/password";
 import { dbConnect } from "../db";
@@ -18,6 +17,7 @@ import { ReportModel } from "../models/report";
 import { UserModel, type UserDoc } from "../models/user";
 import { savePhoto } from "../storage/photos";
 import { DEMO_EVIDENCE, DEMO_FLAGS } from "./admin-data";
+import { DEMO_REPORTS } from "./reports-data";
 
 const ACCOUNTS: Array<Pick<UserDoc, "email" | "fullName" | "role" | "district" | "municipalityId">> = [
   { email: "taken@admin.com", fullName: "Admin User", role: "admin", district: "Beirut" },
@@ -64,7 +64,7 @@ async function uploadImage(publicPath: string) {
 async function seedDemo() {
   const resident = await UserModel.findOne({ email: "resident@baladeye.test" }).orFail();
   const codes = new Map<string, string>();
-  const oldestFirst = [...MOCK_REPORT_RECORDS].sort((a, b) => a.submittedAt.localeCompare(b.submittedAt));
+  const oldestFirst = [...DEMO_REPORTS].sort((a, b) => a.submittedAt.localeCompare(b.submittedAt));
 
   for (const r of oldestFirst) {
     const municipality =

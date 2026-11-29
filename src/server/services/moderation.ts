@@ -2,14 +2,15 @@
  * Everything the admin console does. Used by the admin API routes and by
  * features/admin/data/admin.service.ts. Callers must check the admin role first.
  */
-import type { ReportCategory, ReportStatus } from "@/features/reports/types";
-import type { QueryFilter, UpdateQuery } from "mongoose";
+import type { FlagStatus } from "@/features/admin/types";
+import { PUBLIC_REPORT_STATUSES, type ReportCategory, type ReportStatus } from "@/features/reports/types";
+import { isValidObjectId, type QueryFilter, type UpdateQuery } from "mongoose";
 import { historyEntry } from "../domain/history";
 import { findMunicipality } from "../domain/municipalities";
 import { HttpError } from "../http";
-import { FlagModel } from "../models/flag";
+import { FlagModel, type FlagDoc } from "../models/flag";
 import { ReportModel, type Actor, type ReportDoc, type ReportEvidence } from "../models/report";
-import { toAdminReport } from "../serializers/admin";
+import { toAdminReport, toReportFlag } from "../serializers/admin";
 import { deletePhoto } from "../storage/photos";
 import type { EvidenceRejectionInput, RejectionInput } from "../validation/admin";
 
@@ -198,4 +199,55 @@ export async function rejectEvidence(code: string, input: EvidenceRejectionInput
     $push: { history: historyEntry("evidence_rejected", "in_progress", { note: input.reason, by: byAdmin(admin) }) },
   });
   return { message: "Evidence rejected. The municipality will be asked to resubmit." };
+}
+
+/* ---------- Resident flags (TB-38) ---------- */
+
+export async function listFlags(status?: FlagStatus) {
+  const flags = await FlagModel.find(status ? { status } : {}).sort({ flaggedAt: -1 }).lean<FlagDoc[]>();
+  return flags.map(toReportFlag);
+}
+
+/** Closes an open flag, atomically: only one admin can handle it. */
+async function closeFlag(id: string, status: "dismissed" | "actioned", note: string, admin: Actor) {
+  if (!isValidObjectId(id)) throw new HttpError(404, "This flag no longer exists.");
+  const flag = await FlagModel.findOneAndUpdate(
+    { _id: id, status: "open" },
+    { status, resolution: { note, at: new Date(), by: by(admin) } },
+    { returnDocument: "after" },
+  ).lean<FlagDoc>();
+  if (flag) return flag;
+  if (!(await FlagModel.exists({ _id: id }))) throw new HttpError(404, "This flag no longer exists.");
+  throw new HttpError(409, "This flag was already handled. Refresh the page.");
+}
+
+export async function dismissFlag(id: string, note: string, admin: Actor) {
+  await closeFlag(id, "dismissed", note, admin);
+  return { message: "Flag dismissed. The report stays public." };
+}
+
+/** Moves a flagged public report back to "under review". */
+export async function unpublishFlaggedReport(id: string, note: string, admin: Actor) {
+  const flag = await closeFlag(id, "actioned", note, admin);
+  try {
+    await transition(
+      flag.reportCode,
+      { status: { $in: PUBLIC_REPORT_STATUSES } },
+      {
+        $set: { status: "under_review" },
+        $push: {
+          history: historyEntry("unpublished", "under_review", {
+            note: `Unpublished after flag: ${flag.reason}`,
+            by: byAdmin(admin),
+          }),
+        },
+      },
+      "This report is no longer public. Refresh the page.",
+    );
+  } catch (error) {
+    // Nothing was unpublished, so the flag is still open.
+    await FlagModel.updateOne({ _id: id }, { $set: { status: "open" }, $unset: { resolution: 1 } });
+    throw error;
+  }
+  return { message: "Report unpublished and moved back to Under review." };
 }

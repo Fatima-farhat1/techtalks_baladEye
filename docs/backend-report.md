@@ -87,6 +87,16 @@ change is listed in the table below with its reason. Project context is in `CLAU
   approving old evidence republished an unpublished report.
 - Spec: `tb84-evidence-decisions.spec.ts`.
 
+### TB-38: admin console on the real backend
+- `admin.service.ts` now calls `server/services/moderation.ts`; signatures unchanged, UI unchanged.
+- Server-side access control on every admin read and action (before, none existed). Arguments of server
+  actions are validated.
+- Flag APIs: `GET /api/admin/flags`, `POST .../[id]/dismiss`, `.../unpublish` (public reports only; the
+  flag stays open if nothing was unpublished).
+- `/admin/login` uses the same users, session and attempt limit. Hardcoded admin credentials removed.
+- Mock stores deleted; demo data moved to `server/seed/`.
+- Spec: `tb38-admin-console.spec.ts` (drives the real admin screens).
+
 ## Frontend changes and why
 | File | Change | Reason |
 |---|---|---|
@@ -103,3 +113,6 @@ change is listed in the table below with its reason. Project context is in `CLAU
 | `features/reports/components/ReportImage.tsx` | `unoptimized` for `/api/` photos | The image optimizer sends no cookie and would cache private photos |
 | Both explore `page.tsx` files | `dynamic = "force-dynamic"` | No stale or build-time data |
 | `features/admin/types.ts`, `admin/(console)/evidence/[id]/page.tsx` | `distanceFromPinM` optional; its check and caption hide when absent | Real evidence uploads have no distance |
+| `features/admin/data/admin.service.ts`, `auth.ts`, `auth-actions.ts`, `actions.ts` (comment) | Database and real sessions, same signatures | TB-38 |
+| `admin/(console)/layout.tsx` | `dynamic = "force-dynamic"` | Admin data must never be prerendered |
+| Deleted `features/reports/data/{store,mock-reports}.ts`, `features/admin/data/mock-admin.ts` | Replaced by the database and seed data | TB-38 |

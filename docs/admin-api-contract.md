@@ -1,41 +1,40 @@
 # Admin API contract (TB-38)
 
-The admin UI never calls the backend directly. It calls Server Actions
-(`src/features/admin/actions.ts`), which call the functions in
-`src/features/admin/data/admin.service.ts`. **Today those functions use an
-in-memory mock.** To connect the real backend, replace only the body of each
-service function with a `fetch()` to the endpoint below. Keep the signatures
-and the `ActionResult` return shape, and no UI file has to change.
+The admin UI calls Server Actions (`src/features/admin/actions.ts`), which call
+`src/features/admin/data/admin.service.ts`. The service calls
+`src/server/services/moderation.ts` **directly** (same app, same server), so the console does not
+`fetch()` its own API. The `/api/admin/*` routes below use the same service, for other clients and tests.
 
 `ActionResult = { ok: true, message: string } | { ok: false, error: string }`
 
-All requests must carry the admin's auth token. Mutations must return **409**
-when the report/evidence is no longer in the expected status (someone else
-acted first). The service maps that to `{ ok: false, error: "...already reviewed..." }`.
+**Access:** admins only, checked on the server. Pages redirect everyone else to `/login`; actions
+return `{ ok: false }`; API routes answer 401 (signed out) or 403 (wrong role).
 
-| Service function | Endpoint | Body | Notes |
+**Errors:** `{ message }` with 400 (invalid input), 404 (gone) or **409** (the report or flag is no
+longer in the expected state, e.g. another admin acted first).
+
+| Service function | Endpoint | Body | Rules |
 |---|---|---|---|
-| `listAdminReports(statuses?)` | `GET /admin/reports?status=pending,under_review` | - | Includes private reporter name, history, rejection, assignment, evidence |
-| `getAdminReport(id)` | `GET /admin/reports/:id` | - | 404 -> `null` |
-| `getAdminOverview()` | `GET /admin/overview` | - | Counts per status, open flags, pending evidence |
-| `approveReport(id)` | `POST /admin/reports/:id/approve` | - | `pending`/`under_review` -> `approved` |
-| `rejectReport(id, {reason, message})` | `POST /admin/reports/:id/reject` | `{ reason, message }` | `reason` required. -> `rejected`, store reason + message |
-| `listMunicipalities()` | `GET /admin/municipalities` | - | `{ id, name, cities[] }` |
-| `assignMunicipality(id, municipalityId)` | `POST /admin/reports/:id/assign` | `{ municipalityId }` | Only `approved`. -> `in_progress` (**confirm this transition with the backend team**) |
-| `listEvidenceRequests(status?)` | `GET /admin/evidence?status=pending` | - | Evidence is submitted by the municipality (not by this UI) |
-| `approveEvidence(id)` | `POST /admin/evidence/:reportId/approve` | - | evidence `approved`, report -> `resolved` |
-| `rejectEvidence(id, {reason, message})` | `POST /admin/evidence/:reportId/reject` | `{ reason, message }` | `reason` required. Report stays `in_progress` |
-| `listFlags(status?)` | `GET /admin/flags?status=open` | - | `{ id, reportId, reason, details, count, flaggedAt, status }` |
-| `dismissFlag(flagId, note)` | `POST /admin/flags/:id/dismiss` | `{ note }` | Report stays public |
-| `unpublishFlaggedReport(flagId, note)` | `POST /admin/flags/:id/unpublish` | `{ note }` | Report -> `under_review` (hidden from public map) |
+| `listAdminReports(statuses?)` | `GET /api/admin/reports?status=pending,under_review&category=` | - | Newest first; includes reporter, history, rejection, assignment, evidence, `openFlags` |
+| `getAdminReport(id)` | `GET /api/admin/reports/:id` | - | 404 -> `null` |
+| `getAdminOverview()` | `GET /api/admin/overview` | - | Counts per status, `awaitingReview`, `openFlags`, `pendingEvidence` |
+| `approveReport(id)` | `POST /api/admin/reports/:id/approve` | - | `pending`/`under_review` -> `approved` |
+| `rejectReport(id, {reason, message})` | `POST /api/admin/reports/:id/reject` | `{ reason, message }` | Reason from the list; message required for "Other" (max 500) -> `rejected` |
+| `listMunicipalities()` | `GET /api/admin/municipalities` | - | `{ id, name, cities[] }` |
+| `assignMunicipality(id, municipalityId)` | `POST /api/admin/reports/:id/assign` | `{ municipalityId }` | Only `approved` -> `in_progress`; clears older evidence |
+| `listEvidenceRequests(status?)` | `GET /api/admin/evidence?status=pending` | - | Pending = only reports still `in_progress` |
+| (detail page uses `getAdminReport`) | `GET /api/admin/evidence/:id` | - | 404 without evidence |
+| `approveEvidence(id)` | `POST /api/admin/evidence/:id/approve` | - | Evidence pending and report `in_progress` -> `resolved` |
+| `rejectEvidence(id, {reason, message})` | `POST /api/admin/evidence/:id/reject` | `{ reason, message }` | Same condition; report stays `in_progress` |
+| `listFlags(status?)` | `GET /api/admin/flags?status=open` | - | `{ id, reportId, reason, details, count, flaggedAt, status, resolution? }` |
+| `dismissFlag(flagId, note)` | `POST /api/admin/flags/:id/dismiss` | `{ note }` | Open flags only; report stays public |
+| `unpublishFlaggedReport(flagId, note)` | `POST /api/admin/flags/:id/unpublish` | `{ note }` | Public reports only -> `under_review` |
 
-## Questions for the backend team
-1. Does assigning a municipality change the status to `in_progress`, or is there a separate "assigned" state?
-2. Who uploads the after-repair photo and comment (municipality portal / API)? The admin UI only reads them.
-3. Auth: replace the temporary cookie login in `src/features/admin/auth.ts` with the real login API.
-4. Image hosting: add the photo domain to `images.remotePatterns` in `next.config.ts`.
+## Signing in
+Admins are users with role `admin` (`npm run seed` creates one). `/login` and `/admin/login` both
+create the same session cookie. The console frame still reads the browser session that `/login` saves,
+so use `/login`; `/admin/login` alone sends you back there.
 
-## Temporary admin login
-`taken@admin.com` / `password1`, checked on the server in `src/features/admin/auth.ts`.
-Override with `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` in `.env.local`
-(see `.env.example`). **Change the defaults before any deployment.**
+## Open items
+- After-repair uploads come from the municipality (TB-82). Until then evidence exists only in demo data.
+- Residents cannot create flags yet; flags exist only in demo data.
