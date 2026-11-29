@@ -68,6 +68,12 @@ change is listed in the table below with its reason. Project context is in `CLAU
 - Each change is one atomic update, so simultaneous decisions can't both apply.
 - Spec: `tb75-approve-reject.spec.ts`.
 
+### TB-76: assignment to a municipality
+- `GET /api/admin/municipalities`, `POST /api/admin/reports/[id]/assign` (`{municipalityId}`).
+- Only approved reports; it moves them to in_progress (as the console always did) and clears evidence
+  left over from an earlier assignment.
+- Spec: `tb76-assignment.spec.ts`.
+
 ## Frontend changes and why
 | File | Change | Reason |
 |---|---|---|

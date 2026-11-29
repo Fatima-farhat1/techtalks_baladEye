@@ -5,10 +5,12 @@
 import type { ReportCategory, ReportStatus } from "@/features/reports/types";
 import type { UpdateQuery } from "mongoose";
 import { historyEntry } from "../domain/history";
+import { findMunicipality } from "../domain/municipalities";
 import { HttpError } from "../http";
 import { FlagModel } from "../models/flag";
 import { ReportModel, type Actor, type ReportDoc } from "../models/report";
 import { toAdminReport } from "../serializers/admin";
+import { deletePhoto } from "../storage/photos";
 import type { RejectionInput } from "../validation/admin";
 
 async function openFlagCounts(codes: string[]) {
@@ -109,4 +111,26 @@ export async function rejectReport(code: string, input: RejectionInput, admin: A
     ALREADY_REVIEWED,
   );
   return { message: "Report rejected. The reporter will see the reason." };
+}
+
+/** TB-76. Assigning moves an approved report to "in progress". */
+export async function assignMunicipality(code: string, municipalityId: string, admin: Actor) {
+  const municipality = findMunicipality(municipalityId);
+  if (!municipality) throw new HttpError(400, "Choose a municipality first.");
+  // Evidence left from before the report was unpublished no longer applies.
+  const stale = (await ReportModel.findOne({ code }, { evidence: 1 }).lean<ReportDoc>())?.evidence;
+  await transition(
+    code,
+    { status: "approved" },
+    {
+      $set: { status: "in_progress", assignment: { municipalityId, at: new Date(), by: by(admin) } },
+      $unset: { evidence: 1 },
+      $push: {
+        history: historyEntry("assigned", "in_progress", { note: `Assigned to ${municipality.name}`, by: byAdmin(admin) }),
+      },
+    },
+    "Only approved reports can be assigned. Refresh the page.",
+  );
+  if (stale) await deletePhoto(stale.photoFileId).catch(() => {});
+  return { message: `Assigned to ${municipality.name}. The report is now In Progress.` };
 }
