@@ -1,0 +1,90 @@
+/**
+ * Started by Playwright's `webServer`. Playwright boots the web server before any
+ * global setup, so this one script owns both: in-memory MongoDB first, then
+ * `next build` and `next start`.
+ *
+ * Set E2E_SKIP_BUILD=1 to reuse the last build while iterating on specs.
+ * `--build-only` just builds (useful when the first build is slow).
+ */
+import { spawn, type ChildProcess } from "node:child_process";
+import { existsSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { MongoMemoryServer } from "mongodb-memory-server-core";
+import { E2E } from "./env";
+
+const nextBin = require.resolve("next/dist/bin/next");
+
+// Process env wins over .env.local, so these override any developer settings.
+const env: NodeJS.ProcessEnv = {
+  ...process.env,
+  NODE_ENV: "production",
+  NEXT_DIST_DIR: E2E.distDir,
+  MONGODB_URI: E2E.mongoUri,
+  SESSION_SECRET: E2E.sessionSecret,
+  SESSION_COOKIE_INSECURE: "1",
+  NEXT_PUBLIC_API_URL: "",
+  NEXT_PUBLIC_USE_MOCKS: "true",
+  NEXT_PUBLIC_MUNICIPALITY_MOCKS: "true",
+  NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: "",
+  NEXT_TELEMETRY_DISABLED: "1",
+};
+
+/** `process.execPath` instead of npx.cmd, which Node refuses to spawn without a shell on Windows. */
+const next = (...args: string[]) => spawn(process.execPath, [nextBin, ...args], { env, stdio: "inherit" });
+
+/**
+ * Prefer a mongod already installed on this computer (the download is several hundred MB).
+ * MONGOMS_SYSTEM_BINARY overrides; with neither, mongodb-memory-server downloads one.
+ */
+function installedMongod(): string | undefined {
+  if (process.env.MONGOMS_SYSTEM_BINARY) return process.env.MONGOMS_SYSTEM_BINARY;
+  const root = path.join(process.env.ProgramFiles ?? "C:/Program Files", "MongoDB", "Server");
+  if (process.platform !== "win32" || !existsSync(root)) return undefined;
+  return readdirSync(root)
+    .sort((a, b) => Number.parseFloat(b) - Number.parseFloat(a))
+    .map((version) => path.join(root, version, "bin", "mongod.exe"))
+    .find((file) => existsSync(file));
+}
+
+const exited = (child: ChildProcess) =>
+  new Promise<number>((resolve) => child.on("exit", (code) => resolve(code ?? 1)));
+
+async function main() {
+  if (process.argv.includes("--build-only")) process.exit(await exited(next("build")));
+
+  // A separate temporary server on its own port: an installed MongoDB service is not touched.
+  const mongo = await MongoMemoryServer.create({
+    instance: { ip: "127.0.0.1", port: E2E.mongoPort },
+    binary: { systemBinary: installedMongod() },
+  });
+  if (!mongo.getUri().includes(`:${E2E.mongoPort}`)) {
+    await mongo.stop();
+    throw new Error(`Port ${E2E.mongoPort} is busy. Stop the process using it and run the tests again.`);
+  }
+
+  if (process.env.E2E_SKIP_BUILD !== "1") {
+    const code = await exited(next("build"));
+    if (code !== 0) {
+      await mongo.stop();
+      process.exit(code);
+    }
+  }
+
+  const server = next("start", "-p", String(E2E.appPort));
+  const stop = async () => {
+    server.kill();
+    await mongo.stop();
+    process.exit(0);
+  };
+  process.on("SIGINT", stop);
+  process.on("SIGTERM", stop);
+
+  const code = await exited(server);
+  await mongo.stop();
+  process.exit(code);
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

@@ -8,7 +8,7 @@ import { EvidenceDecisionButtons, btn } from "@/features/admin/components/Action
 import { AdminStatusPill } from "@/features/admin/components/AdminStatusPill";
 import { RejectionNote, card, formatDateTime } from "@/features/admin/components/ui";
 import { getAdminReport } from "@/features/admin/data/admin.service";
-import { EvidencePill } from "../page";
+import { EvidencePill } from "@/features/admin/components/EvidencePill";
 
 /** TB-35: original vs after-repair photos, municipality comment, verify actions and result. */
 export default async function EvidenceDetailPage({ params }: PageProps<"/admin/evidence/[id]">) {

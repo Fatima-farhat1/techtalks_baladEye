@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import Link from "next/link";
 import { InfoPage, InfoSection } from "@/components/info/InfoPage";
 import { buttonStyles, CategoryIcon } from "@/components/ui";
@@ -25,11 +24,11 @@ const STEPS = [
 
 
 
-export default function AboutPage({ children }: { children: ReactNode }) {
+export default function AboutPage() {
   return (
     <div className="flex min-h-screen flex-col bg-[color:var(--bg)] text-[color:var(--ink)]">
       <SiteHeader />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1" />
       <InfoPage title="About BaladEye" intro="BaladEye (عين البلد) is a community platform for documenting public infrastructure problems across Lebanon, built by residents and reviewed by volunteer moderators.">
       <InfoSection title="Why we exist">
         <p>Broken streets, dark corners and leaking pipes are easy to notice and hard to track. BaladEye puts them on a public map, with a photo and an exact location, so problems are visible and their progress can be followed.</p>

@@ -1,0 +1,24 @@
+# BaladEye backend report
+
+Branch: `Abbas-BackendSprint3`. Scope: TB-38, TB-71 to TB-76, TB-83 to TB-86.
+
+## Instructions for Claude
+**Never change any frontend design or feature unless the backend necessitates it.** Every necessary
+change is listed in the table below with its reason. Project context is in `CLAUDE.md`.
+
+## Changes by step
+
+### Step 0: test harness and build fix
+- Added Playwright (`playwright.config.ts`, `tests/e2e/`). `start-server.ts` starts an in-memory
+  MongoDB, builds, and serves on port 3100, so tests never use a real database.
+- Added packages: `mongoose`; dev: `@playwright/test`, `mongodb-memory-server-core`, `tsx`.
+- Fixed the production build, which already failed on `main` (see the table below).
+- Tests build into `.next-e2e` on ports 3417 / 27427, using the installed Google Chrome and, if present,
+  the installed MongoDB server binary (a separate temporary instance; your own database is untouched).
+- Spec: `smoke.spec.ts`.
+
+## Frontend changes and why
+| File | Change | Reason |
+|---|---|---|
+| `(public)/{about,contact,faq,guidelines,how-it-works,privacy,report-misuse}/page.tsx` | Removed the unused `children` prop; the empty `<main>` stays | `next build` failed. No visual change |
+| `features/admin/components/EvidencePill.tsx` and both evidence pages | Moved the pill out of a page file | `next build` failed. No visual change |

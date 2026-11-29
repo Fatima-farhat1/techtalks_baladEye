@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import Link from "next/link";
 import { InfoPage, InfoSection } from "@/components/info/InfoPage";
 // @ts-ignore Next.js handles CSS imports at build time.
@@ -16,11 +15,11 @@ export const metadata: Metadata = { title: "Community guidelines" };
 
 
 
-export default function  GuidelinesPage({ children }: { children: ReactNode }) {
+export default function  GuidelinesPage() {
   return (
     <div className="flex min-h-screen flex-col bg-[color:var(--bg)] text-[color:var(--ink)]">
       <SiteHeader />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1" />
       <InfoPage title="Community guidelines" intro="BaladEye works when reports are honest, clear and respectful. These rules help moderators keep the map useful for everyone.">
       <InfoSection title="Write a good report">
         <ul>

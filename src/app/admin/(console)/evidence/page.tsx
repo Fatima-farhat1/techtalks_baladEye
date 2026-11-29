@@ -4,20 +4,9 @@ import { CategoryIcon } from "@/features/reports/components/Icon";
 import { ReportImage } from "@/features/reports/components/ReportImage";
 import { reportTitle } from "@/features/reports/lib/format";
 import { btn } from "@/features/admin/components/ActionButtons";
+import { EvidencePill } from "@/features/admin/components/EvidencePill";
 import { EmptyState, PageHeading, Tabs, card, formatDateTime } from "@/features/admin/components/ui";
 import { listEvidenceRequests } from "@/features/admin/data/admin.service";
-import type { EvidenceStatus } from "@/features/admin/types";
-
-const EV_PILL: Record<EvidenceStatus, { label: string; cls: string }> = {
-  pending: { label: "Waiting for review", cls: "bg-[color:var(--terra-soft)] text-[color:var(--terra-ink)]" },
-  approved: { label: "Evidence approved", cls: "bg-[color:var(--green-soft)] text-[color:var(--green-ink)]" },
-  rejected: { label: "Evidence rejected", cls: "bg-[color:var(--red-soft)] text-[color:var(--red)]" },
-};
-
-export function EvidencePill({ status }: { status: EvidenceStatus }) {
-  const m = EV_PILL[status];
-  return <span className={`inline-flex rounded-full px-2.5 py-1 text-[12.5px] font-semibold ${m.cls}`}>{m.label}</span>;
-}
 
 /** TB-35: repair evidence submitted by municipalities. */
 export default async function EvidenceListPage({ searchParams }: PageProps<"/admin/evidence">) {

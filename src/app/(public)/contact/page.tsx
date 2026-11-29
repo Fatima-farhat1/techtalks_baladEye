@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/info/ContactForm";
-import type { ReactNode } from "react";
 import { InfoPage } from "@/components/info/InfoPage";
 // @ts-ignore Next.js handles CSS imports at build time.
 import "@/app/baladeye.css";
@@ -15,12 +14,12 @@ export const metadata: Metadata = { title: "Contact" };
 
 
 
-export default function  ContactPage ({ children }: { children: ReactNode }) {
+export default function  ContactPage () {
    const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
   return (
     <div className="flex min-h-screen flex-col bg-[color:var(--bg)] text-[color:var(--ink)]">
       <SiteHeader />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1" />
       <InfoPage title="Contact us" intro="Questions, bugs or ideas? Send us a message. For problems with a specific report, include its ID, for example BE-1482.">
       <div className="mt-8 space-y-5">
         <ContactForm />

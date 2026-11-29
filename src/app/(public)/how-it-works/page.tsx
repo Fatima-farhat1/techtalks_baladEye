@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import Link from "next/link";
 import { Camera, Info, MapPin, RefreshCw, Shield } from "lucide-react";
 import { InfoPage, InfoSection } from "@/components/info/InfoPage";
@@ -41,11 +40,11 @@ const ROLES = [
 
 
 
-export default function HowItWorksLayout({ children }: { children: ReactNode }) {
+export default function HowItWorksLayout() {
   return (
     <div className="flex min-h-screen flex-col bg-[color:var(--bg)] text-[color:var(--ink)]">
       <SiteHeader />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1" />
        <InfoPage title="How BaladEye works" intro="Four steps from “someone should fix this” to fixed.">
       <ol className="mt-8 grid gap-4 sm:grid-cols-2">
         {STEPS.map(({ icon: Icon, title, text }, i) => (
