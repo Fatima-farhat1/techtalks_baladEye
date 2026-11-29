@@ -56,6 +56,12 @@ change is listed in the table below with its reason. Project context is in `CLAU
   dropdowns are unchanged.
 - Spec: `tb71-filtering.spec.ts`.
 
+### TB-74: pending reports review API
+- `GET /api/admin/reports?status=pending,under_review&category=` (newest first, with reporter, history
+  and open flag count), `GET /api/admin/reports/[id]`, `GET /api/admin/overview`. Admins only.
+- `server/services/moderation.ts` holds the admin logic; `serializers/admin.ts` the admin shape.
+- Spec: `tb74-pending-review.spec.ts`.
+
 ## Frontend changes and why
 | File | Change | Reason |
 |---|---|---|
@@ -71,3 +77,4 @@ change is listed in the table below with its reason. Project context is in `CLAU
 | `lib/api/reports.ts` (public calls), `features/reports/data/reports.service.ts` | Read the database | Database wiring |
 | `features/reports/components/ReportImage.tsx` | `unoptimized` for `/api/` photos | The image optimizer sends no cookie and would cache private photos |
 | Both explore `page.tsx` files | `dynamic = "force-dynamic"` | No stale or build-time data |
+| `features/admin/types.ts`, `admin/(console)/evidence/[id]/page.tsx` | `distanceFromPinM` optional; its check and caption hide when absent | Real evidence uploads have no distance |

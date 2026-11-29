@@ -19,7 +19,10 @@ export default async function EvidenceDetailPage({ params }: PageProps<"/admin/e
   const title = reportTitle(r);
 
   const checks: { ok: boolean; text: string }[] = [
-    { ok: ev.distanceFromPinM <= 25, text: `After-photo taken ${ev.distanceFromPinM} m from the report pin` },
+    // Municipal uploads may not include a location, so this check only shows when it is known.
+    ...(ev.distanceFromPinM === undefined
+      ? []
+      : [{ ok: ev.distanceFromPinM <= 25, text: `After-photo taken ${ev.distanceFromPinM} m from the report pin` }]),
     { ok: new Date(ev.submittedAt) > new Date(r.submittedAt), text: "Photo sent after the report was submitted" },
     { ok: Boolean(r.assignment), text: "Sent by the assigned municipality" },
     { ok: ev.comment.trim().length > 20, text: "Municipality left a repair comment" },
@@ -72,7 +75,8 @@ export default async function EvidenceDetailPage({ params }: PageProps<"/admin/e
               <span className="absolute left-3 top-3 rounded bg-[color:var(--green)] px-2 py-1 text-[11.5px] font-bold tracking-wide text-white">AFTER</span>
             </div>
             <figcaption className="mt-2 text-[12.5px] text-[color:var(--muted)]">
-              {formatDateTime(ev.submittedAt)} · {ev.distanceFromPinM} m from report pin
+              {formatDateTime(ev.submittedAt)}
+              {ev.distanceFromPinM !== undefined && ` · ${ev.distanceFromPinM} m from report pin`}
             </figcaption>
           </figure>
         </div>

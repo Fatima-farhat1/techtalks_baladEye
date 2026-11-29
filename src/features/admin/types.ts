@@ -58,8 +58,8 @@ export interface RepairEvidence {
   submittedAt: string;
   comment: string;
   afterPhotoUrl: string;
-  /** Distance between the after-photo and the report pin, in metres. */
-  distanceFromPinM: number;
+  /** Distance between the after-photo and the report pin, in metres. Absent when unknown. */
+  distanceFromPinM?: number;
   /** Filled after the admin decides. */
   decision?: { reason?: string; message?: string; at: string; by: string };
 }
