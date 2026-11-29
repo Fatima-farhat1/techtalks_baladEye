@@ -3,12 +3,12 @@
  * features/admin/data/admin.service.ts. Callers must check the admin role first.
  */
 import type { ReportCategory, ReportStatus } from "@/features/reports/types";
-import type { UpdateQuery } from "mongoose";
+import type { QueryFilter, UpdateQuery } from "mongoose";
 import { historyEntry } from "../domain/history";
 import { findMunicipality } from "../domain/municipalities";
 import { HttpError } from "../http";
 import { FlagModel } from "../models/flag";
-import { ReportModel, type Actor, type ReportDoc } from "../models/report";
+import { ReportModel, type Actor, type ReportDoc, type ReportEvidence } from "../models/report";
 import { toAdminReport } from "../serializers/admin";
 import { deletePhoto } from "../storage/photos";
 import type { RejectionInput } from "../validation/admin";
@@ -60,6 +60,31 @@ export async function getAdminOverview() {
     openFlags,
     pendingEvidence,
   };
+}
+
+/* ---------- Repair evidence (TB-83) ---------- */
+
+/** Evidence an admin can decide on right now. */
+const VERIFIABLE = { status: "in_progress" as const, "evidence.status": "pending" as const };
+
+/**
+ * Reports with repair evidence, newest evidence first. Pending evidence only counts while
+ * the report is in progress (an unpublished report is not waiting for verification).
+ */
+export async function listEvidenceRequests(status?: ReportEvidence["status"]) {
+  const filter: QueryFilter<ReportDoc> =
+    status === "pending"
+      ? VERIFIABLE
+      : status
+        ? { "evidence.status": status }
+        : { $or: [VERIFIABLE, { "evidence.status": { $in: ["approved", "rejected"] } }] };
+  const reports = await ReportModel.find(filter).sort({ "evidence.submittedAt": -1 }).lean<ReportDoc[]>();
+  return withFlags(reports);
+}
+
+export async function getEvidenceRequest(code: string) {
+  const report = await getAdminReport(code);
+  return report?.evidence ? report : null;
 }
 
 /* ---------- Decisions ---------- */

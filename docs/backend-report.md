@@ -74,6 +74,12 @@ change is listed in the table below with its reason. Project context is in `CLAU
   left over from an earlier assignment.
 - Spec: `tb76-assignment.spec.ts`.
 
+### TB-83: repair verification API
+- `GET /api/admin/evidence?status=pending|approved|rejected`, `GET /api/admin/evidence/[id]` (admins).
+- `GET /api/reports/[id]/evidence-photo`: admin or reporter; everyone once approved on a public report.
+- The pending list only shows reports that are still in progress.
+- Spec: `tb83-repair-verification.spec.ts` (evidence is inserted by the test; uploading is TB-82).
+
 ## Frontend changes and why
 | File | Change | Reason |
 |---|---|---|

@@ -14,3 +14,10 @@ export const canViewReport = (report: ReportDoc, user: SessionUser | null) =>
 
 export const canViewReportPhoto = (report: ReportDoc, user: SessionUser | null) =>
   isPublicReport(report) || canViewReport(report, user);
+
+/** After-repair photos become public only once approved on a public report. */
+export const isPublicEvidence = (report: ReportDoc) =>
+  report.evidence?.status === "approved" && isPublicReport(report);
+
+export const canViewEvidencePhoto = (report: ReportDoc, user: SessionUser | null) =>
+  isPublicEvidence(report) || canViewReport(report, user);
