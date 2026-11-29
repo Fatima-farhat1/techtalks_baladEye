@@ -1,5 +1,6 @@
 import type { SessionUser } from "../auth/session";
 import { nextReportCode } from "../domain/codes";
+import { cityFromCoordinates } from "../domain/geo";
 import { historyEntry } from "../domain/history";
 import { ReportModel, type ReportDoc } from "../models/report";
 import { deletePhoto, savePhoto, type PhotoType } from "../storage/photos";
@@ -22,7 +23,7 @@ export async function createReport(
       code: await nextReportCode(),
       reporter: { id: user.id, name: user.fullName },
       title: titleFrom(fields.description),
-      city: "Lebanon",
+      city: cityFromCoordinates(fields.latitude, fields.longitude),
       photoFileId,
       status: "pending",
       submittedAt,

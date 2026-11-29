@@ -1,6 +1,7 @@
 /** Server rules for a new report (TB-73). The browser checks are never trusted. */
 import { z } from "zod";
 import { parseCategory } from "../domain/categories";
+import { isInLebanon } from "../domain/geo";
 
 const LOCATION_MESSAGE = "Select and confirm the location on the map.";
 
@@ -37,11 +38,16 @@ const coordinate = (limit: number) =>
     .transform(Number)
     .pipe(z.number().min(-limit, LOCATION_MESSAGE).max(limit, LOCATION_MESSAGE));
 
-export const reportFields = z.object({
-  category,
-  description,
-  address,
-  latitude: coordinate(90),
-  longitude: coordinate(180),
-});
+export const reportFields = z
+  .object({
+    category,
+    description,
+    address,
+    latitude: coordinate(90),
+    longitude: coordinate(180),
+  })
+  .refine((v) => isInLebanon(v.latitude, v.longitude), {
+    message: "Choose a location inside Lebanon.", // TB-72
+    path: ["latitude"],
+  });
 export type ReportFields = z.infer<typeof reportFields>;

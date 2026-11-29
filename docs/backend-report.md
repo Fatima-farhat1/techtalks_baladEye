@@ -41,6 +41,12 @@ change is listed in the table below with its reason. Project context is in `CLAU
 - Resident "submit", "My Reports", dashboard and report pages now use the database.
 - Spec: `tb73-report-validation.spec.ts`.
 
+### TB-72: location validation
+- A new report must fall inside the Lebanon bounding box (`LEBANON_BOUNDS`, edges included), else 400
+  "Choose a location inside Lebanon.". Being a rectangle, it also accepts some points across the border.
+- `city` is derived from the coordinates (nearest listed city within 15 km, else "Lebanon").
+- Spec: `tb72-coordinates.spec.ts`. No frontend change.
+
 ## Frontend changes and why
 | File | Change | Reason |
 |---|---|---|
