@@ -1,9 +1,17 @@
 import { requireUser } from "@/server/auth/session";
-import { route } from "@/server/http";
-import { getRatingStatus } from "@/server/services/rating";
+import { readJson, route } from "@/server/http";
+import { getRatingStatus, rateRepair } from "@/server/services/rating";
+import { ratingBody } from "@/server/validation/rating";
 
 /** TB-86: may the signed-in resident rate this repair, and what did they say? */
 export const GET = route<{ id: string }>(async (_request, { id }) => {
   const user = await requireUser("resident");
   return Response.json(await getRatingStatus(id, user.id));
+});
+
+/** TB-85: rate the repair, `{ stars: 1-5, comment? }`. */
+export const POST = route<{ id: string }>(async (request, { id }) => {
+  const user = await requireUser("resident");
+  const input = ratingBody.parse(await readJson(request));
+  return Response.json(await rateRepair(id, user.id, input), { status: 201 });
 });

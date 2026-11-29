@@ -103,6 +103,11 @@ change is listed in the table below with its reason. Project context is in `CLAU
   (`server/domain/rating-eligibility.ts`).
 - Spec: `tb86-rating-eligibility.spec.ts`.
 
+### TB-85: resident repair rating
+- `POST /api/reports/[id]/rating` (`{stars: 1-5, comment? (max 500)}`), once and final, atomic. 409
+  when not eligible. Private: not part of public data. API only, no rating screen yet.
+- Spec: `tb85-repair-rating.spec.ts` (includes the full submit -> approve -> assign -> verify -> rate path).
+
 ## Frontend changes and why
 | File | Change | Reason |
 |---|---|---|
