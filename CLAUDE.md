@@ -14,7 +14,7 @@ MongoDB (Mongoose 9, photos in GridFS), deployed on Vercel. No SQL, no Docker.
 
 ## Commands
 - `npm run dev` (needs `MONGODB_URI` in `.env.local`)
-- `npm run seed` (accounts) / `npm run seed -- --demo [--reset]`
+- `npm run seed` (accounts) / `npm run seed -- --demo [--reset]` (PowerShell: `npm.cmd`, else options are dropped)
 - `npm run test:e2e`, or `npx playwright test tb75`. Own temporary MongoDB, builds into `.next-e2e`,
   port 3417. `E2E_SKIP_BUILD=1` reuses the last build.
 - Type errors: `node --import tsx tests/e2e/start-server.ts --build-only` (a production build that
@@ -55,4 +55,4 @@ build D's tasks unless asked.
 
 ## More detail (read only when needed)
 - `docs/backend-report.md`: tasks, API, setup, deployment, handoff to D, limitations
-- `docs/admin-api-contract.md`, `docs/explore-reports.md`
+- `docs/testing-guide.md` (manual checks for teammates), `docs/admin-api-contract.md`, `docs/explore-reports.md`

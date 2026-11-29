@@ -13,7 +13,9 @@ Open http://localhost:3000 and http://localhost:3000/design-system to preview al
 Demo accounts on a local database (password `password1`): `taken@admin.com`,
 `resident@baladeye.test`, `municipality@baladeye.test`.
 
-Tests: `npm run test:e2e`. Backend details and deployment: [docs/backend-report.md](docs/backend-report.md).
+Tests: `npm run test:e2e`. How to check the features: [docs/testing-guide.md](docs/testing-guide.md).
+Backend details and deployment: [docs/backend-report.md](docs/backend-report.md).
+On Windows PowerShell, run the seed as `npm.cmd run seed -- --demo` (plain `npm` drops `--demo`).
 
 ## Structure
 - `src/app` routes (App Router)

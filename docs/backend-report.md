@@ -34,10 +34,14 @@ cp .env.example .env.local     # set MONGODB_URI (a local MongoDB or Atlas)
 npm run seed -- --demo         # accounts + demo reports (empty database; add --reset to wipe first)
 npm run dev
 ```
+On Windows PowerShell use `npm.cmd run seed -- --demo`: plain `npm` silently drops the options.
+
 Demo accounts on a local database (password `password1`): `taken@admin.com` (admin),
 `resident@baladeye.test`, `municipality@baladeye.test`. Sign in at `/login`.
 
 ## Test it
+Step-by-step checks for the team: [testing-guide.md](testing-guide.md).
+
 ```bash
 npm run test:e2e                 # all specs
 npx playwright test tb75         # one spec
