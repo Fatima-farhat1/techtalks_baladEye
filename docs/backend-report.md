@@ -97,6 +97,12 @@ change is listed in the table below with its reason. Project context is in `CLAU
 - Mock stores deleted; demo data moved to `server/seed/`.
 - Spec: `tb38-admin-console.spec.ts` (drives the real admin screens).
 
+### TB-86: rating eligibility
+- `GET /api/reports/[id]/rating` -> `{eligible, reason?, rating}`. Resident who filed the report only
+  (others 403). Eligible when resolved, evidence approved and not yet rated
+  (`server/domain/rating-eligibility.ts`).
+- Spec: `tb86-rating-eligibility.spec.ts`.
+
 ## Frontend changes and why
 | File | Change | Reason |
 |---|---|---|
