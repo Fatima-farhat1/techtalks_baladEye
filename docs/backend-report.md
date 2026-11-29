@@ -17,6 +17,12 @@ change is listed in the table below with its reason. Project context is in `CLAU
   the installed MongoDB server binary (a separate temporary instance; your own database is untouched).
 - Spec: `smoke.spec.ts`.
 
+### Step 1: data foundation
+- `server/db.ts`: one cached Mongoose connection (`MONGODB_URI`).
+- Models: `User`, `Report` (one document with rejection, assignment, evidence, rating, history), `Flag`, `Counter`.
+- `domain/`: category mapping, municipality list, history events, `BE-1001` codes.
+- `storage/photos.ts`: GridFS. `seed/` and `scripts/seed.ts`: staff accounts and demo data.
+
 ## Frontend changes and why
 | File | Change | Reason |
 |---|---|---|
