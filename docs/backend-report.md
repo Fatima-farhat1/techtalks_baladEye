@@ -62,6 +62,12 @@ change is listed in the table below with its reason. Project context is in `CLAU
 - `server/services/moderation.ts` holds the admin logic; `serializers/admin.ts` the admin shape.
 - Spec: `tb74-pending-review.spec.ts`.
 
+### TB-75: approve and reject
+- `POST /api/admin/reports/[id]/approve` and `/reject` (`{reason, message}`). Only pending or under
+  review reports; a second decision gets 409. Reason must be from the list; "Other" needs a message.
+- Each change is one atomic update, so simultaneous decisions can't both apply.
+- Spec: `tb75-approve-reject.spec.ts`.
+
 ## Frontend changes and why
 | File | Change | Reason |
 |---|---|---|

@@ -3,9 +3,13 @@
  * features/admin/data/admin.service.ts. Callers must check the admin role first.
  */
 import type { ReportCategory, ReportStatus } from "@/features/reports/types";
+import type { UpdateQuery } from "mongoose";
+import { historyEntry } from "../domain/history";
+import { HttpError } from "../http";
 import { FlagModel } from "../models/flag";
-import { ReportModel, type ReportDoc } from "../models/report";
+import { ReportModel, type Actor, type ReportDoc } from "../models/report";
 import { toAdminReport } from "../serializers/admin";
+import type { RejectionInput } from "../validation/admin";
 
 async function openFlagCounts(codes: string[]) {
   const rows = await FlagModel.aggregate<{ _id: string; n: number }>([
@@ -54,4 +58,55 @@ export async function getAdminOverview() {
     openFlags,
     pendingEvidence,
   };
+}
+
+/* ---------- Decisions ---------- */
+
+/** Who made the decision, as stored on the report and its history. */
+const by = (admin: Actor) => ({ id: admin.id, name: admin.name });
+const byAdmin = (admin: Actor) => ({ ...by(admin), role: "admin" });
+
+/**
+ * One atomic status change: it applies only while the report is still in the expected state,
+ * so two admins (or two clicks) can't both win. A miss is 404 (gone) or 409 (already changed).
+ */
+async function transition(code: string, expected: object, update: UpdateQuery<ReportDoc>, conflict: string) {
+  const updated = await ReportModel.findOneAndUpdate({ code, ...expected }, update, {
+    returnDocument: "after",
+  }).lean<ReportDoc>();
+  if (updated) return updated;
+  if (!(await ReportModel.exists({ code }))) throw new HttpError(404, "This report no longer exists.");
+  throw new HttpError(409, conflict);
+}
+
+const AWAITING_REVIEW = { status: { $in: ["pending", "under_review"] } };
+const ALREADY_REVIEWED = "This report was already reviewed by someone else. Refresh the page.";
+
+/** TB-75 */
+export async function approveReport(code: string, admin: Actor) {
+  await transition(
+    code,
+    AWAITING_REVIEW,
+    {
+      $set: { status: "approved" },
+      $unset: { rejection: 1 },
+      $push: { history: historyEntry("approved", "approved", { note: "Published on the public map", by: byAdmin(admin) }) },
+    },
+    ALREADY_REVIEWED,
+  );
+  return { message: "Report approved and published on the public map." };
+}
+
+/** TB-75 */
+export async function rejectReport(code: string, input: RejectionInput, admin: Actor) {
+  await transition(
+    code,
+    AWAITING_REVIEW,
+    {
+      $set: { status: "rejected", rejection: { ...input, at: new Date(), by: by(admin) } },
+      $push: { history: historyEntry("rejected", "rejected", { note: input.reason, by: byAdmin(admin) }) },
+    },
+    ALREADY_REVIEWED,
+  );
+  return { message: "Report rejected. The reporter will see the reason." };
 }

@@ -1,0 +1,24 @@
+/** Input rules for admin decisions. Used by API routes AND server actions (both are public endpoints). */
+import { z } from "zod";
+import { REPORT_REJECTION_REASONS } from "@/features/admin/types";
+
+function rejection<T extends readonly [string, ...string[]]>(reasons: T) {
+  return z
+    .object({
+      reason: z.enum(reasons as unknown as [T[number], ...T[number][]], {
+        errorMap: () => ({ message: "Choose a rejection reason." }),
+      }),
+      message: z
+        .string({ invalid_type_error: "The message must be text." })
+        .trim()
+        .max(500, "Keep the message under 500 characters.")
+        .default(""),
+    })
+    .refine((v) => v.reason !== "Other" || v.message.length > 0, {
+      message: "Add a message explaining the reason.",
+      path: ["message"],
+    });
+}
+
+export const reportRejection = rejection(REPORT_REJECTION_REASONS);
+export type RejectionInput = z.infer<typeof reportRejection>;
