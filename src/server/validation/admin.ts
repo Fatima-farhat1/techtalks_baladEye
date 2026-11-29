@@ -1,6 +1,6 @@
 /** Input rules for admin decisions. Used by API routes AND server actions (both are public endpoints). */
 import { z } from "zod";
-import { REPORT_REJECTION_REASONS } from "@/features/admin/types";
+import { EVIDENCE_REJECTION_REASONS, REPORT_REJECTION_REASONS } from "@/features/admin/types";
 import { findMunicipality } from "../domain/municipalities";
 
 function rejection<T extends readonly [string, ...string[]]>(reasons: T) {
@@ -23,6 +23,9 @@ function rejection<T extends readonly [string, ...string[]]>(reasons: T) {
 
 export const reportRejection = rejection(REPORT_REJECTION_REASONS);
 export type RejectionInput = z.infer<typeof reportRejection>;
+
+export const evidenceRejection = rejection(EVIDENCE_REJECTION_REASONS);
+export type EvidenceRejectionInput = z.infer<typeof evidenceRejection>;
 
 const CHOOSE_MUNICIPALITY = "Choose a municipality first.";
 

@@ -11,7 +11,7 @@ import { FlagModel } from "../models/flag";
 import { ReportModel, type Actor, type ReportDoc, type ReportEvidence } from "../models/report";
 import { toAdminReport } from "../serializers/admin";
 import { deletePhoto } from "../storage/photos";
-import type { RejectionInput } from "../validation/admin";
+import type { EvidenceRejectionInput, RejectionInput } from "../validation/admin";
 
 async function openFlagCounts(codes: string[]) {
   const rows = await FlagModel.aggregate<{ _id: string; n: number }>([
@@ -158,4 +158,44 @@ export async function assignMunicipality(code: string, municipalityId: string, a
   );
   if (stale) await deletePhoto(stale.photoFileId).catch(() => {});
   return { message: `Assigned to ${municipality.name}. The report is now In Progress.` };
+}
+
+/**
+ * TB-84. Evidence can be decided only while it is pending AND the report is in progress,
+ * so an unpublished report can't be republished by approving old evidence.
+ */
+async function decideEvidence(code: string, update: UpdateQuery<ReportDoc>) {
+  if (!(await ReportModel.exists({ code, evidence: { $exists: true } }))) {
+    throw new HttpError(404, "This evidence request no longer exists.");
+  }
+  await transition(
+    code,
+    VERIFIABLE,
+    update,
+    "This evidence was already verified, or the report is no longer in progress. Refresh the page.",
+  );
+}
+
+export async function approveEvidence(code: string, admin: Actor) {
+  await decideEvidence(code, {
+    $set: {
+      status: "resolved",
+      "evidence.status": "approved",
+      "evidence.decision": { at: new Date(), by: by(admin) },
+    },
+    $push: { history: historyEntry("resolved", "resolved", { note: "Completion evidence approved", by: byAdmin(admin) }) },
+  });
+  return { message: "Evidence approved. The report is now Resolved." };
+}
+
+/** The report stays in progress until new evidence is approved. */
+export async function rejectEvidence(code: string, input: EvidenceRejectionInput, admin: Actor) {
+  await decideEvidence(code, {
+    $set: {
+      "evidence.status": "rejected",
+      "evidence.decision": { ...input, at: new Date(), by: by(admin) },
+    },
+    $push: { history: historyEntry("evidence_rejected", "in_progress", { note: input.reason, by: byAdmin(admin) }) },
+  });
+  return { message: "Evidence rejected. The municipality will be asked to resubmit." };
 }

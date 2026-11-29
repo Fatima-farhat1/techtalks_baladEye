@@ -80,6 +80,13 @@ change is listed in the table below with its reason. Project context is in `CLAU
 - The pending list only shows reports that are still in progress.
 - Spec: `tb83-repair-verification.spec.ts` (evidence is inserted by the test; uploading is TB-82).
 
+### TB-84: approve or reject repair evidence
+- `POST /api/admin/evidence/[id]/approve` (report becomes resolved) and `/reject` (`{reason, message}`,
+  report stays in progress).
+- Only while evidence is pending and the report in progress. This fixes a bug in the mock where
+  approving old evidence republished an unpublished report.
+- Spec: `tb84-evidence-decisions.spec.ts`.
+
 ## Frontend changes and why
 | File | Change | Reason |
 |---|---|---|
