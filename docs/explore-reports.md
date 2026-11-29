@@ -49,7 +49,7 @@ to change it. No Map ID or Cloud styling is needed.
 | Header / footer / mobile tab bar (temporary) | `.../components/TemporaryShell.tsx` |
 | Placeholder links (`/report`, `/login`, `/signup`) | `.../site-links.ts` |
 | Data + privacy filter | `src/features/reports/data/reports.service.ts` |
-| Mock data (delete later) | `src/features/reports/data/mock-reports.ts` |
+| Demo data (seed only) | `src/server/seed/reports-data.ts` |
 
 - Markers are classic `google.maps.Marker`s, one per report (no clustering). Custom map colours only work
   on maps without a Map ID, and `AdvancedMarker` needs a Map ID. Google has deprecated `google.maps.Marker`
@@ -62,30 +62,23 @@ to change it. No Map ID or Cloud styling is needed.
 - **Privacy:** `getPublicReports()` keeps only `approved`, `in_progress`, `resolved` and copies an explicit
   allow-list of fields. Reporter data never reaches the browser. Non-public ids return 404.
 
-## 3. Connecting the real backend
+## 3. Data
 
-Edit only `loadReportRecords()` in `reports.service.ts` (e.g. a Mongoose query filtered by
-`status: { $in: PUBLIC_REPORT_STATUSES }`) and return records shaped like `ReportRecord` (`types.ts`).
-If photos are hosted on another domain, add it to `images.remotePatterns` in `next.config.ts`.
+`reports.service.ts` reads MongoDB through `src/server/services/reports.ts`. Uploaded photos are served
+by `/api/reports/<id>/photo`. See `docs/backend-report.md`.
 
-## 4. Testing locally
+## 4. Testing
 
 ```bash
-npm install
-cp .env.example .env.local     # then paste your key
-npm run dev                    # http://localhost:3000/reports
-npm run lint && npx tsc --noEmit
+npm run test:e2e                      # includes the explore filters and privacy checks
+npm run seed -- --demo && npm run dev # manual check at http://localhost:3000/explore
 ```
 
-Checklist:
-- [ ] Whole of Lebanon visible on load; zoom/pan work; 33 markers.
-- [ ] Marker click → preview with photo, description, location, status, date, **View Details**.
-- [ ] View Details opens `/reports/<id>`.
-- [ ] Report card click → map flies to the marker; marker click → card scrolls into view.
-- [ ] Category chip / Status / Location / search update markers **and** list; Clear filters resets.
-- [ ] Count reads "Showing X of 33 reports" when filtered.
-- [ ] `/reports/r-9001` (pending) and `/reports/nope` show "Report not found" (404).
-- [ ] Remove the key → map panel shows the fallback and the list still works (rows link to details).
-- [ ] Resize to phone width: map on top, legend strip under it, cards below, bottom tab bar visible.
-- [ ] Map colours match the template (cream land, teal sea, green parks, tan main roads).
-- [ ] `Report an Issue`, `Log in`, `Sign up` links 404 for now (placeholders, see `site-links.ts`).
+Manual map checks (need an API key):
+- [ ] Whole of Lebanon visible on load; zoom and pan work.
+- [ ] Marker click opens the preview; **View Details** opens the report.
+- [ ] Report card click flies to the marker; marker click scrolls the card into view.
+- [ ] Category, status, location and search update markers and list; Clear filters resets.
+- [ ] Without a key the map panel shows the fallback and the list still works.
+- [ ] Phone width: map on top, legend under it, cards below, bottom tab bar visible.
+- [ ] Map colours match the template.
