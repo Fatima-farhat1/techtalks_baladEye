@@ -1,8 +1,9 @@
 import type { User } from "@/types";
 
-// MOCK ONLY. Real sessions should be an httpOnly cookie set by the backend.
-// This lets the UI show a logged-in state until authentication is ready (TB-19/TB-20).
+// The real session is the httpOnly cookie set by /api/auth. This browser copy only lets the
+// UI show who is signed in and pick a route. It grants no access: the server checks the cookie.
 const KEY = "baladeye.mock-session";
+const LOGOUT_URL = `${process.env.NEXT_PUBLIC_API_URL || "/api"}/auth/logout`;
 
 export function saveSession(user: User, remember: boolean) {
   try {
@@ -28,4 +29,6 @@ export function clearSession() {
   } catch {
     /* ignore */
   }
+  // keepalive: the request finishes even though the caller navigates away.
+  void fetch(LOGOUT_URL, { method: "POST", credentials: "include", keepalive: true }).catch(() => {});
 }

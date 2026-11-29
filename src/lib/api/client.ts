@@ -1,3 +1,5 @@
+import { clearSession } from "@/lib/session";
+
 export class ApiError extends Error {
   constructor(message: string, public status: number, public attemptsLeft?: number) {
     super(message);
@@ -5,7 +7,7 @@ export class ApiError extends Error {
   }
 }
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "/api"; // this app's own API routes
 export const USE_MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS !== "false";
 export const wait = (ms = 500) => new Promise((r) => setTimeout(r, ms));
 
@@ -25,6 +27,13 @@ export async function apiFetch<T>(path: string, { method, json, body }: Options 
     throw new ApiError("Check your connection and try again.", 0);
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(data.message ?? "Something went wrong.", res.status, data.attemptsLeft);
+  if (!res.ok) {
+    // The server session ended: forget the browser copy and ask the user to log in again.
+    if (res.status === 401 && !path.startsWith("/auth/")) {
+      clearSession();
+      window.location.assign("/login");
+    }
+    throw new ApiError(data.message ?? "Something went wrong.", res.status, data.attemptsLeft);
+  }
   return data as T;
 }
