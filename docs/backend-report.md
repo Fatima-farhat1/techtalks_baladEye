@@ -47,6 +47,15 @@ change is listed in the table below with its reason. Project context is in `CLAU
 - `city` is derived from the coordinates (nearest listed city within 15 km, else "Lebanon").
 - Spec: `tb72-coordinates.spec.ts`. No frontend change.
 
+### TB-71: filtering by category and status
+- `?status=` and `?category=` (comma lists or repeated) on `GET /api/public/reports` and
+  `GET /api/reports/mine`. Both category spellings work. Unknown values are a 400.
+- Public lists accept only approved, in_progress, waiting_confirmation, resolved, and can never return
+  private reports. `GET /api/public/reports/[id]` is 404 for private ones.
+- `/explore`, `/explore/[id]` and the home page map now read the database. The existing explore
+  dropdowns are unchanged.
+- Spec: `tb71-filtering.spec.ts`.
+
 ## Frontend changes and why
 | File | Change | Reason |
 |---|---|---|
@@ -59,3 +68,6 @@ change is listed in the table below with its reason. Project context is in `CLAU
 | `lib/api/municipality.ts` | Own switch `NEXT_PUBLIC_MUNICIPALITY_MOCKS`; new `getAssignedReport` | These screens must stay on sample data |
 | `(municipality)/municipality/reports/[id]/page.tsx` | Calls `getAssignedReport` | Sample report ids are not in the database |
 | `lib/constants.ts`, `FaqList.tsx`, `design-system/page.tsx` | Photo limit 10 MB -> 4 MB | Vercel refuses requests over 4.5 MB |
+| `lib/api/reports.ts` (public calls), `features/reports/data/reports.service.ts` | Read the database | Database wiring |
+| `features/reports/components/ReportImage.tsx` | `unoptimized` for `/api/` photos | The image optimizer sends no cookie and would cache private photos |
+| Both explore `page.tsx` files | `dynamic = "force-dynamic"` | No stale or build-time data |

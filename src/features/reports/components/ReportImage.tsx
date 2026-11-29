@@ -7,8 +7,8 @@ import type { PublicReport } from "../types";
  * Report photo, or a neutral striped placeholder when the report has no photo.
  * The parent must be `relative` and sized.
  *
- * NOTE: remote photo URLs from the backend need `images.remotePatterns` in
- * next.config.ts (local /public images work as-is).
+ * Uploaded photos come from /api and are served unoptimized: the image optimizer
+ * sends no cookie (private photos would fail) and would cache unpublished ones.
  */
 export function ReportImage({
   report,
@@ -29,6 +29,7 @@ export function ReportImage({
         fill
         sizes={sizes}
         priority={priority}
+        unoptimized={report.imageUrl.startsWith("/api/")}
         className="object-cover"
       />
     );

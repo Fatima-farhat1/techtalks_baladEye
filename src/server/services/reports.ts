@@ -1,3 +1,5 @@
+import { PUBLIC_REPORT_STATUSES, type ReportCategory } from "@/features/reports/types";
+import type { ReportStatus as ResidentStatus } from "@/types";
 import type { SessionUser } from "../auth/session";
 import { nextReportCode } from "../domain/codes";
 import { cityFromCoordinates } from "../domain/geo";
@@ -43,5 +45,33 @@ export async function createReport(
 
 export const findReport = (code: string) => ReportModel.findOne({ code }).lean<ReportDoc>();
 
-export const listReportsOf = (userId: string) =>
-  ReportModel.find({ "reporter.id": userId }).sort({ submittedAt: -1 }).lean<ReportDoc[]>();
+export interface ReportFilter {
+  /** Resident-facing statuses: `waiting_confirmation` is "in progress with evidence pending". */
+  statuses?: ResidentStatus[];
+  categories?: ReportCategory[];
+}
+
+function statusClause(status: ResidentStatus) {
+  if (status === "waiting_confirmation") return { status: "in_progress" as const, "evidence.status": "pending" as const };
+  if (status === "in_progress") return { status, "evidence.status": { $ne: "pending" as const } };
+  return { status };
+}
+
+function listReports(base: object, { statuses, categories }: ReportFilter) {
+  return ReportModel.find({
+    $and: [
+      base,
+      categories ? { category: { $in: categories } } : {},
+      statuses ? { $or: statuses.map(statusClause) } : {},
+    ],
+  })
+    .sort({ submittedAt: -1 })
+    .lean<ReportDoc[]>();
+}
+
+export const listReportsOf = (userId: string, filter: ReportFilter = {}) =>
+  listReports({ "reporter.id": userId }, filter);
+
+/** Pending, under review and rejected reports can never be returned, whatever the filter says. */
+export const listPublicReports = (filter: ReportFilter = {}) =>
+  listReports({ status: { $in: PUBLIC_REPORT_STATUSES } }, filter);

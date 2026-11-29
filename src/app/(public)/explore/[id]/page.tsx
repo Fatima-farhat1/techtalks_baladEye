@@ -8,6 +8,8 @@ import { ReportImage } from "@/features/reports/components/ReportImage";
 import { StatusPill } from "@/features/reports/components/StatusPill";
 import { formatDate, reportTitle } from "@/features/reports/lib/format";
 
+export const dynamic = "force-dynamic";
+
 type Params = Promise<{ id: string }>;
 
 export async function generateMetadata({

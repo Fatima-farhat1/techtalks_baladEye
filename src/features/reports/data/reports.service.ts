@@ -1,24 +1,41 @@
+import { dbConnect } from "@/server/db";
+import type { ReportDoc } from "@/server/models/report";
+import { findReport, listPublicReports } from "@/server/services/reports";
 import {
   PUBLIC_REPORT_STATUSES,
   type PublicReport,
   type PublicReportStatus,
   type ReportRecord,
 } from "../types";
-import { getRecordStore } from "./store";
 
 /**
  * Public reports service. SERVER-SIDE ONLY (import from Server Components /
  * route handlers, never from a "use client" file).
  *
- * To connect the real backend, change ONLY `loadReportRecords()`, e.g.
- *
- *   await dbConnect();
- *   return ReportModel.find({ status: { $in: PUBLIC_REPORT_STATUSES } }).lean();
- *
  * The visibility filter + the field allow-list below stay as defence in depth.
  */
-async function loadReportRecords(): Promise<ReportRecord[]> {
-  return getRecordStore();
+
+/** "Bliss Street, Hamra, Beirut" -> "Bliss Street, Hamra" (the city is shown next to it). */
+function withoutCity(address: string, city: string) {
+  const suffix = `, ${city}`;
+  return address.endsWith(suffix) ? address.slice(0, -suffix.length) : address;
+}
+
+function toRecord(report: ReportDoc): ReportRecord {
+  return {
+    id: report.code,
+    category: report.category,
+    title: report.title,
+    description: report.description,
+    imageUrl: report.photoFileId ? `/api/reports/${report.code}/photo` : null,
+    latitude: report.latitude,
+    longitude: report.longitude,
+    locationName: withoutCity(report.address, report.city),
+    city: report.city,
+    status: report.status,
+    submittedAt: report.submittedAt.toISOString(),
+    reporter: { id: report.reporter.id, name: report.reporter.name },
+  };
 }
 
 export function isPubliclyVisible(
@@ -48,17 +65,18 @@ function toPublicReport(
 
 /** All publicly visible reports, newest first. */
 export async function getPublicReports(): Promise<PublicReport[]> {
-  const records = await loadReportRecords();
-  return records
-    .filter(isPubliclyVisible)
-    .map(toPublicReport)
-    .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
+  await dbConnect();
+  const records = (await listPublicReports()).map(toRecord);
+  return records.filter(isPubliclyVisible).map(toPublicReport);
 }
 
 /** One public report, or null if missing OR not public (never leaks existence). */
 export async function getPublicReportById(
   id: string,
 ): Promise<PublicReport | null> {
-  const reports = await getPublicReports();
-  return reports.find((r) => r.id === id) ?? null;
+  await dbConnect();
+  const report = await findReport(id);
+  if (!report) return null;
+  const record = toRecord(report);
+  return isPubliclyVisible(record) ? toPublicReport(record) : null;
 }

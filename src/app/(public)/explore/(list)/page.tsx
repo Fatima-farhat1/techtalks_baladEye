@@ -1,6 +1,9 @@
 import { ExploreReports } from "@/features/reports/components/ExploreReports";
 import { getPublicReports } from "@/features/reports/data/reports.service";
 
+// Always read the database: never prerender or cache the list.
+export const dynamic = "force-dynamic";
+
 type SearchParams = Promise<{ report?: string | string[] }>;
 
 /**
