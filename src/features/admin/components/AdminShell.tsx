@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { BackButton } from "@/components/ui/BackButton";
 import { Icon, type IconName } from "@/features/reports/components/Icon";
 import { Logo } from "@/components/layout/SiteChrome";
 import { clearSession, getSession } from "@/lib/session";
@@ -35,6 +36,7 @@ const TITLES: [string, string][] = [
   ["/admin/assignments", "Assignments"],
   ["/admin/evidence", "Completion Requests"],
   ["/admin/flagged", "Flagged Reports"],
+  ["/admin/map", "Map view"],
   ["/admin", "Overview"],
 ];
 
@@ -90,6 +92,7 @@ export function AdminShell({
     );
   }
   const title = TITLES.find(([p]) => pathname.startsWith(p))?.[1] ?? "Admin";
+  const mapActive = pathname.startsWith("/admin/map");
 
   const sidebar = (
     <div className="flex h-full flex-col bg-[color:var(--ink)] text-white">
@@ -110,7 +113,7 @@ export function AdminShell({
                   onClick={() => setOpen(false)}
                   aria-current={on ? "page" : undefined}
                   className={`flex items-center gap-3 rounded-[var(--r-sm)] px-3 py-2.5 text-[14.5px] font-medium ${
-                    on ? "bg-white/[0.12] text-white" : "text-white/[0.08]0 hover:bg-white/[0.08]"
+                    on ? "bg-white/[0.12] text-white" : "text-white/80 hover:bg-white/[0.08]"
                   }`}
                 >
                   <Icon name={n.icon} size={18} />
@@ -125,12 +128,15 @@ export function AdminShell({
         </ul>
         <p className="px-2 pb-1.5 pt-6 text-[11px] font-bold uppercase tracking-[.08em] text-white/50">Workspace</p>
         <Link
-          href="/explore"
-          className="flex items-center gap-3 rounded-[var(--r-sm)] px-3 py-2.5 text-[14.5px] font-medium text-white/[0.08]0 hover:bg-white/[0.08]"
+          href="/admin/map"
+          onClick={() => setOpen(false)}
+          aria-current={mapActive ? "page" : undefined}
+          className={`flex items-center gap-3 rounded-[var(--r-sm)] px-3 py-2.5 text-[14.5px] font-medium ${
+            mapActive ? "bg-white/[0.12] text-white" : "text-white/80 hover:bg-white/[0.08]"
+          }`}
         >
           <Icon name="map" size={18} />
-          <span className="flex-1">Public map</span>
-          <Icon name="external" size={14} />
+          <span className="flex-1">Map view</span>
         </Link>
       </nav>
       <div className="p-3">
@@ -146,11 +152,11 @@ export function AdminShell({
         <button
           type="button"
           onClick={logout}
-            className="mt-2 flex w-full items-center gap-3 rounded-[var(--r-sm)] px-3 py-2.5 text-[14.5px] font-medium text-white/[0.08]0 hover:bg-white/[0.08]"
-          >
-            <Icon name="logout" size={18} />
-            Logout
-          </button>
+          className="mt-2 flex w-full items-center gap-3 rounded-[var(--r-sm)] px-3 py-2.5 text-[14.5px] font-medium text-white/80 hover:bg-white/[0.08]"
+        >
+          <Icon name="logout" size={18} />
+          Logout
+        </button>
       </div>
     </div>
   );
@@ -182,6 +188,7 @@ export function AdminShell({
             >
               <Icon name="menu" size={20} />
             </button>
+            {pathname !== "/admin" && <BackButton fallback="/admin" />}
             <div className="leading-tight">
               <p className="text-[12px] text-[color:var(--muted)]">Admin console</p>
               <h1 className="text-[18px] font-bold">{title}</h1>

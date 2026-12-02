@@ -1,32 +1,15 @@
-import Link from "next/link";
-import { Camera, Map, MapPin } from "lucide-react";
-import { HeroMap } from "@/components/home/HeroMap";
+import { HomeHero } from "@/components/home/HomeHero";
 import { PublicLayout } from "@/components/layout/PublicLayout";
-import { buttonStyles } from "@/components/ui";
+import { getPublicReports } from "@/features/reports/data/reports.service";
+// @ts-ignore Next.js handles CSS imports at build time.
+import "@/app/baladeye.css";
 
-export default function HomePage() {
+export default async function HomePage() {
+  // Same data (and same privacy filter) as the Explore Reports map.
+  const reports = await getPublicReports();
   return (
     <PublicLayout>
-      <section className="container-page grid items-center gap-10 py-12 lg:grid-cols-[1.05fr_1fr] lg:py-20">
-        <div>
-          <p className="inline-flex items-center gap-1.5 rounded-full border border-cone/30 bg-cone/10 px-3 py-1 text-small text-cone">
-            <MapPin className="size-3.5" aria-hidden /> Covering districts across Lebanon
-          </p>
-          <h1 className="mt-5 text-[2.5rem] font-bold leading-[1.1] sm:text-display">See a broken street? Put it on the map.</h1>
-          <p className="mt-5 max-w-xl text-body font-normal text-muted">
-            Report potholes, dead streetlights, overflowing bins and water leaks with a photo and a pin. Every report is reviewed, made public, and tracked until it's fixed.
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href="/report/new" className={buttonStyles({ variant: "primary", size: "lg" })}>
-              <Camera className="size-5" aria-hidden /> Report an Issue
-            </Link>
-            <Link href="/explore" className={buttonStyles({ variant: "outline", size: "lg" })}>
-              <Map className="size-5" aria-hidden /> Explore Map
-            </Link>
-          </div>
-        </div>
-        <HeroMap />
-      </section>
+      <HomeHero reports={reports} />
     </PublicLayout>
   );
 }

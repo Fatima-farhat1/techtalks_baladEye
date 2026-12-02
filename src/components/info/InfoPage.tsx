@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BackButton } from "@/components/ui/BackButton";
 import { cn } from "@/lib/utils";
 
 const PAGES = [
@@ -28,6 +29,7 @@ export function InfoPage({ title, intro, updated, children }: { title: string; i
   const pathname = usePathname();
   return (
     <div className="container-page py-10 lg:py-14">
+      <BackButton fallback="/" className="-ml-2 mb-4" />
       <div className="grid gap-8 lg:grid-cols-[220px_1fr] lg:gap-12">
         <nav aria-label="About BaladEye" className="lg:sticky lg:top-28 lg:self-start">
           <ul className="flex flex-wrap gap-2 lg:flex-col lg:gap-1">

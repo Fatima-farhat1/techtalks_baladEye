@@ -9,7 +9,7 @@ export default function ReportNotFound() {
           This report doesn&apos;t exist, or it isn&apos;t public.
         </p>
         <Link
-          href="/reports"
+          href="/explore"
           className="mt-6 inline-flex rounded-[var(--r-sm)] bg-[color:var(--brand)] px-5 py-3 text-[15px] font-semibold text-[color:var(--on-brand)] hover:bg-[#1c3358]"
         >
           Back to Explore Reports

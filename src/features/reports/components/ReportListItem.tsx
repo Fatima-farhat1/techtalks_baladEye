@@ -1,9 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import { CATEGORY_META } from "../constants";
 import { formatDate, reportTitle } from "../lib/format";
 import type { PublicReport } from "../types";
 import { CategoryIcon } from "./Icon";
-import { reportHref } from "./ReportPreview";
+import { useReportHref } from "./ReportPreview";
 import { ReportImage } from "./ReportImage";
 import { StatusPill } from "./StatusPill";
 
@@ -26,6 +28,7 @@ export function ReportListItem({
   onSelect: (id: string) => void;
   registerRef: (id: string, el: HTMLLIElement | null) => void;
 }) {
+  const hrefFor = useReportHref();
   const body = (
     <>
       <span className="relative block h-[54px] w-[74px] shrink-0 overflow-hidden rounded-[6px] bg-[color:var(--sage)]">
@@ -58,7 +61,7 @@ export function ReportListItem({
   return (
     <li ref={(el) => registerRef(report.id, el)}>
       {asLink ? (
-        <Link href={reportHref(report.id)} className={`${base} ${state}`}>
+        <Link href={hrefFor(report.id)} className={`${base} ${state}`}>
           {body}
         </Link>
       ) : (

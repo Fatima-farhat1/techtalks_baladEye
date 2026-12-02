@@ -5,6 +5,7 @@ import { Card, CardTitle, ErrorMessage, StatusBadge } from "@/components/ui";
 import { CATEGORY_META } from "@/lib/constants";
 import { formatCoords, formatDate } from "@/lib/format";
 import type { Report } from "@/types";
+import { RatingPanel } from "./RatingPanel";
 import { ReportThumb } from "./ReportThumb";
 import { StatusTimeline } from "./StatusTimeline";
 
@@ -60,6 +61,7 @@ export function ReportDetails({ report, backHref, backLabel, children }: Props) 
             </div>
           </Card>
           {children}
+          {report.status === "resolved" && <RatingPanel reportId={report.id} />}
         </div>
 
         <Card className="h-fit">

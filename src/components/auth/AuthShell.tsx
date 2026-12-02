@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, Star } from "lucide-react";
+import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 import { Logo } from "@/components/layout/Logo";
 
 // Testimonial content in the design is sample copy. Replace with real data when available.
@@ -11,16 +12,6 @@ const TESTIMONIAL = {
   quote: "I reported the leak on our street on Monday. By Friday a crew was there.",
   author: "Hadi S., Verdun, Beirut",
 };
-
-function LanguageSwitch() {
-  return (
-    <div className="flex items-center gap-1.5 text-sm text-muted">
-      <span className="font-semibold">EN</span>
-      <span aria-hidden>|</span>
-      <span lang="ar" className="font-arabic">عربي</span>
-    </div>
-  );
-}
 
 function BrandPanel() {
   return (
@@ -73,15 +64,16 @@ export function AuthShell({ children }: { children: ReactNode }) {
       <div className="flex flex-col">
         {/* Mobile header */}
         <header className="relative flex h-16 items-center justify-center border-b border-line lg:hidden">
-          <Link href="/" aria-label="Back to home" className="absolute left-4 flex size-10 items-center justify-center rounded-lg">
-            <ArrowLeft className="size-5" aria-hidden />
+          <Link href="/" aria-label="Back to home" className="absolute start-4 flex size-10 items-center justify-center rounded-lg">
+            <ArrowLeft className="size-5 rtl:rotate-180" aria-hidden />
           </Link>
           <Logo showSubtitle={false} />
+          <LanguageSwitch className="absolute end-4" />
         </header>
         {/* Desktop header */}
         <div className="hidden items-center justify-between px-16 py-12 lg:flex">
           <Link href="/" className="flex items-center gap-2 text-sm font-normal text-muted hover:text-ink">
-            <ArrowLeft className="size-4" aria-hidden /> Back to Home
+            <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden /> Back to Home
           </Link>
           <LanguageSwitch />
         </div>
