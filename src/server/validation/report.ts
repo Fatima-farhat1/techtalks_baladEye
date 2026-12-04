@@ -5,15 +5,15 @@ import { isInLebanon } from "../domain/geo";
 
 const LOCATION_MESSAGE = "Select and confirm the location on the map.";
 
-const category = z.string({ invalid_type_error: "Choose a category" }).transform((value, ctx) => {
+const category = z.string({ error: "Choose a category" }).transform((value, ctx) => {
   const parsed = parseCategory(value);
   if (parsed) return parsed;
-  ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Choose a category" });
+  ctx.addIssue({ code: "custom", message: "Choose a category" });
   return z.NEVER;
 });
 
 const description = z
-  .string({ invalid_type_error: "Please write a description." })
+  .string({ error: "Please write a description." })
   // Multipart sends line breaks as CRLF: count them once, like the textarea does.
   .transform((value) => value.replace(/\r\n/g, "\n").trim())
   .pipe(
@@ -24,7 +24,7 @@ const description = z
   );
 
 const address = z
-  .string({ invalid_type_error: LOCATION_MESSAGE })
+  .string({ error: LOCATION_MESSAGE })
   .trim()
   .min(1, LOCATION_MESSAGE)
   .max(200, "The address is too long.");
@@ -32,7 +32,7 @@ const address = z
 // Multipart values are text. Number("") is 0, so require digits before converting.
 const coordinate = (limit: number) =>
   z
-    .string({ invalid_type_error: LOCATION_MESSAGE })
+    .string({ error: LOCATION_MESSAGE })
     .trim()
     .regex(/^-?\d{1,3}(\.\d+)?$/, LOCATION_MESSAGE)
     .transform(Number)

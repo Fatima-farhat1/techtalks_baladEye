@@ -1,3 +1,6 @@
+"use client";
+
+import { createContext, useContext } from "react";
 import Link from "next/link";
 import { CATEGORY_META } from "../constants";
 import { formatDate, reportTitle } from "../lib/format";
@@ -6,8 +9,12 @@ import { CategoryIcon, Icon } from "./Icon";
 import { ReportImage } from "./ReportImage";
 import { StatusPill } from "./StatusPill";
 
-/** Public report details route. Single source of truth for the link. */
+/** Public report details route. Default link used by cards, rows and the popup. */
 export const reportHref = (id: string) => `/explore/${encodeURIComponent(id)}`;
+
+/** Lets other areas (admin, municipality) point "View Details" at their own pages. */
+export const ReportLinkContext = createContext<(id: string) => string>(reportHref);
+export const useReportHref = () => useContext(ReportLinkContext);
 
 /** Popup shown when a marker is selected (design: photo, category, status, View Details + Directions). */
 export function ReportPreview({
@@ -17,6 +24,7 @@ export function ReportPreview({
   report: PublicReport;
   onClose: () => void;
 }) {
+  const hrefFor = useReportHref();
   const directions = `https://www.google.com/maps/dir/?api=1&destination=${report.latitude},${report.longitude}`;
   return (
     <article className="w-[min(300px,calc(100vw-96px))] overflow-hidden rounded-[var(--r)] bg-[color:var(--surface)] text-[color:var(--ink)]">
@@ -51,7 +59,7 @@ export function ReportPreview({
         </p>
         <div className="mt-2 flex gap-2">
           <Link
-            href={reportHref(report.id)}
+            href={hrefFor(report.id)}
             className="flex-1 rounded-[var(--r-sm)] bg-[color:var(--brand)] px-3 py-2.5 text-center text-[14px] font-semibold text-[color:var(--on-brand)] hover:bg-[#1c3358]"
           >
             View Details

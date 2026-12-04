@@ -105,8 +105,9 @@ test("the explore page filters database reports and shows their photos", async (
   expect([200, 404]).toContain(hidden!.status());
 });
 
-test("the home page map loads public reports from the database", async ({ page }) => {
-  const response = page.waitForResponse("**/api/public/reports");
-  await page.goto("/");
-  expect((await (await response).json()).length).toBe(PUBLIC.length);
+// The home page reads the reports on the server (main's HomeHero) and sends them with the page.
+test("the home page map loads only public reports from the database", async ({ request }) => {
+  const html = await (await request.get("/")).text();
+  for (const title of PUBLIC) expect(html).toContain(title);
+  for (const title of HIDDEN) expect(html).not.toContain(title);
 });

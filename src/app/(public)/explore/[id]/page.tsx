@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { RatingPanel } from "@/components/reports/RatingPanel";
+import { BackButton } from "@/components/ui/BackButton";
 import { CATEGORY_META } from "@/features/reports/constants";
 import { getPublicReportById } from "@/features/reports/data/reports.service";
 import { CategoryIcon, Icon } from "@/features/reports/components/Icon";
@@ -25,11 +27,10 @@ const card = "rounded-[var(--r)] border border-[color:var(--line)] bg-[color:var
 
 /**
  * PUBLIC report details: /explore/[id]
- * Layout follows the "Report Details" design: back link + view-on-map, category
+ * Layout follows the "Report Details" design: back button + view-on-map, category
  * and #ID, title with status badge, photo card, description, and a side column
  * with details. Non-public (pending, under review, rejected) and unknown ids
  * both return 404, so their existence is never revealed.
- * `reportHref()` in ReportPreview.tsx is the only place the URL is built.
  */
 export default async function PublicReportPage({ params }: { params: Params }) {
   const report = await getPublicReportById((await params).id);
@@ -46,13 +47,7 @@ export default async function PublicReportPage({ params }: { params: Params }) {
   return (
     <div className="mx-auto w-full max-w-[1100px] px-4 pb-20 pt-6 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href="/explore"
-          className="inline-flex items-center gap-1.5 text-[14px] font-semibold hover:text-[color:var(--terra-ink)]"
-        >
-          <Icon name="back" size={16} />
-          Back to Reports
-        </Link>
+        <BackButton fallback="/explore" label="Back" className="-ml-2 text-[14px]" />
         <Link
           href={mapHref}
           className="inline-flex items-center gap-1.5 rounded-[var(--r-sm)] border border-[color:var(--line)] bg-[color:var(--surface)] px-3.5 py-2 text-[14px] font-semibold hover:border-[color:var(--ink)]"
@@ -134,6 +129,7 @@ export default async function PublicReportPage({ params }: { params: Params }) {
               View on Map
             </Link>
           </section>
+          {report.status === "resolved" && <RatingPanel reportId={report.id} />}
         </aside>
       </div>
 

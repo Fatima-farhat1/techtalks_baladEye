@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { RatingPanel } from "@/components/reports/RatingPanel";
 import { CATEGORY_META } from "@/features/reports/constants";
 import { CategoryIcon, Icon } from "@/features/reports/components/Icon";
 import { ReportImage } from "@/features/reports/components/ReportImage";
@@ -116,6 +117,8 @@ export default async function AdminReportDetailPage({ params }: PageProps<"/admi
               </p>
             )}
           </section>
+
+          {r.status === "resolved" && <RatingPanel reportId={r.id} />}
 
           <section className={`${card} p-5`}>
             <h3 className="text-[17px] font-bold">Issue details</h3>

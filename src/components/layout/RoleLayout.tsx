@@ -1,11 +1,12 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
-import { Button, Modal, Spinner } from "@/components/ui";
+import { usePathname, useRouter } from "next/navigation";
+import { BackButton, Button, Modal, Spinner } from "@/components/ui";
 import { ROLE_HOME } from "@/lib/navigation";
 import { clearSession, getSession } from "@/lib/session";
 import type { Role, User } from "@/types";
+import { MunicipalityShell } from "./MunicipalityShell";
 import { SiteShell } from "./SiteShell";
 
 const ROLE_LABEL: Record<Exclude<Role, "guest">, string> = { resident: "Resident", municipality: "Municipality", admin: "Admin" };
@@ -23,6 +24,7 @@ export function useCurrentUser() {
  */
 export function RoleLayout({ role, children }: { role: Exclude<Role, "guest">; children: ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
   const [confirmLogout, setConfirmLogout] = useState(false);
 
@@ -42,15 +44,20 @@ export function RoleLayout({ role, children }: { role: Exclude<Role, "guest">; c
     router.push("/login");
   }
 
+  const profile = { name: user.fullName, subtitle: `${ROLE_LABEL[role]} · ${user.district ?? "Lebanon"}` };
+
   return (
     <UserContext.Provider value={user}>
-      <SiteShell
-        role={role}
-        user={{ name: user.fullName, subtitle: `${ROLE_LABEL[role]} · ${user.district ?? "Lebanon"}` }}
-        onLogout={() => setConfirmLogout(true)}
-      >
-        {children}
-      </SiteShell>
+      {role === "municipality" ? (
+        <MunicipalityShell user={profile} onLogout={() => setConfirmLogout(true)}>{children}</MunicipalityShell>
+      ) : (
+        <SiteShell role={role} user={profile} onLogout={() => setConfirmLogout(true)}>
+          {pathname !== ROLE_HOME[role] && (
+            <div className="container-page pt-4"><BackButton fallback={ROLE_HOME[role]} className="-ml-2" /></div>
+          )}
+          {children}
+        </SiteShell>
+      )}
       <Modal
         open={confirmLogout} onClose={() => setConfirmLogout(false)} size="sm"
         title="Log out of BaladEye?" description="You'll need to log in again to submit or track reports."

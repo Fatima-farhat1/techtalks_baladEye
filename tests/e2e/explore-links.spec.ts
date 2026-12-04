@@ -12,7 +12,6 @@ test.beforeAll(async () => {
 
 test("report page links go to the explore page", async ({ page }) => {
   for (const [name, index, target] of [
-    ["Back to Reports", 0, "/explore"],
     ["View on Map", 0, `/explore?report=${id}`], // link at the top
     ["View on Map", 1, `/explore?report=${id}`], // button in the location card
   ] as const) {
@@ -23,6 +22,14 @@ test("report page links go to the explore page", async ({ page }) => {
     await expect(page).toHaveURL(target);
     await expect(page.getByText("Linked report", { exact: true }).first()).toBeVisible();
   }
+});
+
+// main replaced the "Back to Reports" link with a BackButton (history back, fallback /explore).
+test("the back button returns to the explore page", async ({ page }) => {
+  await page.goto(`/explore`, { waitUntil: "networkidle" });
+  await page.goto(`/explore/${id}`, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(page).toHaveURL("/explore");
 });
 
 test("the 'report not found' page links back to explore", async ({ page }) => {

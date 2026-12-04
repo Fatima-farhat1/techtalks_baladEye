@@ -17,6 +17,7 @@ import { Icon } from "./Icon";
 import { MapUnavailable, type MapUnavailableReason } from "./MapStates";
 import { ReportCard } from "./ReportCard";
 import { ReportFilters, type ViewMode } from "./ReportFilters";
+import { ReportLinkContext } from "./ReportPreview";
 import { ReportList } from "./ReportList";
 import { ReportsMap, type MapSelection } from "./ReportsMap";
 
@@ -25,30 +26,37 @@ type MapStatus = "loading" | "ready" | MapUnavailableReason;
 /**
  * Public "Explore Reports" experience.
  * Owns the filter + selection state so the map and the list stay in sync.
+ * `detailsBase` is where "View Details" links go (public: /explore,
+ * admin console: /admin/reviews).
  */
 export function ExploreReports({
   reports,
   initialSelectedId,
+  detailsBase = "/explore",
 }: {
   reports: PublicReport[];
   initialSelectedId?: string;
+  detailsBase?: string;
 }) {
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  const hrefFor = useMemo(
+    () => (id: string) => `${detailsBase}/${encodeURIComponent(id)}`,
+    [detailsBase],
+  );
 
-  if (!apiKey) {
-    return (
-      <ExploreReportsView
-        reports={reports}
-        initialSelectedId={initialSelectedId}
-        mapStatus="missing-key"
-      />
-    );
-  }
-  return (
+  const content = !apiKey ? (
+    <ExploreReportsView
+      reports={reports}
+      initialSelectedId={initialSelectedId}
+      mapStatus="missing-key"
+    />
+  ) : (
     <APIProvider apiKey={apiKey} language="en" region="LB">
       <WithMapStatus reports={reports} initialSelectedId={initialSelectedId} />
     </APIProvider>
   );
+
+  return <ReportLinkContext.Provider value={hrefFor}>{content}</ReportLinkContext.Provider>;
 }
 
 /** Translates the Maps script status into our MapStatus. Must be under <APIProvider>. */

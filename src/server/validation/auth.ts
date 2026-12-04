@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { loginSchema, signupSchema } from "@/lib/validation/auth";
 
-const form = signupSchema.innerType().shape;
+const form = signupSchema.shape;
 const email = form.email.pipe(z.string().max(254, "Email is too long")).transform((v) => v.toLowerCase());
 
 export const registerBody = z.object({
