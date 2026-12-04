@@ -8,6 +8,7 @@ import { formatShortDate } from "@/lib/format";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { cn } from "@/lib/utils";
 import type { ReportStatus, Role } from "@/types";
+import { TranslatedText } from "@/components/reports/TranslatedText";
 
 const TITLE: Record<ReportStatus, string> = {
   pending: "You submitted a report",
@@ -116,7 +117,9 @@ export function NotificationsMenu({ role }: { role: Role }) {
                     <span className="min-w-0 text-sm">
                       <span className={cn("block", !i.read ? "font-bold" : "font-semibold")}>{t(i.text ?? (i.status ? TITLE[i.status] : "Notification"))}</span>
                       {(i.code || i.title) && (
-                        <span className="block truncate font-normal text-muted">{i.code && `#${i.code} `}{i.title}</span>
+                        <span className="block truncate font-normal text-muted">{i.code && `#${i.code} `}
+                          {i.reportId ? <TranslatedText reportId={i.reportId} field="title">{i.title}</TranslatedText> : i.title}
+                        </span>
                       )}
                       <span className="block text-small font-normal text-muted">{formatShortDate(i.date)}</span>
                     </span>

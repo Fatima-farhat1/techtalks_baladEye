@@ -6,22 +6,50 @@ import { useLanguage } from "@/lib/i18n/LanguageProvider";
 type Field = "title" | "description";
 interface ReportTranslation { title: string; description: string }
 
-// One request per report, shared by its title and description.
+/** Server limit per request (POST /api/reports/translations). */
+const BATCH = 50;
+
+// One promise per report, shared by its title and description and by every list that shows it.
 const requests = new Map<string, Promise<ReportTranslation | null>>();
+// Reports asked for during the current render, sent together a moment later.
+let queued = new Map<string, (t: ReportTranslation | null) => void>();
+let timer: ReturnType<typeof setTimeout> | null = null;
+
+async function flush() {
+  timer = null;
+  const batch = queued;
+  queued = new Map();
+  const ids = [...batch.keys()];
+  for (let i = 0; i < ids.length; i += BATCH) {
+    const chunk = ids.slice(i, i + BATCH);
+    let result: Record<string, ReportTranslation> = {};
+    try {
+      const res = await fetch("/api/reports/translations", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: chunk }),
+      });
+      if (res.ok) result = (await res.json()) as Record<string, ReportTranslation>;
+    } catch { /* stays in the original language */ }
+    for (const id of chunk) batch.get(id)!(result[id] ?? null);
+  }
+}
+
 function load(reportId: string) {
   let request = requests.get(reportId);
   if (!request) {
-    request = fetch(`/api/reports/${encodeURIComponent(reportId)}/translation`, { credentials: "include" })
-      .then((res) => (res.ok ? (res.json() as Promise<ReportTranslation>) : null))
-      .catch(() => null);
+    request = new Promise((resolve) => queued.set(reportId, resolve));
     requests.set(reportId, request);
+    timer ??= setTimeout(flush, 30);
   }
   return request;
 }
 
 /**
  * What a resident wrote, shown in Arabic when Arabic is selected (machine translation,
- * cached in MongoDB). Renders the original text until the translation arrives.
+ * cached in MongoDB). Renders the original text until the translation arrives. A list of
+ * reports makes one request for all of them.
  */
 export function TranslatedText({ reportId, field, children }: { reportId: string; field: Field; children: string }) {
   const { lang } = useLanguage();

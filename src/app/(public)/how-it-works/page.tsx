@@ -11,6 +11,7 @@ import {
   SiteHeader,
   SiteTabBar,
 } from "@/components/layout/SiteChrome";
+import { T, Trans } from "@/lib/i18n/T";
 
 export const metadata: Metadata = { title: "How It Works" };
 
@@ -49,9 +50,9 @@ export default function HowItWorksLayout() {
         {STEPS.map(({ icon: Icon, title, text }, i) => (
           <li key={title} className="rounded-xl border border-line bg-white p-5">
             <span className="flex size-10 items-center justify-center rounded-lg bg-ink text-white"><Icon className="size-5" aria-hidden /></span>
-            <p className="mt-3 text-small text-muted">STEP {i + 1}</p>
-            <h2 className="text-h3">{title}</h2>
-            <p className="mt-1 text-sm font-normal text-muted">{text}</p>
+            <p className="mt-3 text-small text-muted"><Trans text="STEP {n}" parts={{ n: i + 1 }} /></p>
+            <h2 className="text-h3"><T>{title}</T></h2>
+            <p className="mt-1 text-sm font-normal text-muted"><T>{text}</T></p>
           </li>
         ))}
       </ol>
@@ -61,27 +62,27 @@ export default function HowItWorksLayout() {
           {JOURNEY.map(([status, text]) => (
             <li key={status} className="!ml-0 flex items-start gap-3">
               <span className={`mt-1.5 size-2.5 shrink-0 rounded-full ${STATUS_META[status].dot}`} aria-hidden />
-              <span><strong>{STATUS_META[status].label}.</strong> {text}</span>
+              <span><strong><T>{STATUS_META[status].label}</T>.</strong> <T>{text}</T></span>
             </li>
           ))}
         </ol>
-        <p>A moderator can also <strong>reject</strong> a report and write the reason. Rejected and pending reports are never public.</p>
+        <p><Trans text="A moderator can also {reject} a report and write the reason. Rejected and pending reports are never public." parts={{ reject: <strong><T>{"reject"}</T></strong> }} /></p>
       </InfoSection>
 
       <InfoSection title="Who does what">
         <ul>
-          {ROLES.map(([who, what]) => <li key={who}><strong>{who}</strong> {what}</li>)}
+          {ROLES.map(([who, what]) => <li key={who}><strong><T>{who}</T></strong> <T>{what}</T></li>)}
         </ul>
       </InfoSection>
 
       <div className="mt-8 flex gap-3 rounded-xl bg-line/50 p-4 text-sm font-normal text-muted">
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-        <p>BaladEye is an independent platform. Moderator and admin decisions confirm that a report is credible or that a repair is fixed. They are not official municipal verification and do not guarantee a repair. For emergencies call <strong className="text-ink">112</strong> or <strong className="text-ink">175</strong> (Civil Defense).</p>
+        <p><Trans text="BaladEye is an independent platform. Moderator and admin decisions confirm that a report is credible or that a repair is fixed. They are not official municipal verification and do not guarantee a repair. For emergencies call {a} or {b} (Civil Defense)." parts={{ a: <strong className="text-ink">112</strong>, b: <strong className="text-ink">175</strong> }} /></p>
       </div>
 
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link href="/report/new" className={buttonStyles({ variant: "primary", size: "lg" })}>Report an Issue</Link>
-        <Link href="/explore" className={buttonStyles({ variant: "outline", size: "lg" })}>Explore Map</Link>
+        <Link href="/report/new" className={buttonStyles({ variant: "primary", size: "lg" })}><T>{"Report an Issue"}</T></Link>
+        <Link href="/explore" className={buttonStyles({ variant: "outline", size: "lg" })}><T>{"Explore Map"}</T></Link>
       </div>
     </InfoPage>
 

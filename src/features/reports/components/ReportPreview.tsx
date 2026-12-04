@@ -8,6 +8,9 @@ import type { PublicReport } from "../types";
 import { CategoryIcon, Icon } from "./Icon";
 import { ReportImage } from "./ReportImage";
 import { StatusPill } from "./StatusPill";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { T } from "@/lib/i18n/T";
+import { TranslatedText } from "@/components/reports/TranslatedText";
 
 /** Public report details route. Default link used by cards, rows and the popup. */
 export const reportHref = (id: string) => `/explore/${encodeURIComponent(id)}`;
@@ -24,6 +27,7 @@ export function ReportPreview({
   report: PublicReport;
   onClose: () => void;
 }) {
+  const { t } = useLanguage();
   const hrefFor = useReportHref();
   const directions = `https://www.google.com/maps/dir/?api=1&destination=${report.latitude},${report.longitude}`;
   return (
@@ -33,7 +37,7 @@ export function ReportPreview({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close preview"
+          aria-label={t("Close preview")}
           className="absolute right-2.5 top-2.5 grid size-7 place-items-center rounded-full bg-white text-[color:var(--ink)] shadow-[0_1px_3px_rgba(0,0,0,.25)] hover:bg-[color:var(--bg)]"
         >
           <Icon name="x" size={14} />
@@ -43,26 +47,28 @@ export function ReportPreview({
         <p className="flex items-center justify-between gap-2 text-[13px] font-semibold">
           <span className="flex items-center gap-1.5">
             <CategoryIcon category={report.category} size={15} />
-            {CATEGORY_META[report.category].label}
+            {t(CATEGORY_META[report.category].label)}
           </span>
           <StatusPill status={report.status} />
         </p>
-        <h3 className="text-[16.5px] font-bold leading-snug">{reportTitle(report)}</h3>
+        <h3 className="text-[16.5px] font-bold leading-snug">
+          <TranslatedText reportId={report.id} field="title">{reportTitle(report)}</TranslatedText>
+        </h3>
         <p className="flex items-start gap-1.5 text-[13px] text-[color:var(--muted)]">
           <Icon name="pin" size={14} className="mt-0.5 shrink-0" />
           <span>
-            {report.locationName}, {report.city} · {formatDate(report.submittedAt)}
+            {report.locationName}, {t(report.city)} · {formatDate(report.submittedAt)}
           </span>
         </p>
         <p className="line-clamp-2 text-[13.5px] leading-snug text-[color:var(--muted)]">
-          {report.description}
+          <TranslatedText reportId={report.id} field="description">{report.description}</TranslatedText>
         </p>
         <div className="mt-2 flex gap-2">
           <Link
             href={hrefFor(report.id)}
             className="flex-1 rounded-[var(--r-sm)] bg-[color:var(--brand)] px-3 py-2.5 text-center text-[14px] font-semibold text-[color:var(--on-brand)] hover:bg-[#1c3358]"
           >
-            View Details
+            <T>{"View Details"}</T>
           </Link>
           <a
             href={directions}
@@ -71,7 +77,7 @@ export function ReportPreview({
             className="inline-flex items-center justify-center gap-1.5 rounded-[var(--r-sm)] border border-[color:var(--line)] bg-[color:var(--surface)] px-3 py-2.5 text-[14px] font-semibold hover:border-[color:var(--ink)]"
           >
             <Icon name="map" size={15} />
-            Directions
+            <T>{"Directions"}</T>
           </a>
         </div>
       </div>

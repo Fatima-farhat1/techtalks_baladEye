@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { Icon } from "@/features/reports/components/Icon";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 interface ToastItem {
   id: number;
@@ -13,12 +14,13 @@ const Ctx = createContext<(kind: ToastItem["kind"], text: string) => void>(() =>
 
 /** Success / error feedback after admin actions (design: "approve confirmation toast"). */
 export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const { t } = useLanguage();
   const [items, setItems] = useState<ToastItem[]>([]);
 
   const push = useCallback((kind: ToastItem["kind"], text: string) => {
     const id = Date.now() + Math.random();
     setItems((x) => [...x, { id, kind, text }]);
-    setTimeout(() => setItems((x) => x.filter((t) => t.id !== id)), kind === "error" ? 7000 : 4500);
+    setTimeout(() => setItems((x) => x.filter((i) => i.id !== id)), kind === "error" ? 7000 : 4500);
   }, []);
 
   const value = useMemo(() => push, [push]);
@@ -30,20 +32,20 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         aria-live="polite"
         className="pointer-events-none fixed bottom-4 right-4 z-[100] flex w-[min(380px,calc(100vw-32px))] flex-col gap-2"
       >
-        {items.map((t) => (
+        {items.map((item) => (
           <div
-            key={t.id}
-            role={t.kind === "error" ? "alert" : "status"}
+            key={item.id}
+            role={item.kind === "error" ? "alert" : "status"}
             className={`pointer-events-auto flex items-start gap-2.5 rounded-[var(--r-sm)] px-4 py-3 text-[14px] font-medium text-white shadow-[0_8px_24px_rgba(18,35,63,.25)] ${
-              t.kind === "success" ? "bg-[color:var(--green)]" : "bg-[color:var(--red)]"
+              item.kind === "success" ? "bg-[color:var(--green)]" : "bg-[color:var(--red)]"
             }`}
           >
-            <Icon name={t.kind === "success" ? "circlecheck" : "alert"} size={18} className="mt-0.5 shrink-0" />
-            <span className="flex-1">{t.text}</span>
+            <Icon name={item.kind === "success" ? "circlecheck" : "alert"} size={18} className="mt-0.5 shrink-0" />
+            <span className="flex-1">{t(item.text)}</span>
             <button
               type="button"
-              aria-label="Dismiss"
-              onClick={() => setItems((x) => x.filter((i) => i.id !== t.id))}
+              aria-label={t("Dismiss")}
+              onClick={() => setItems((x) => x.filter((i) => i.id !== item.id))}
               className="opacity-80 hover:opacity-100"
             >
               <Icon name="x" size={14} />

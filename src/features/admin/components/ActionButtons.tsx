@@ -12,6 +12,8 @@ import {
 import { EVIDENCE_REJECTION_REASONS, REPORT_REJECTION_REASONS, type ActionResult } from "../types";
 import { Modal } from "./Modal";
 import { useToast } from "./Toast";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { T, Tx } from "@/lib/i18n/T";
 
 /* ------------------------------------------------------------------ */
 /* Shared bits                                                          */
@@ -70,7 +72,7 @@ const Err = ({ text }: { text: string | null }) =>
   text ? (
     <p role="alert" className="mt-3 flex items-start gap-2 rounded-[var(--r-sm)] bg-[color:var(--red-soft)] px-3 py-2 text-[13.5px] font-medium text-[color:var(--red)]">
       <Icon name="alert" size={16} className="mt-0.5 shrink-0" />
-      {text}
+      <Tx>{text}</Tx>
     </p>
   ) : null;
 
@@ -102,6 +104,7 @@ function RejectDialog({
   confirmLabel: string;
   submit: (reason: string, message: string) => Promise<ActionResult>;
 }) {
+  const { t } = useLanguage();
   const [reason, setReason] = useState("");
   const [message, setMessage] = useState("");
   const [touched, setTouched] = useState(false);
@@ -130,7 +133,7 @@ function RejectDialog({
   return (
     <Modal open={open} onClose={close} title={title} description={description} busy={pending}>
       <label className="block text-[13.5px] font-semibold" htmlFor="reject-reason">
-        Rejection reason <span className="text-[color:var(--red)]">*</span>
+        {t("Rejection reason")} <span className="text-[color:var(--red)]">*</span>
       </label>
       <select
         id="reject-reason"
@@ -140,14 +143,14 @@ function RejectDialog({
         aria-describedby={reasonMissing ? "reject-reason-err" : undefined}
         className={`${field} mt-1.5 ${reasonMissing ? "border-[color:var(--red)]" : "border-[color:var(--line)]"}`}
       >
-        <option value="">Choose a reason</option>
+        <option value=""><T>{"Choose a reason"}</T></option>
         {reasons.map((r) => (
           <option key={r}>{r}</option>
         ))}
       </select>
       {reasonMissing && (
         <p id="reject-reason-err" className="mt-1 text-[13px] font-medium text-[color:var(--red)]">
-          Choose a rejection reason.
+          <T>{"Choose a rejection reason."}</T>
         </p>
       )}
 
@@ -165,18 +168,18 @@ function RejectDialog({
         className={`${field} mt-1.5 resize-y ${messageMissing ? "border-[color:var(--red)]" : "border-[color:var(--line)]"}`}
       />
       {messageMissing && (
-        <p className="mt-1 text-[13px] font-medium text-[color:var(--red)]">Explain the reason when you choose &quot;Other&quot;.</p>
+        <p className="mt-1 text-[13px] font-medium text-[color:var(--red)]"><T>{"Explain the reason when you choose \"Other\"."}</T></p>
       )}
 
       <Err text={error} />
 
       <div className="mt-5 flex justify-end gap-2.5">
         <button type="button" onClick={close} disabled={pending} className={btn.outline}>
-          Cancel
+          <T>{"Cancel"}</T>
         </button>
         <button type="button" onClick={confirm} disabled={pending} className={btn.rejectSolid}>
           {pending ? <Spinner /> : <Icon name="x" size={15} />}
-          {pending ? "Rejecting…" : confirmLabel}
+          {pending ? t("Rejecting…") : confirmLabel}
         </button>
       </div>
     </Modal>
@@ -216,7 +219,7 @@ export function ConfirmDialog({
       <Err text={error} />
       <div className="mt-5 flex justify-end gap-2.5">
         <button type="button" onClick={close} disabled={pending} className={btn.outline}>
-          Cancel
+          <T>{"Cancel"}</T>
         </button>
         <button
           type="button"
@@ -247,6 +250,7 @@ export function ReportDecisionButtons({
   size?: "sm" | "md";
   showDetails?: boolean;
 }) {
+  const { t } = useLanguage();
   const [dialog, setDialog] = useState<null | "approve" | "reject">(null);
   const pad = size === "sm" ? "!px-3 !py-1.5 !text-[13px]" : "";
   return (
@@ -254,37 +258,37 @@ export function ReportDecisionButtons({
       <div className="flex flex-wrap gap-2">
         {showDetails && (
           <Link href={`/admin/reviews/${reportId}`} className={`${btn.primary} ${pad}`}>
-            Open details
+            <T>{"Open details"}</T>
           </Link>
         )}
         <button type="button" onClick={() => setDialog("approve")} className={`${btn.approve} ${pad}`}>
           <Icon name="check" size={15} />
-          Approve
+          <T>{"Approve"}</T>
         </button>
         <button type="button" onClick={() => setDialog("reject")} className={`${btn.reject} ${pad}`}>
           <Icon name="x" size={15} />
-          Reject
+          <T>{"Reject"}</T>
         </button>
       </div>
 
       <ConfirmDialog
         open={dialog === "approve"}
         onClose={() => setDialog(null)}
-        title="Approve this report?"
+        title={t("Approve this report?")}
         description={`“${reportTitle}” will be published on the public map.`}
-        confirmLabel="Approve report"
+        confirmLabel={t("Approve report")}
         pendingLabel="Approving…"
         submit={() => approveReportAction(reportId)}
       />
       <RejectDialog
         open={dialog === "reject"}
         onClose={() => setDialog(null)}
-        title="Reject this report"
+        title={t("Reject this report")}
         description={`“${reportTitle}” will not be published. The reporter will see the reason.`}
         reasons={REPORT_REJECTION_REASONS}
         messageLabel="Message to reporter"
         messagePlaceholder="Optional. Explain what is wrong so they can submit a better report."
-        confirmLabel="Confirm rejection"
+        confirmLabel={t("Confirm rejection")}
         submit={(reason, message) => rejectReportAction(reportId, reason, message)}
       />
     </>
@@ -302,37 +306,38 @@ export function EvidenceDecisionButtons({
   reportId: string;
   reportTitle: string;
 }) {
+  const { t } = useLanguage();
   const [dialog, setDialog] = useState<null | "approve" | "reject">(null);
   return (
     <>
       <div className="flex flex-wrap gap-2.5">
         <button type="button" onClick={() => setDialog("approve")} className={btn.approve}>
           <Icon name="check" size={15} />
-          Approve Evidence
+          <T>{"Approve Evidence"}</T>
         </button>
         <button type="button" onClick={() => setDialog("reject")} className={btn.reject}>
           <Icon name="x" size={15} />
-          Reject Evidence
+          <T>{"Reject Evidence"}</T>
         </button>
       </div>
       <ConfirmDialog
         open={dialog === "approve"}
         onClose={() => setDialog(null)}
-        title="Approve repair evidence?"
+        title={t("Approve repair evidence?")}
         description={`Approving marks “${reportTitle}” as Resolved and opens it for repair ratings.`}
-        confirmLabel="Approve Evidence"
+        confirmLabel={t("Approve Evidence")}
         pendingLabel="Approving…"
         submit={() => approveEvidenceAction(reportId)}
       />
       <RejectDialog
         open={dialog === "reject"}
         onClose={() => setDialog(null)}
-        title="Reject repair evidence"
-        description="The report stays In Progress and the municipality will see the reason."
+        title={t("Reject repair evidence")}
+        description={t("The report stays In Progress and the municipality will see the reason.")}
         reasons={EVIDENCE_REJECTION_REASONS}
         messageLabel="Message to the municipality"
         messagePlaceholder="Explain what is missing, e.g. “the photo doesn’t show the full lane”."
-        confirmLabel="Confirm rejection"
+        confirmLabel={t("Confirm rejection")}
         submit={(reason, message) => rejectEvidenceAction(reportId, reason, message)}
       />
     </>

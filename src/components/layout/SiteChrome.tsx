@@ -10,6 +10,7 @@ import { ROLE_HOME } from "@/lib/navigation";
 import { clearSession, fetchCurrentUser, getSession } from "@/lib/session";
 import type { User } from "@/types";
 import { LanguageSwitch } from "./LanguageSwitch";
+import { T } from "@/lib/i18n/T";
 
 /**
  * Shared page chrome, built from the BaladEye UI designs: white header with an
@@ -31,10 +32,11 @@ function useSessionUser() {
 }
 
 export function Logo({ onDark = false }: { onDark?: boolean }) {
+  const { t } = useLanguage();
   return (
     <Link
       href={SITE_LINKS.home}
-      aria-label="BaladEye home"
+      aria-label={t("BaladEye home")}
       className="flex shrink-0 items-center gap-2.5"
     >
       <svg viewBox="0 0 40 40" width={38} height={38} aria-hidden="true">
@@ -47,6 +49,7 @@ export function Logo({ onDark = false }: { onDark?: boolean }) {
       </svg>
       <span className="flex flex-col leading-none">
         <b className="text-[20px] font-bold tracking-[-.02em]">
+          {/* i18n-ignore: the brand name stays as it is */}
           Balad<span className="text-[color:var(--terra)]">Eye</span>
         </b>
         <span
@@ -57,7 +60,7 @@ export function Logo({ onDark = false }: { onDark?: boolean }) {
           <span lang="ar" className="be-ar">
             عين البلد
           </span>{" "}
-          · Lebanon
+          · <T>{"Lebanon"}</T>
         </span>
       </span>
     </Link>
@@ -95,7 +98,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-50 border-b border-[color:var(--line)] bg-[color:var(--surface)]">
       <div className="mx-auto flex h-[72px] w-full max-w-[1280px] items-center gap-8 px-4 sm:px-6">
         <Logo />
-        <nav aria-label="Main" className="flex h-full gap-6 max-[860px]:hidden">
+        <nav aria-label={t("Main")} className="flex h-full gap-6 max-[860px]:hidden">
           {NAV.map((n) => {
             const on = isActive(pathname, n.href);
             return (
@@ -198,7 +201,7 @@ export function SiteFooter() {
             </p>
           </div>
           <FooterCol
-            title="Platform"
+            title={t("Platform")}
             items={[
               { label: "Explore Reports", href: SITE_LINKS.explore },
               { label: "Report an Issue", href: SITE_LINKS.reportIssue },
@@ -214,16 +217,17 @@ export function SiteFooter() {
             ]}
           />
           <FooterCol
-            title="Help"
+            title={t("Help")}
             items={[
               { label: "FAQ", href: SITE_LINKS.faq },
               { label: "Community guidelines", href: SITE_LINKS.guidelines },
-              { label: "Report misuse", href: SITE_LINKS.contact },
+              { label: "Report misuse", href: SITE_LINKS.reportMisuse },
             ]}
           />
         </div>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-5 text-[13px] text-white/70">
           <span>
+            {/* i18n-ignore: copyright line */}
             © 2026 BaladEye. {t("Independent civic project, not affiliated with any municipality or ministry.")}
           </span>
           <span className="flex gap-5">
@@ -268,14 +272,14 @@ export function SiteTabBar() {
     <>
     <div aria-hidden="true" className="hidden h-[calc(72px+env(safe-area-inset-bottom,0px))] max-[860px]:block" />
     <nav
-      aria-label="Mobile"
+      aria-label={t("Mobile")}
       className="fixed inset-x-0 bottom-0 z-[55] hidden grid-cols-5 border-t border-[color:var(--line)] bg-[color:var(--surface)] px-1.5 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom,0px))] max-[860px]:grid"
     >
       {tab(SITE_LINKS.home, "home", "Home")}
       {tab(SITE_LINKS.explore, "map", "Explore")}
       <Link
         href={SITE_LINKS.reportIssue}
-        aria-label="Report an issue"
+        aria-label={t("Report an issue")}
         className="flex flex-col items-center gap-0.5 py-1.5 text-[11.5px] font-semibold text-[color:var(--muted)]"
       >
         <span className="-mt-[18px] grid size-11 place-items-center rounded-full bg-[color:var(--terra)] text-white shadow-[0_4px_12px_rgba(224,88,42,.4)]">

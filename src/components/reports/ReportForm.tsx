@@ -15,6 +15,8 @@ import type { IssueCategory } from "@/types";
 import { CategorySelect } from "./CategorySelect";
 import { LocationPicker } from "./LocationPicker";
 import { PhotoUpload } from "./PhotoUpload";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { T, Trans, Tx } from "@/lib/i18n/T";
 
 const FIELD_LABEL: Record<string, string> = { category: "category", photo: "photo", description: "description", location: "location" };
 
@@ -25,7 +27,7 @@ function Section({ step, title, subtitle, state, children }: { step: number; tit
         <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white", state === "done" ? "bg-status-resolved" : state === "error" ? "bg-status-rejected" : "bg-ink")}>
           {state === "done" ? <Check className="size-4" aria-hidden /> : step}
         </span>
-        <div><h2 className="text-h3">{title}</h2><p className="text-small font-normal text-muted">{subtitle}</p></div>
+        <div><h2 className="text-h3"><Tx>{title}</Tx></h2><p className="text-small font-normal text-muted"><Tx>{subtitle}</Tx></p></div>
       </div>
       {children}
     </Card>
@@ -40,6 +42,7 @@ const NEXT_STEPS = [
 ];
 
 export function ReportForm() {
+  const { t } = useLanguage();
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -66,10 +69,10 @@ export function ReportForm() {
 
   return (
     <div className="container-page py-8">
-      <nav aria-label="Breadcrumb" className="text-sm font-normal text-muted">
-        <Link href="/dashboard" className="hover:text-ink">Dashboard</Link> › <Link href="/my-reports" className="hover:text-ink">My Reports</Link> › <span className="text-ink">New report</span>
+      <nav aria-label={t("Breadcrumb")} className="text-sm font-normal text-muted">
+        <Link href="/dashboard" className="hover:text-ink"><T>{"Dashboard"}</T></Link> › <Link href="/my-reports" className="hover:text-ink"><T>{"My Reports"}</T></Link> › <span className="text-ink"><T>{"New report"}</T></span>
       </nav>
-      <h1 className="mt-3 text-h1">Report an infrastructure issue</h1>
+      <h1 className="mt-3 text-h1"><T>{"Report an infrastructure issue"}</T></h1>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
@@ -79,76 +82,76 @@ export function ReportForm() {
               message={`${joinList(errorKeys.map((k) => FIELD_LABEL[k]).map((l, i) => (i === 0 ? l[0].toUpperCase() + l.slice(1) : l)))} ${errorKeys.length === 1 ? "is" : "are"} required.`}
             />
           )}
-          {serverError && <ErrorMessage title="We couldn't submit your report." message={serverError} />}
+          {serverError && <ErrorMessage title={t("We couldn't submit your report.")} message={serverError} />}
 
-          <Section step={1} title="What kind of problem is it?" subtitle="Pick the closest category." state={state("category", !!v.category)}>
+          <Section step={1} title={t("What kind of problem is it?")} subtitle={t("Pick the closest category.")} state={state("category", !!v.category)}>
             <Controller control={control} name="category" render={({ field }) => (
               <CategorySelect value={field.value as IssueCategory | ""} onChange={field.onChange} error={errors.category?.message} />
             )} />
           </Section>
 
-          <Section step={2} title="Add a photo" subtitle="A clear photo is the main thing moderators check." state={state("photo", !!v.photo)}>
+          <Section step={2} title={t("Add a photo")} subtitle={t("A clear photo is the main thing moderators check.")} state={state("photo", !!v.photo)}>
             <Controller control={control} name="photo" render={({ field }) => (
               <PhotoUpload value={field.value} onChange={field.onChange} error={errors.photo?.message} />
             )} />
           </Section>
 
-          <Section step={3} title="Describe the issue" subtitle="Help the crew find and understand it." state={state("description", v.description.trim().length >= 20)}>
+          <Section step={3} title={t("Describe the issue")} subtitle={t("Help the crew find and understand it.")} state={state("description", v.description.trim().length >= 20)}>
             <Textarea
-              label="Description" maxLength={500} placeholder="Mention lane, landmarks and how long it's been there."
-              hint="Mention lane, landmarks and how long it's been there."
+              label={t("Description")} maxLength={500} placeholder={t("Mention lane, landmarks and how long it's been there.")}
+              hint={t("Mention lane, landmarks and how long it's been there.")}
               counter={{ current: v.description.length, max: 500 }}
               error={errors.description?.message} {...register("description")}
             />
           </Section>
 
-          <Section step={4} title="Where is it?" subtitle="Select the location on the map, then confirm it." state={state("location", !!v.location)}>
+          <Section step={4} title={t("Where is it?")} subtitle={t("Select the location on the map, then confirm it.")} state={state("location", !!v.location)}>
             <Controller control={control} name="location" render={({ field }) => (
               <LocationPicker value={field.value} onChange={field.onChange} error={errors.location?.message} />
             )} />
           </Section>
 
           <Card padding="md" className="flex flex-wrap items-center justify-between gap-4">
-            <p className="text-small font-normal text-muted">Your name isn't shown publicly.</p>
+            <p className="text-small font-normal text-muted"><T>{"Your name isn't shown publicly."}</T></p>
             <div className="flex gap-3">
-              <Button variant="outline" onClick={() => (isDirty ? setConfirmDiscard(true) : router.push("/dashboard"))}>Cancel</Button>
-              <Button type="submit" variant="primary" loading={isSubmitting}>{isSubmitting ? "Submitting…" : "Submit Report"}</Button>
+              <Button variant="outline" onClick={() => (isDirty ? setConfirmDiscard(true) : router.push("/dashboard"))}><T>{"Cancel"}</T></Button>
+              <Button type="submit" variant="primary" loading={isSubmitting}>{isSubmitting ? t("Submitting…") : t("Submit Report")}</Button>
             </div>
           </Card>
         </form>
 
         <aside className="space-y-6">
           <Card>
-            <h2 className="text-h3">What happens next</h2>
+            <h2 className="text-h3"><T>{"What happens next"}</T></h2>
             <ul className="mt-4 space-y-4">
               {NEXT_STEPS.map(({ icon: Icon, title, text }) => (
                 <li key={title} className="flex gap-3">
                   <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-ink/10"><Icon className="size-3.5" aria-hidden /></span>
-                  <div className="text-sm"><p className="font-bold">{title}</p><p className="font-normal text-muted">{text}</p></div>
+                  <div className="text-sm"><p className="font-bold"><Tx>{title}</Tx></p><p className="font-normal text-muted"><Tx>{text}</Tx></p></div>
                 </li>
               ))}
             </ul>
           </Card>
           <Card>
-            <h2 className="text-h3">Tips for a good report</h2>
+            <h2 className="text-h3"><T>{"Tips for a good report"}</T></h2>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm font-normal text-muted">
-              <li>Take the photo in daylight, from a few steps back</li>
-              <li>Include something for scale, like a car, curb or shoe</li>
-              <li>Don't include faces or licence plates</li>
-              <li>One issue per report</li>
+              <li><T>{"Take the photo in daylight, from a few steps back"}</T></li>
+              <li><T>{"Include something for scale, like a car, curb or shoe"}</T></li>
+              <li><T>{"Don't include faces or licence plates"}</T></li>
+              <li><T>{"One issue per report"}</T></li>
             </ul>
           </Card>
           <div className="flex gap-3 rounded-xl bg-line/50 p-4 text-small font-normal text-muted">
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-            <p>BaladEye shares approved reports publicly. It is not an official municipal channel. For emergencies call <strong>112</strong> or <strong>175</strong> (Civil Defense).</p>
+            <p><Trans text="BaladEye shares approved reports publicly. It is not an official municipal channel. For emergencies call {a} or {b} (Civil Defense)." parts={{ a: <strong>112</strong>, b: <strong>175</strong> }} /></p>
           </div>
         </aside>
       </div>
 
       <Modal
-        open={confirmDiscard} onClose={() => setConfirmDiscard(false)} size="sm" title="Discard this report?"
-        description="Your photo, description and pin will be lost. This can't be undone."
-        footer={<><Button variant="outline" onClick={() => setConfirmDiscard(false)}>Keep Editing</Button><Button variant="danger" onClick={() => router.push("/dashboard")}>Discard</Button></>}
+        open={confirmDiscard} onClose={() => setConfirmDiscard(false)} size="sm" title={t("Discard this report?")}
+        description={t("Your photo, description and pin will be lost. This can't be undone.")}
+        footer={<><Button variant="outline" onClick={() => setConfirmDiscard(false)}><T>{"Keep Editing"}</T></Button><Button variant="danger" onClick={() => router.push("/dashboard")}><T>{"Discard"}</T></Button></>}
       />
     </div>
   );

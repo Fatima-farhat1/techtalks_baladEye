@@ -14,6 +14,7 @@ import type { PublicReport } from "../types";
 import { MapEmpty, MapLoading } from "./MapStates";
 import { MapLegend } from "./MapLegend";
 import { ReportPreview } from "./ReportPreview";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 export interface MapSelection {
   id: string;
@@ -167,6 +168,7 @@ export function ReportsMap({
   onClearFilters: () => void;
   loading: boolean;
 }) {
+  const { t } = useLanguage();
   return (
     <>
       <Map
@@ -183,7 +185,7 @@ export function ReportsMap({
         clickableIcons={false}
         onClick={() => onSelect(null, "map")}
         style={{ width: "100%", height: "100%" }}
-        aria-label="Map of publicly reported problems in Lebanon"
+        aria-label={t("Map of publicly reported problems in Lebanon")}
       >
         <MapController
           reports={reports}

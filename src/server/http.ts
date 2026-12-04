@@ -54,6 +54,7 @@ export async function readJson(request: Request): Promise<unknown> {
  * Takes a request, or the headers() of a server action.
  */
 export function clientIp(source: Request | Pick<Headers, "get">): string {
-  const headers = "headers" in source ? source.headers : source;
+  // Next's headers() object is a proxy that answers `in` checks oddly, so test for Request itself.
+  const headers = source instanceof Request ? source.headers : source;
   return headers.get("x-forwarded-for")?.split(",")[0]?.trim() || headers.get("x-real-ip") || "unknown";
 }

@@ -120,8 +120,9 @@ test("in Arabic, the report page shows translated labels and content", async ({ 
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   // Hand-written dictionary entry: no machine translation.
   await expect(page.getByRole("button", { name: "رجوع" })).toBeVisible();
-  // Gaps filled by the translator, and the resident's own words.
-  await expect(page.getByRole("heading", { name: ar("Details") })).toBeVisible();
+  // Interface text now all has dictionary entries (item 5); the resident's own words are
+  // machine translated.
+  await expect(page.getByRole("heading", { name: "التفاصيل" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ar("Streetlight out on the corner"));
   await expect(page.getByText(ar("A description that is long enough to be valid."))).toBeVisible();
 

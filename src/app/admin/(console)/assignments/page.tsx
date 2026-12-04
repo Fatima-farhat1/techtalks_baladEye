@@ -7,6 +7,7 @@ import { AssignControl } from "@/features/admin/components/AssignControl";
 import { ReportThumb } from "@/features/admin/components/ReportThumb";
 import { EmptyState, PageHeading, Tabs, card, formatDateTime } from "@/features/admin/components/ui";
 import { listAdminReports, listMunicipalities } from "@/features/admin/data/admin.service";
+import { T } from "@/lib/i18n/T";
 
 /** TB-34: approved reports -> choose a municipality -> Assign -> show who it is assigned to. */
 export default async function AssignmentsPage({ searchParams }: PageProps<"/admin/assignments">) {
@@ -52,7 +53,7 @@ export default async function AssignmentsPage({ searchParams }: PageProps<"/admi
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-semibold">
                     <span className="flex items-center gap-1.5">
                       <CategoryIcon category={r.category} size={14} />
-                      {CATEGORY_META[r.category].label}
+                      <T>{CATEGORY_META[r.category].label}</T>
                     </span>
                     <span className="font-mono font-normal text-[color:var(--muted)]">#{r.id.toUpperCase()}</span>
                     <AdminStatusPill status={r.status} />
@@ -61,12 +62,12 @@ export default async function AssignmentsPage({ searchParams }: PageProps<"/admi
                   <p className="mt-0.5 flex flex-wrap gap-x-4 text-[13px] text-[color:var(--muted)]">
                     <span className="inline-flex items-center gap-1.5">
                       <Icon name="pin" size={14} />
-                      {r.locationName}, {r.city}
+                      {r.locationName}, <T>{r.city}</T>
                     </span>
                     <span>{formatDate(r.submittedAt)}</span>
                   </p>
                   <Link href={`/admin/reviews/${r.id}`} className="mt-1 inline-block text-[13px] font-semibold text-[color:var(--info)] hover:underline">
-                    Open details
+                    <T>{"Open details"}</T>
                   </Link>
                 </div>
 
@@ -74,7 +75,7 @@ export default async function AssignmentsPage({ searchParams }: PageProps<"/admi
                   <AssignControl reportId={r.id} municipalities={munis} suggestedId={suggested} />
                 ) : (
                   <div className="rounded-[var(--r-sm)] bg-[color:var(--sage)] px-4 py-2.5 text-[13.5px]">
-                    <p className="text-[12px] font-semibold uppercase tracking-[.05em] text-[color:var(--muted)]">Assigned to</p>
+                    <p className="text-[12px] font-semibold uppercase tracking-[.05em] text-[color:var(--muted)]"><T>{"Assigned to"}</T></p>
                     <p className="flex items-center gap-1.5 font-bold">
                       <Icon name="building" size={15} />
                       {nameOf(r.assignment?.municipalityId)}

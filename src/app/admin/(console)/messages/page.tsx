@@ -3,6 +3,7 @@ import { Icon } from "@/features/reports/components/Icon";
 import { MessageActions } from "@/features/admin/components/MessageActions";
 import { EmptyState, PageHeading, Tabs, card, formatDateTime } from "@/features/admin/components/ui";
 import { listMessages } from "@/features/admin/data/admin.service";
+import { T, Trans } from "@/lib/i18n/T";
 
 /** Contact-form messages and misuse reports sent from the public site. */
 export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ tab?: string | string[] }> }) {
@@ -34,14 +35,14 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
               <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-semibold">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[color:var(--bg)] px-2.5 py-1">
                   <Icon name={m.kind === "misuse" ? "flag" : "mail"} size={13} />
-                  {m.kind === "misuse" ? "Misuse report" : "Contact"}
+                  {m.kind === "misuse" ? <T>{"Misuse report"}</T> : <T>{"Contact"}</T>}
                 </span>
                 <span className="text-[color:var(--muted)]">{formatDateTime(m.createdAt)}</span>
               </p>
-              <h3 className="mt-2 text-[17px] font-bold leading-snug">{m.subject}</h3>
+              <h3 className="mt-2 text-[17px] font-bold leading-snug"><T>{m.subject}</T></h3>
               <p className="mt-0.5 flex flex-wrap gap-x-3 text-[13px] text-[color:var(--muted)]">
                 {m.name && <span>{m.name}</span>}
-                {m.email ? <a href={`mailto:${m.email}`} className="hover:underline">{m.email}</a> : <span>No email given</span>}
+                {m.email ? <a href={`mailto:${m.email}`} className="hover:underline">{m.email}</a> : <span><T>{"No email given"}</T></span>}
                 {m.reportCode && (
                   <Link href={`/admin/reviews/${m.reportCode}`} className="font-mono hover:underline">#{m.reportCode}</Link>
                 )}
@@ -55,7 +56,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
                 ) : (
                   m.handled && (
                     <p className="text-[13px] text-[color:var(--muted)]">
-                      Handled by {m.handled.by} · {formatDateTime(m.handled.at)}
+                      <Trans text="Handled by {name}" parts={{ name: m.handled.by }} /> · {formatDateTime(m.handled.at)}
                     </p>
                   )
                 )}

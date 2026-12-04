@@ -3,11 +3,14 @@
 import { useActionState, useState } from "react";
 import { Icon } from "@/features/reports/components/Icon";
 import { loginAction, type LoginState } from "@/features/admin/auth-actions";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { T } from "@/lib/i18n/T";
 
 const input =
   "h-12 w-full rounded-[var(--r-sm)] border bg-[color:var(--surface)] pl-10 pr-3 text-[15px] outline-0 focus:border-[color:var(--info)] focus:shadow-[0_0_0_3px_rgba(29,95,209,.15)]";
 
 export function LoginForm() {
+  const { t } = useLanguage();
   const [state, action, pending] = useActionState<LoginState, FormData>(loginAction, {});
   const [show, setShow] = useState(false);
   const bad = Boolean(state.error);
@@ -22,7 +25,7 @@ export function LoginForm() {
       )}
       <div>
         <label htmlFor="email" className="text-[14px] font-semibold">
-          Email
+          <T>{"Email"}</T>
         </label>
         <div className="relative mt-1.5">
           <Icon name="mail" size={17} className="absolute left-3.5 top-3.5 text-[color:var(--muted)]" />
@@ -32,7 +35,7 @@ export function LoginForm() {
             type="email"
             autoComplete="username"
             defaultValue={state.email}
-            placeholder="you@example.com"
+            placeholder={t("you@example.com")}
             aria-invalid={bad}
             className={`${input} ${bad ? "border-[color:var(--red)]" : "border-[color:var(--line)]"}`}
           />
@@ -40,7 +43,7 @@ export function LoginForm() {
       </div>
       <div>
         <label htmlFor="password" className="text-[14px] font-semibold">
-          Password
+          <T>{"Password"}</T>
         </label>
         <div className="relative mt-1.5">
           <Icon name="lock" size={17} className="absolute left-3.5 top-3.5 text-[color:var(--muted)]" />
@@ -49,7 +52,7 @@ export function LoginForm() {
             name="password"
             type={show ? "text" : "password"}
             autoComplete="current-password"
-            placeholder="Enter your password"
+            placeholder={t("Enter your password")}
             aria-invalid={bad}
             className={`${input} pr-16 ${bad ? "border-[color:var(--red)]" : "border-[color:var(--line)]"}`}
           />
@@ -59,7 +62,7 @@ export function LoginForm() {
             aria-pressed={show}
             className="absolute right-3 top-3 text-[13.5px] font-semibold text-[color:var(--muted)] hover:text-[color:var(--ink)]"
           >
-            {show ? "Hide" : "Show"}
+            {show ? t("Hide") : t("Show")}
           </button>
         </div>
       </div>
@@ -71,7 +74,7 @@ export function LoginForm() {
         {pending && (
           <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none" />
         )}
-        {pending ? "Logging in…" : "Login"}
+        {pending ? t("Logging in…") : t("Login")}
       </button>
     </form>
   );

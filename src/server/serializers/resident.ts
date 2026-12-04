@@ -55,6 +55,10 @@ export function toResidentReport(report: ReportDoc): Report {
       status === "rejected" && rejection
         ? [rejection.reason, rejection.message].filter(Boolean).join(". ")
         : undefined,
+    rejection:
+      status === "rejected" && rejection
+        ? { reason: rejection.reason, ...(rejection.message && { message: rejection.message }) }
+        : undefined,
     assignedToMunicipality: !!report.assignment,
     repairEvidence: evidence && {
       status: evidence.status,

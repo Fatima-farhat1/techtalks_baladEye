@@ -20,18 +20,20 @@ MongoDB (Mongoose 9, photos in GridFS), deployed on Vercel. No SQL, no Docker.
 - Type errors: `node --import tsx tests/e2e/start-server.ts --build-only` (a production build that
   leaves a running dev server's `.next` alone).
 - Next reads `next.config.mjs`.
-- Tests never call DeepL: `tests/e2e/helpers/fake-deepl.ts` (port 3418) stands in for it.
+- Tests never call DeepL or Gmail: `tests/e2e/helpers/fake-deepl.ts` (port 3418) and `fake-mail.ts`
+  (SMTP 2526, read on 3419) stand in for them.
+- `npm run lint` (ESLint 9, 0 errors expected).
 
 ## Map
 | Path | Contents |
 |---|---|
 | `src/server/` | Backend only. `db.ts`, `http.ts` (`route()`, `HttpError`), `models/`, `auth/`, `domain/`, `validation/`, `services/`, `serializers/`, `storage/`, `seed/` |
-| `src/server/services/` | `reports.ts` (create, list, filter), `moderation.ts` (all admin logic), `rating.ts`, `users.ts`, `notifications.ts` (created by `transition()`), `translate.ts` (DeepL + MongoDB cache) |
+| `src/server/services/` | `reports.ts` (create, list, filter), `moderation.ts` (all admin logic), `rating.ts`, `users.ts`, `notifications.ts` (residents via `transition()`; admins and municipalities too), `translate.ts` (DeepL + MongoDB cache), `rate-limit.ts`, `email.ts` (Gmail), `password-reset.ts`, `messages.ts`, `flags.ts` |
 | `src/app/api/**/route.ts` | Thin HTTP adapters: auth check, zod parse, call a service |
 | `src/features/admin/` | Console. `actions.ts` -> `data/admin.service.ts` -> `moderation.ts` |
 | `src/features/reports/` | Public explore. `data/reports.service.ts` |
-| `src/lib/api/` | Browser calls for auth, resident screens, notifications, ratings; municipality and support are mock |
-| `src/lib/i18n/` | main's Arabic: `dictionary.ts` (hand-written, wins), `t()`/`<T>`; gaps come from `/api/translate` |
+| `src/lib/api/` | Browser calls for auth, resident screens, notifications, ratings, support; municipality is mock |
+| `src/lib/i18n/` | Arabic: `dictionary.ts` (hand-written, wins), `t()`, `<T>`, `<Trans text="... {x}">`, `<Tx>`, `<Note>`; gaps come from `/api/translate`. New text needs an entry: `npx tsx scripts/check-i18n.ts` (`--unwrapped` finds unwrapped text) |
 | `tests/e2e/helpers/` | `resetDb`, `createUser`, `createReport`, `apiAs`, `loginAs`, test files |
 
 Server components and actions call services directly (never `fetch` the app's own API).

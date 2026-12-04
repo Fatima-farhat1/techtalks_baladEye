@@ -6,6 +6,8 @@ import { MapPin, Search } from "lucide-react";
 import { LEBANON_BOUNDS, LEBANON_RESTRICTION } from "@/features/reports/constants";
 import { getMapStyles, MAP_BACKGROUND } from "@/features/reports/lib/map-style";
 import type { LocationValue } from "@/types";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { T } from "@/lib/i18n/T";
 
 export interface MapPickerSurfaceProps {
   value: LocationValue | null;
@@ -16,6 +18,7 @@ const FALLBACK_ADDRESS = "Pinned location";
 const round = (n: number) => +n.toFixed(5);
 
 function PickerMap({ value, onChange }: MapPickerSurfaceProps) {
+  const { t } = useLanguage();
   const map = useMap();
   const geocodingLib = useMapsLibrary("geocoding");
   const geocoder = useMemo(() => (geocodingLib ? new geocodingLib.Geocoder() : null), [geocodingLib]);
@@ -91,10 +94,10 @@ function PickerMap({ value, onChange }: MapPickerSurfaceProps) {
         <div className="flex items-center gap-2 rounded-lg bg-white px-3 shadow">
           <Search className="size-4 shrink-0 text-muted" aria-hidden />
           <input
-            type="search" value={query} aria-label="Search for a place"
+            type="search" value={query} aria-label={t("Search for a place")}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); search(); } }}
-            placeholder="Search a street or area"
+            placeholder={t("Search a street or area")}
             className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none"
           />
         </div>
@@ -116,7 +119,7 @@ function PickerMap({ value, onChange }: MapPickerSurfaceProps) {
         streetViewControl={false}
         clickableIcons={false}
         style={{ width: "100%", height: "100%" }}
-        aria-label="Map: click to place the pin"
+        aria-label={t("Map: click to place the pin")}
       />
     </div>
   );
@@ -124,6 +127,7 @@ function PickerMap({ value, onChange }: MapPickerSurfaceProps) {
 
 /** Old click-to-place placeholder, used only when no Google Maps key is set. */
 function Fallback({ value, onChange }: MapPickerSurfaceProps) {
+  const { t } = useLanguage();
   const B = { north: 33.92, south: 33.87, west: 35.46, east: 35.52 };
   function click(e: React.MouseEvent<HTMLButtonElement>) {
     const r = e.currentTarget.getBoundingClientRect();
@@ -135,9 +139,9 @@ function Fallback({ value, onChange }: MapPickerSurfaceProps) {
     top: `${((B.north - value.lat) / (B.north - B.south)) * 100}%`,
   };
   return (
-    <button type="button" onClick={click} aria-label="Map placeholder: click to place the pin"
+    <button type="button" onClick={click} aria-label={t("Map placeholder: click to place the pin")}
       className="relative block h-[380px] w-full cursor-crosshair overflow-hidden rounded-xl bg-[#EDEAE3]">
-      <span className="absolute left-3 top-3 rounded-lg bg-white px-3 py-1.5 text-small shadow">Set NEXT_PUBLIC_GOOGLE_MAPS_API_KEY for the real map</span>
+      <span className="absolute left-3 top-3 rounded-lg bg-white px-3 py-1.5 text-small shadow"><T>{"Set NEXT_PUBLIC_GOOGLE_MAPS_API_KEY for the real map"}</T></span>
       {pin && <MapPin className="absolute size-9 -translate-x-1/2 -translate-y-full fill-cone text-white drop-shadow" style={pin} aria-hidden />}
     </button>
   );

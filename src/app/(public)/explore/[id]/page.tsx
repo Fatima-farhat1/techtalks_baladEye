@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { FlagReportButton } from "@/components/reports/FlagReportButton";
 import { RatingPanel } from "@/components/reports/RatingPanel";
 import { TranslatedText } from "@/components/reports/TranslatedText";
-import { T } from "@/lib/i18n/T";
+import { T, Trans } from "@/lib/i18n/T";
 import { BackButton } from "@/components/ui/BackButton";
 import { CATEGORY_META } from "@/features/reports/constants";
 import { getPublicReportById } from "@/features/reports/data/reports.service";
@@ -40,11 +40,11 @@ export default async function PublicReportPage({ params }: { params: Params }) {
   if (!report) notFound();
 
   const mapHref = `/explore?report=${encodeURIComponent(report.id)}`;
-  const facts: [string, string][] = [
-    ["Category", CATEGORY_META[report.category].label],
+  const facts: [string, React.ReactNode][] = [
+    ["Category", <T key="category">{CATEGORY_META[report.category].label}</T>],
     ["Submitted", formatDate(report.submittedAt)],
     ["Report ID", `#${report.id.toUpperCase()}`],
-    ["City", report.city],
+    ["City", <T key="city">{report.city}</T>],
   ];
 
   return (
@@ -74,11 +74,11 @@ export default async function PublicReportPage({ params }: { params: Params }) {
       <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px] text-[color:var(--muted)]">
         <span className="inline-flex items-center gap-1.5">
           <Icon name="pin" size={15} />
-          {report.locationName}, {report.city}
+          {report.locationName}, <T>{report.city}</T>
         </span>
         <span className="inline-flex items-center gap-1.5">
           <Icon name="calendar" size={15} />
-          Submitted {formatDate(report.submittedAt)}
+          <Trans text="Submitted {date}" parts={{ date: formatDate(report.submittedAt) }} />
         </span>
       </p>
 
@@ -119,7 +119,7 @@ export default async function PublicReportPage({ params }: { params: Params }) {
           <section className={`${card} p-5`}>
             <h2 className="text-[16px] font-semibold"><T>Location</T></h2>
             <p className="mt-1 text-[14px] font-semibold">
-              {report.locationName}, {report.city}
+              {report.locationName}, <T>{report.city}</T>
             </p>
             <p className="mt-0.5 font-mono text-[12.5px] text-[color:var(--muted)]">
               {report.latitude.toFixed(5)}° N, {report.longitude.toFixed(5)}° E
@@ -139,10 +139,7 @@ export default async function PublicReportPage({ params }: { params: Params }) {
 
       <p className="mt-5 flex items-start gap-2.5 rounded-[var(--r-sm)] bg-[color:var(--sage)] px-4 py-3 text-[13px] text-[color:var(--neutral-ink)]">
         <Icon name="shield" size={16} className="mt-0.5 shrink-0" />
-        BaladEye moderators review reports before they are published. Their
-        decisions are not official municipality verification and do not
-        guarantee that a repair will take place. The identity of the person who
-        reported is never shown.
+        <T>{"BaladEye moderators review reports before they are published. Their decisions are not official municipality verification and do not guarantee that a repair will take place. The identity of the person who reported is never shown."}</T>
       </p>
     </div>
   );

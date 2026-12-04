@@ -48,7 +48,7 @@ export function Navbar({ role = "guest", user = null, onLogout }: NavbarProps) {
         <Logo />
 
         {/* Desktop links */}
-        <nav aria-label="Main" className="hidden h-full items-stretch gap-8 lg:flex">
+        <nav aria-label={t("Main")} className="hidden h-full items-stretch gap-8 lg:flex">
           {items.map((item) => (
             <Link
               key={item.href}
@@ -108,7 +108,7 @@ export function Navbar({ role = "guest", user = null, onLogout }: NavbarProps) {
       {/* Mobile menu */}
       {open && (
         <div id="mobile-menu" className="fixed inset-x-0 bottom-0 top-[68px] z-40 flex flex-col overflow-y-auto bg-white lg:hidden">
-          <nav aria-label="Mobile" className="px-4 pt-3">
+          <nav aria-label={t("Mobile")} className="px-4 pt-3">
             {items.map((item) => (
               <Link
                 key={item.href}

@@ -2,7 +2,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { loginAs } from "./helpers/auth";
 import { resetDb } from "./helpers/db";
-import { createUser } from "./helpers/factories";
+import { createUser, PASSWORD } from "./helpers/factories";
+import { E2E } from "./env";
 
 test.beforeAll(async () => {
   await resetDb();
@@ -22,12 +23,22 @@ async function forgeBrowserCopy(page: Page, role: string) {
   }, role);
 }
 
-test("resident pages are refused on the server: no page is sent", async ({ request }) => {
-  for (const path of ["/dashboard", "/my-reports", "/report/new"]) {
+test("resident and municipality pages are refused on the server: no page is sent", async ({ request }) => {
+  for (const path of ["/dashboard", "/my-reports", "/report/new", "/municipality", "/municipality/map", "/municipality/reports/1479"]) {
     const response = await request.get(path, { maxRedirects: 0 });
     expect(response.status(), path).toBe(307);
-    expect(response.headers().location, path).toContain("/login");
+    // The login page is told where to come back to.
+    expect(response.headers().location, path).toBe(`/login?next=${encodeURIComponent(path)}`);
   }
+});
+
+test("a resident asking for a municipality page is sent home by the server", async ({ playwright }) => {
+  const api = await playwright.request.newContext({ baseURL: E2E.baseURL });
+  await api.post("/api/auth/login", { data: { email: "resident@e2e.test", password: PASSWORD } });
+  const response = await api.get("/municipality", { maxRedirects: 0 });
+  expect(response.status()).toBe(307);
+  expect(response.headers().location).toBe("/dashboard");
+  await api.dispose();
 });
 
 test("other roles are sent to their own home", async ({ page }) => {
@@ -44,15 +55,17 @@ test("a forged browser copy opens nothing", async ({ page }) => {
   for (const [role, path] of [
     ["resident", "/dashboard"],
     ["admin", "/admin"],
-    ["municipality", "/municipality"], // last: checked in the browser, which removes the copy
+    ["municipality", "/municipality"],
   ] as const) {
     await forgeBrowserCopy(page, role);
     await page.goto(path);
-    await expect(page, path).toHaveURL("/login");
+    await expect(page, path).toHaveURL(/\/login(\?|$)/);
     await expect(page.getByText("Forged Person")).toHaveCount(0);
   }
-  // Pages that ask the server remove the stale copy (resident and admin pages are refused
-  // on the server before any script runs).
+  // These pages are refused on the server before any script runs. The next page that asks the
+  // server who is signed in (any page with the site header) removes the stale copy.
+  await page.goto("/explore", { waitUntil: "networkidle" });
+  await expect(page.getByText("Forged Person")).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => localStorage.getItem("baladeye.mock-session"))).toBeNull();
 });
 

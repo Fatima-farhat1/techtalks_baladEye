@@ -8,6 +8,7 @@ import { AdminStatusPill } from "@/features/admin/components/AdminStatusPill";
 import { EmptyState, PageHeading, RejectionNote, Tabs, card, formatDateTime } from "@/features/admin/components/ui";
 import { listAdminReports } from "@/features/admin/data/admin.service";
 import type { AdminReport } from "@/features/admin/types";
+import { T, Trans } from "@/lib/i18n/T";
 
 /** TB-33: pending reports review page (+ rejected tab showing rejection reasons). */
 export default async function ReviewQueuePage({ searchParams }: PageProps<"/admin/reviews">) {
@@ -66,7 +67,7 @@ function ReviewCard({ report: r }: { report: AdminReport }) {
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] font-semibold">
             <span className="flex items-center gap-1.5">
               <CategoryIcon category={r.category} size={15} />
-              {CATEGORY_META[r.category].label}
+              <T>{CATEGORY_META[r.category].label}</T>
             </span>
             <span className="font-mono font-normal text-[color:var(--muted)]">#{r.id.toUpperCase()}</span>
             <AdminStatusPill status={r.status} />
@@ -76,7 +77,7 @@ function ReviewCard({ report: r }: { report: AdminReport }) {
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-[color:var(--muted)]">
             <span className="inline-flex items-center gap-1.5">
               <Icon name="pin" size={14} />
-              {r.locationName}, {r.city}
+              {r.locationName}, <T>{r.city}</T>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Icon name="calendar" size={14} />
@@ -94,11 +95,11 @@ function ReviewCard({ report: r }: { report: AdminReport }) {
                 title="Rejected"
                 reason={r.rejection.reason}
                 message={r.rejection.message}
-                meta={`By ${r.rejection.by} · ${formatDateTime(r.rejection.at)}`}
+                meta={<Trans text="By {name} · {date}" parts={{ name: r.rejection.by, date: formatDateTime(r.rejection.at) }} />}
               />
               <div>
                 <Link href={`/admin/reviews/${r.id}`} className={btn.outline}>
-                  Open details
+                  <T>{"Open details"}</T>
                 </Link>
               </div>
             </>

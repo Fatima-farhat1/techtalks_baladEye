@@ -3,6 +3,7 @@
 import { forwardRef, useId, type SelectHTMLAttributes } from "react";
 import { AlertTriangle, ChevronDown, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Tx } from "@/lib/i18n/T";
 
 interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;
@@ -17,7 +18,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   const selectId = id ?? autoId;
   return (
     <div className={className}>
-      {label && <label htmlFor={selectId} className="mb-1.5 block text-sm font-semibold">{label}</label>}
+      {label && <label htmlFor={selectId} className="mb-1.5 block text-sm font-semibold"><Tx>{label}</Tx></label>}
       <div
         className={cn(
           "relative flex h-12 items-center rounded-lg border bg-white focus-within:border-link focus-within:ring-4 focus-within:ring-link/15",
@@ -36,7 +37,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
       </div>
       {error && (
         <p id={`${selectId}-error`} role="alert" className="mt-1.5 flex items-center gap-1.5 text-small text-status-rejected">
-          <AlertTriangle className="size-3.5 shrink-0" aria-hidden /> {error}
+          <AlertTriangle className="size-3.5 shrink-0" aria-hidden /> <Tx>{error}</Tx>
         </p>
       )}
     </div>

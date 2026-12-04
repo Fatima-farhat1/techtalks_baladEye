@@ -58,6 +58,8 @@ export interface Report {
   history: StatusHistoryEntry[];
   statusNote?: string;
   rejectionReason?: string;
+  /** The same, in parts: the reason (a fixed list, translated) and the moderator's own words. */
+  rejection?: { reason: string; message?: string };
   assignedToMunicipality?: boolean;
   repairEvidence?: RepairEvidence;
 }

@@ -16,4 +16,5 @@ export const SITE_LINKS = {
   privacy: "/privacy",
   faq: "/faq",
   guidelines: "/guidelines",
+  reportMisuse: "/report-misuse",
 } as const;

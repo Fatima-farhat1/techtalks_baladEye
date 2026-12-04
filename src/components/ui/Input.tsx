@@ -3,6 +3,8 @@
 import { forwardRef, useId, useState, type InputHTMLAttributes } from "react";
 import { AlertTriangle, Eye, EyeOff, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { Tx } from "@/lib/i18n/T";
 
 export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size"> {
   label?: string;
@@ -16,6 +18,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   { label, hint, error, icon: Icon, type = "text", className, id, disabled, ...props },
   ref,
 ) {
+  const { t } = useLanguage();
   const autoId = useId();
   const inputId = id ?? autoId;
   const describedBy = error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined;
@@ -26,7 +29,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     <div className={className}>
       {label && (
         <label htmlFor={inputId} className="mb-1.5 block text-sm font-semibold text-ink">
-          {label}
+          <Tx>{label}</Tx>
         </label>
       )}
       <div
@@ -57,18 +60,18 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             className="flex items-center gap-1.5 rounded text-small text-muted hover:text-ink"
           >
             {visible ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
-            {visible ? "Hide" : "Show"}
+            {visible ? t("Hide") : t("Show")}
           </button>
         )}
       </div>
       {error ? (
         <p id={`${inputId}-error`} role="alert" className="mt-1.5 flex items-center gap-1.5 text-small text-status-rejected">
           <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
-          {error}
+          <Tx>{error}</Tx>
         </p>
       ) : hint ? (
         <p id={`${inputId}-hint`} className="mt-1.5 text-small font-normal text-muted">
-          {hint}
+          <Tx>{hint}</Tx>
         </p>
       ) : null}
     </div>

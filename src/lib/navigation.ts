@@ -50,3 +50,19 @@ export const ROLE_HOME: Record<Exclude<Role, "guest">, string> = {
   municipality: "/municipality",
   admin: "/admin",
 };
+
+/**
+ * A `next` value is only followed when it is a page of this site: it starts with one "/" and is
+ * not "//host" or "/\host" (browsers read both as another site), nor the login page itself.
+ */
+export function safeNextPath(next: string | null | undefined): string | null {
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return null;
+  if (next === "/login" || next.startsWith("/login?")) return null;
+  return next;
+}
+
+/** /login, with the page to return to after logging in. */
+export function loginPath(returnTo?: string | null): string {
+  const next = safeNextPath(returnTo);
+  return next ? `/login?next=${encodeURIComponent(next)}` : "/login";
+}

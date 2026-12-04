@@ -81,6 +81,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       // The hand-written dictionary wins; machine translation only fills the gaps.
       const known = AR[text] ?? auto[text];
       if (known) return known;
+      // Already Arabic (a label translated by its caller, or Arabic report text): leave it.
+      if (/[\u0600-\u06FF]/.test(text)) return text;
       request(text);
       return text;
     },

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, LogOut } from "lucide-react";
 import { getInitials } from "@/lib/utils";
+import { T } from "@/lib/i18n/T";
 
 export function AccountMenu({ user, onLogout }: { user: { name: string; subtitle?: string }; onLogout?: () => void }) {
   const [open, setOpen] = useState(false);
@@ -34,7 +35,7 @@ export function AccountMenu({ user, onLogout }: { user: { name: string; subtitle
             onClick={() => { setOpen(false); onLogout?.(); }}
             className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-semibold text-status-rejected-text hover:bg-status-rejected/5"
           >
-            <LogOut className="size-4" aria-hidden /> Logout
+            <LogOut className="size-4" aria-hidden /> <T>{"Logout"}</T>
           </button>
         </div>
       )}

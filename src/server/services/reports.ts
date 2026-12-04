@@ -47,6 +47,7 @@ export async function createReport(
 }
 
 export const findReport = (code: string) => ReportModel.findOne({ code }).lean<ReportDoc>();
+export const findReports = (codes: string[]) => ReportModel.find({ code: { $in: codes } }).lean<ReportDoc[]>();
 
 export interface ReportFilter {
   /** Resident-facing statuses: `waiting_confirmation` is "in progress with evidence pending". */

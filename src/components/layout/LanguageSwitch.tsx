@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 
 /** EN | عربي switch. Saves the choice and flips the page to right-to-left for Arabic. */
 export function LanguageSwitch({ className }: { className?: string }) {
+  const { t } = useLanguage();
   const { lang, setLang } = useLanguage();
   const option = (value: Lang, label: string) => (
     <button
@@ -18,7 +19,7 @@ export function LanguageSwitch({ className }: { className?: string }) {
     </button>
   );
   return (
-    <div role="group" aria-label="Language" className={cn("flex items-center gap-1.5 text-sm", className)}>
+    <div role="group" aria-label={t("Language")} className={cn("flex items-center gap-1.5 text-sm", className)}>
       {option("en", "EN")}
       <span aria-hidden className="text-muted">|</span>
       {option("ar", "عربي")}

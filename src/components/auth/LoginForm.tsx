@@ -8,9 +8,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Lock, Mail } from "lucide-react";
 import { Button, Checkbox, ErrorMessage, Input } from "@/components/ui";
 import { ApiError, login } from "@/lib/api/auth";
-import { ROLE_HOME } from "@/lib/navigation";
+import { ROLE_HOME, safeNextPath } from "@/lib/navigation";
 import { saveSession } from "@/lib/session";
 import { loginSchema, type LoginValues } from "@/lib/validation/auth";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { T } from "@/lib/i18n/T";
 
 interface Banner { title: string; message?: string }
 
@@ -32,6 +34,7 @@ function bannerFor(error: unknown): Banner {
 }
 
 export function LoginForm() {
+  const { t } = useLanguage();
   const router = useRouter();
   const [banner, setBanner] = useState<Banner | null>(null);
   const {
@@ -47,7 +50,9 @@ export function LoginForm() {
     try {
       const { user } = await login(values);
       saveSession(user, values.remember);
-      router.push(ROLE_HOME[user.role]);
+      // Back to the page that sent them here (?next=), else their home. A page of another
+      // role still redirects them home on the server.
+      router.push(safeNextPath(new URLSearchParams(window.location.search).get("next")) ?? ROLE_HOME[user.role]);
     } catch (error) {
       setBanner(bannerFor(error));
       if (error instanceof ApiError && error.status === 401) setError("password", { message: "Incorrect password" });
@@ -56,31 +61,31 @@ export function LoginForm() {
 
   return (
     <div>
-      <h1 className="text-h1">Log in to BaladEye</h1>
-      <p className="mt-2 text-body font-normal text-muted">Track your reports and get updates when things change.</p>
+      <h1 className="text-h1"><T>{"Log in to BaladEye"}</T></h1>
+      <p className="mt-2 text-body font-normal text-muted"><T>{"Track your reports and get updates when things change."}</T></p>
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-6 space-y-5">
         {banner && <ErrorMessage title={banner.title} message={banner.message} />}
         <Input
-          label="Email" type="email" icon={Mail} placeholder="you@example.com"
+          label={t("Email")} type="email" icon={Mail} placeholder={t("you@example.com")}
           autoComplete="email" error={errors.email?.message} {...register("email")}
         />
         <Input
-          label="Password" type="password" icon={Lock} placeholder="Enter your password"
+          label={t("Password")} type="password" icon={Lock} placeholder={t("Enter your password")}
           autoComplete="current-password" error={errors.password?.message} {...register("password")}
         />
         <div className="flex items-center justify-between">
-          <Checkbox label="Keep me logged in" {...register("remember")} />
-          <Link href="/forgot-password" className="text-sm font-semibold text-link hover:underline">Forgot password?</Link>
+          <Checkbox label={t("Keep me logged in")} {...register("remember")} />
+          <Link href="/forgot-password" className="text-sm font-semibold text-link hover:underline"><T>{"Forgot password?"}</T></Link>
         </div>
         <Button type="submit" variant="secondary" size="lg" fullWidth loading={isSubmitting}>
-          {isSubmitting ? "Logging in…" : "Login"}
+          {isSubmitting ? t("Logging in…") : t("Login")}
         </Button>
       </form>
 
       <p className="mt-6 text-center text-sm font-normal text-muted">
-        New to BaladEye?{" "}
-        <Link href="/signup" className="font-semibold text-link hover:underline">Sign Up</Link>
+        {t("New to BaladEye?")}{" "}
+        <Link href="/signup" className="font-semibold text-link hover:underline"><T>{"Sign Up"}</T></Link>
       </p>
     </div>
   );

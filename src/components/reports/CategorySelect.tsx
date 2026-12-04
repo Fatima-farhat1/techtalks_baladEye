@@ -6,10 +6,13 @@ import { CategoryIcon } from "@/components/ui";
 import { CATEGORY_OPTIONS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import type { IssueCategory } from "@/types";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { T, Tx } from "@/lib/i18n/T";
 
 interface Props { value: IssueCategory | ""; onChange: (v: IssueCategory) => void; error?: string }
 
 export function CategorySelect({ value, onChange, error }: Props) {
+  const { t } = useLanguage();
   const id = useId();
   const ref = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -37,7 +40,7 @@ export function CategorySelect({ value, onChange, error }: Props) {
 
   return (
     <div ref={ref} className="relative max-w-md">
-      <label id={`${id}-label`} className="mb-1.5 block text-sm font-semibold">Issue category</label>
+      <label id={`${id}-label`} className="mb-1.5 block text-sm font-semibold"><T>{"Issue category"}</T></label>
       <button
         type="button" role="combobox" aria-expanded={open} aria-haspopup="listbox" aria-controls={`${id}-list`}
         aria-labelledby={`${id}-label`} aria-invalid={!!error} onKeyDown={onKeyDown}
@@ -45,7 +48,7 @@ export function CategorySelect({ value, onChange, error }: Props) {
         className={cn("flex h-12 w-full items-center gap-3 rounded-lg border bg-white px-3 text-left", open ? "border-link ring-4 ring-link/15" : error ? "border-status-rejected ring-4 ring-status-rejected/10" : "border-line")}
       >
         {selected ? <CategoryIcon category={selected.id} size="sm" /> : null}
-        <span className={cn("flex-1", !selected && "text-muted/70")}>{selected?.label ?? "Choose a category"}</span>
+        <span className={cn("flex-1", !selected && "text-muted/70")}>{selected?.label ?? t("Choose a category")}</span>
         <ChevronDown className={cn("size-4 text-muted transition-transform", open && "rotate-180")} aria-hidden />
       </button>
       {open && (
@@ -57,13 +60,13 @@ export function CategorySelect({ value, onChange, error }: Props) {
               className={cn("flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-semibold", i === active && "bg-paper")}
             >
               <CategoryIcon category={c.id} size="sm" />
-              <span className="flex-1">{c.label}</span>
+              <span className="flex-1"><T>{c.label}</T></span>
               {c.id === value && <Check className="size-4" aria-hidden />}
             </li>
           ))}
         </ul>
       )}
-      {error && <p role="alert" className="mt-1.5 flex items-center gap-1.5 text-small text-status-rejected"><AlertTriangle className="size-3.5" aria-hidden /> {error}</p>}
+      {error && <p role="alert" className="mt-1.5 flex items-center gap-1.5 text-small text-status-rejected"><AlertTriangle className="size-3.5" aria-hidden /> <Tx>{error}</Tx></p>}
     </div>
   );
 }

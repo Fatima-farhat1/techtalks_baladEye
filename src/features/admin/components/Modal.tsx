@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { Tx } from "@/lib/i18n/T";
 
 /**
  * Accessible modal built on the native <dialog> element: focus is trapped,
@@ -45,8 +46,8 @@ export function Modal({
     >
       {open && (
         <div className="p-6">
-          <h2 className="text-[19px] font-bold">{title}</h2>
-          {description && <p className="mt-1 text-[14px] text-[color:var(--muted)]">{description}</p>}
+          <h2 className="text-[19px] font-bold"><Tx>{title}</Tx></h2>
+          {description && <p className="mt-1 text-[14px] text-[color:var(--muted)]"><Tx>{description}</Tx></p>}
           <div className="mt-4">{children}</div>
         </div>
       )}

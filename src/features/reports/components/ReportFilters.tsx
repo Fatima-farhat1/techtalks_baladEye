@@ -1,3 +1,5 @@
+"use client";
+
 import { CATEGORY_META, STATUS_META } from "../constants";
 import { hasActiveFilters, type ReportFilters as Filters } from "../lib/filters";
 import {
@@ -7,6 +9,8 @@ import {
   type ReportCategory,
 } from "../types";
 import { Icon, type IconName } from "./Icon";
+import { T } from "@/lib/i18n/T";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 export type ViewMode = "map" | "list";
 
@@ -68,6 +72,7 @@ export function ReportFilters({
   view: ViewMode;
   onViewChange: (v: ViewMode) => void;
 }) {
+  const { t } = useLanguage();
   const active = hasActiveFilters(filters);
   const seg = (on: boolean) =>
     `inline-flex items-center gap-1.5 rounded-[6px] px-3.5 py-1.5 text-[14px] font-semibold ${
@@ -79,12 +84,12 @@ export function ReportFilters({
       <div className="mx-auto flex w-full max-w-[1280px] flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
         <label className={`${field} flex min-w-[220px] flex-1 items-center gap-2 px-3 lg:max-w-[340px]`}>
           <Icon name="search" size={17} className="shrink-0 text-[color:var(--muted)]" />
-          <span className="sr-only">Search reports</span>
+          <span className="sr-only"><T>{"Search reports"}</T></span>
           <input
             type="search"
             value={filters.q}
             onChange={(e) => onChange({ ...filters, q: e.target.value })}
-            placeholder="Search by street, area or report ID"
+            placeholder={t("Search by street, area or report ID")}
             className="h-full min-w-0 flex-1 border-0 bg-transparent outline-0 placeholder:text-[color:var(--muted)]"
           />
         </label>
@@ -92,15 +97,15 @@ export function ReportFilters({
         <div className="min-w-[180px]">
           <SelectField
             id="filter-category"
-            label="Category"
+            label={t("Category")}
             icon="filter"
             value={filters.category}
             onChange={(v) => onChange({ ...filters, category: v as ReportCategory | "all" })}
           >
-            <option value="all">All categories</option>
+            <option value="all"><T>{"All categories"}</T></option>
             {REPORT_CATEGORIES.map((c) => (
               <option key={c} value={c}>
-                {CATEGORY_META[c].label}
+                {t(CATEGORY_META[c].label)}
               </option>
             ))}
           </SelectField>
@@ -108,15 +113,15 @@ export function ReportFilters({
         <div className="min-w-[190px]">
           <SelectField
             id="filter-status"
-            label="Status"
+            label={t("Status")}
             icon="shield"
             value={filters.status}
             onChange={(v) => onChange({ ...filters, status: v as PublicReportStatus | "all" })}
           >
-            <option value="all">All public statuses</option>
+            <option value="all"><T>{"All public statuses"}</T></option>
             {PUBLIC_REPORT_STATUSES.map((s) => (
               <option key={s} value={s}>
-                {STATUS_META[s].label}
+                {t(STATUS_META[s].label)}
               </option>
             ))}
           </SelectField>
@@ -124,15 +129,15 @@ export function ReportFilters({
         <div className="min-w-[160px]">
           <SelectField
             id="filter-city"
-            label="Location"
+            label={t("Location")}
             icon="pin"
             value={filters.city}
             onChange={(v) => onChange({ ...filters, city: v })}
           >
-            <option value="all">All locations</option>
+            <option value="all"><T>{"All locations"}</T></option>
             {cities.map((c) => (
               <option key={c} value={c}>
-                {c}
+                {t(c)}
               </option>
             ))}
           </SelectField>
@@ -145,22 +150,22 @@ export function ReportFilters({
             className="inline-flex items-center gap-1.5 px-2 text-[14px] font-semibold hover:text-[color:var(--terra-ink)]"
           >
             <Icon name="x" size={14} />
-            Clear Filters
+            <T>{"Clear Filters"}</T>
           </button>
         )}
 
         <div
           role="group"
-          aria-label="View"
+          aria-label={t("View")}
           className="ml-auto flex rounded-[var(--r-sm)] bg-[color:var(--sage)] p-1"
         >
           <button type="button" aria-pressed={view === "map"} onClick={() => onViewChange("map")} className={seg(view === "map")}>
             <Icon name="map" size={15} />
-            Map
+            <T>{"Map"}</T>
           </button>
           <button type="button" aria-pressed={view === "list"} onClick={() => onViewChange("list")} className={seg(view === "list")}>
             <Icon name="list" size={15} />
-            List
+            <T>{"List"}</T>
           </button>
         </div>
       </div>

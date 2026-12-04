@@ -7,6 +7,7 @@ import { btn } from "@/features/admin/components/ActionButtons";
 import { EvidencePill } from "@/features/admin/components/EvidencePill";
 import { EmptyState, PageHeading, Tabs, card, formatDateTime } from "@/features/admin/components/ui";
 import { listEvidenceRequests } from "@/features/admin/data/admin.service";
+import { T, Trans } from "@/lib/i18n/T";
 
 /** TB-35: repair evidence submitted by municipalities. */
 export default async function EvidenceListPage({ searchParams }: PageProps<"/admin/evidence">) {
@@ -46,13 +47,13 @@ export default async function EvidenceListPage({ searchParams }: PageProps<"/adm
                   <figure className="m-0">
                     <div className="relative aspect-[4/3] overflow-hidden rounded-[8px] bg-[color:var(--sage)]">
                       <ReportImage report={r} sizes="160px" iconSize={28} />
-                      <figcaption className="absolute left-1.5 top-1.5 rounded bg-black/65 px-1.5 py-0.5 text-[10.5px] font-bold tracking-wide text-white">BEFORE</figcaption>
+                      <figcaption className="absolute left-1.5 top-1.5 rounded bg-black/65 px-1.5 py-0.5 text-[10.5px] font-bold tracking-wide text-white"><T>{"BEFORE"}</T></figcaption>
                     </div>
                   </figure>
                   <figure className="m-0">
                     <div className="relative aspect-[4/3] overflow-hidden rounded-[8px] bg-[color:var(--sage)]">
                       <ReportImage report={{ ...r, imageUrl: ev.afterPhotoUrl }} sizes="160px" iconSize={28} />
-                      <figcaption className="absolute left-1.5 top-1.5 rounded bg-[color:var(--green)] px-1.5 py-0.5 text-[10.5px] font-bold tracking-wide text-white">AFTER</figcaption>
+                      <figcaption className="absolute left-1.5 top-1.5 rounded bg-[color:var(--green)] px-1.5 py-0.5 text-[10.5px] font-bold tracking-wide text-white"><T>{"AFTER"}</T></figcaption>
                     </div>
                   </figure>
                 </div>
@@ -60,22 +61,22 @@ export default async function EvidenceListPage({ searchParams }: PageProps<"/adm
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-semibold">
                     <span className="flex items-center gap-1.5">
                       <CategoryIcon category={r.category} size={14} />
-                      {CATEGORY_META[r.category].label}
+                      <T>{CATEGORY_META[r.category].label}</T>
                     </span>
                     <span className="font-mono font-normal text-[color:var(--muted)]">#{r.id.toUpperCase()}</span>
                     <EvidencePill status={ev.status} />
                   </p>
                   <h3 className="text-[17px] font-bold leading-snug">{reportTitle(r)}</h3>
                   <p className="text-[13px] text-[color:var(--muted)]">
-                    Sent by {ev.submittedBy} · {formatDateTime(ev.submittedAt)}
+                    <Trans text="Sent by {name}" parts={{ name: <T>{ev.submittedBy}</T> }} /> · {formatDateTime(ev.submittedAt)}
                   </p>
                   <p className="line-clamp-2 text-[14px] text-[color:var(--neutral-ink)]">“{ev.comment}”</p>
                   {ev.status === "rejected" && ev.decision?.reason && (
-                    <p className="text-[13px] font-semibold text-[color:var(--red)]">Rejected: {ev.decision.reason}</p>
+                    <p className="text-[13px] font-semibold text-[color:var(--red)]"><T>{"Rejected:"}</T> <T>{ev.decision.reason}</T></p>
                   )}
                   <div className="mt-auto pt-2">
                     <Link href={`/admin/evidence/${r.id}`} className={ev.status === "pending" ? btn.cta : btn.outline}>
-                      {ev.status === "pending" ? "Review completion request" : "View result"}
+                      {ev.status === "pending" ? <T>{"Review completion request"}</T> : <T>{"View result"}</T>}
                     </Link>
                   </div>
                 </div>

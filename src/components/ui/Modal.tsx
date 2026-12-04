@@ -4,6 +4,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { Tx } from "@/lib/i18n/T";
 
 interface ModalProps {
   open: boolean;
@@ -19,9 +21,14 @@ interface ModalProps {
 const widths = { sm: "max-w-md", md: "max-w-xl", lg: "max-w-4xl" };
 
 export function Modal({ open, onClose, title, description, children, footer, size = "md", closeOnOverlay = true }: ModalProps) {
+  const { t } = useLanguage();
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
+  // Callers pass a new onClose on every render. Read it through a ref so the effect below
+  // runs only when the dialog opens or closes; otherwise each keystroke moved focus away.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => { onCloseRef.current = onClose; });
 
   useEffect(() => setMounted(true), []);
 
@@ -31,14 +38,14 @@ export function Modal({ open, onClose, title, description, children, footer, siz
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     panelRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCloseRef.current();
     document.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", onKey);
       previouslyFocused?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open || !mounted) return null;
 
@@ -60,13 +67,13 @@ export function Modal({ open, onClose, title, description, children, footer, siz
       >
         <div className="flex items-start justify-between gap-4 p-6 pb-3">
           <div>
-            <h2 id={titleId} className="text-h2 text-ink">{title}</h2>
-            {description && <p className="mt-1 text-sm font-normal text-muted">{description}</p>}
+            <h2 id={titleId} className="text-h2 text-ink"><Tx>{title}</Tx></h2>
+            {description && <p className="mt-1 text-sm font-normal text-muted"><Tx>{description}</Tx></p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("Close")}
             className="rounded-lg p-1.5 text-ink hover:bg-ink/5"
           >
             <X className="size-5" aria-hidden />

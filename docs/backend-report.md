@@ -95,9 +95,15 @@ Admin endpoints: `docs/admin-api-contract.md`. Errors are `{ message, attemptsLe
 
 | Method and path | Who | Notes |
 |---|---|---|
-| `POST /api/auth/login`, `/register`, `/logout`, `/forgot-password` | anyone | Sign-up creates residents. Forgot password sends nothing yet |
+| `POST /api/auth/login`, `/register`, `/logout` | anyone | Sign-up creates residents; 5 sign-ups an hour per network |
+| `POST /api/auth/forgot-password` | anyone | `{email}`; emails a one-hour, single-use link if the account exists; same answer either way; 3 an hour per email and network |
+| `POST /api/auth/reset-password` | anyone with a link | `{token, password}`; signs out every older session |
 | `GET /api/auth/me` | signed in | `{user: {id, fullName, email, role, district}}`, read from the database; 401 when signed out |
-| `POST /api/reports` | resident | multipart `category, description, latitude, longitude, address, photo` |
+| `POST /api/reports` | resident | multipart `category, description, latitude, longitude, address, photo`; 10 a day per resident |
+| `POST /api/reports/[id]/flags` | signed in | `{reason, details?}` on a public report, once per user; 10 a day |
+| `POST /api/reports/translations` | anyone | `{ids}` (1-50) -> `{[id]: {title, description}}` in Arabic, only reports the caller may see |
+| `POST /api/contact`, `POST /api/misuse-reports` | anyone | stored for the admin Messages page; 5 an hour per network; a misuse report naming a public report also flags it |
+| `GET /api/admin/messages?status=`, `POST /api/admin/messages/[id]/handle` | admin | |
 | `GET /api/reports/mine?status=&category=` | resident | |
 | `GET /api/reports/[id]` | reporter, admin | others get 404 |
 | `GET /api/reports/[id]/photo` | public reports: anyone; else reporter, admin | |
@@ -107,7 +113,7 @@ Admin endpoints: `docs/admin-api-contract.md`. Errors are `{ message, attemptsLe
 | `POST /api/reports/[id]/rating` | the reporter | `{stars 1-5, comment?}`, once |
 | `PUT /api/reports/[id]/rating` | the reporter | same rules as POST, answers with the summary (main's panel) |
 | `GET /api/reports/[id]/ratings` | anyone, public reports | `{average, count, mine, recent}`, never who rated |
-| `GET /api/notifications` | signed in | own notifications, newest 20, and `unread` |
+| `GET /api/notifications` | signed in | own notifications, newest 20, and `unread`; each has `type`, `link` and either `status` (residents) or `text` (staff) |
 | `POST /api/notifications/read` | signed in | `{ids?}`; no ids marks all; others' ids are ignored |
 | `POST /api/translate` | anyone | `{texts}` (1-50, each up to 300 characters) -> `{translations}`; new text limited per visitor per day (`TRANSLATE_DAILY_CHARS`, default 5000) |
 | `GET /api/reports/[id]/translation` | whoever may see the report | `{title, description, translated}` in Arabic |
@@ -139,6 +145,7 @@ Admin endpoints: `docs/admin-api-contract.md`. Errors are `{ message, attemptsLe
 - **Merge with main (4 December 2026):** see [Merge with main](#merge-with-main-4-december-2026).
 - **Explore links fix:** "Back to Reports", both "View on Map" links and the "Report not found" button
   pointed at `/reports`, which is a 404. They now go to `/explore` (spec `explore-links.spec.ts`).
+- **Fixes after the merge (5 December 2026):** see [Fixes after the merge](#fixes-after-the-merge-5-december-2026).
 
 ## Frontend changes and why
 Paths are under `src/`. None of these changes the design.
@@ -169,6 +176,24 @@ Paths are under `src/`. None of these changes the design.
 | `lib/i18n/T.tsx`, `components/reports/TranslatedText.tsx` (new) | `<T>` = `t()` for server components; `<TranslatedText>` shows a report's title or description in Arabic | Same |
 | `app/(public)/explore/[id]/page.tsx`, `components/reports/ReportDetails.tsx` | Title and description wrapped in `<TranslatedText>`; the public page's labels in `<T>` | Same |
 | `lib/api/ratings.ts` (main's) | Calls the API whatever `NEXT_PUBLIC_USE_MOCKS` says; mock store removed | The flag stays `true` for the contact forms |
+| `components/ui/Modal.tsx` | `onClose` read through a ref; the focus effect depends on `open` only | Bug fix requested by the owner (frontend audit, 4 Dec): typing in a dialog kept only the first key, because every render moved focus out of the field. `tests/e2e/dialogs-and-location.spec.ts` |
+| `components/reports/LocationPicker.tsx` | Checks `navigator.geolocation` before calling it | Bug fix requested by the owner (same audit): `getCurrentPosition()` returns `undefined`, so "Your browser doesn't support location." showed every time. Same spec |
+| `app/(municipality)/layout.tsx`, `app/(resident)/layout.tsx`, new `server/auth/page-guard.ts` | Both layouts call `requirePageRole()` on the server; the unneeded `@ts-ignore` is gone | Requested by the owner (same audit): municipality pages were checked only in the browser. `page-access.spec.ts` |
+| New `proxy.ts`, `lib/navigation.ts` (`loginPath`, `safeNextPath`), `components/auth/LoginForm.tsx`, `components/layout/RoleLayout.tsx` | Signed-out visitors go to `/login?next=<page>` and return there after logging in; `next` is followed only for a path on this site | Requested by the owner (same audit): "Report an Issue" led to the dashboard after login. The proxy only adds an `x-requested-path` header (a layout can't read the URL). `login-return.spec.ts` |
+| `features/reports/site-links.ts`, `components/layout/SiteChrome.tsx` | Footer "Report misuse" links to `/report-misuse` (was `/contact`) | Requested by the owner (same audit). `site-pages.spec.ts` |
+| `app/(resident)/dashboard/page.tsx` | The summary's optional parts are joined with "and" and always end with a period | Requested by the owner (same audit): with two parts the period was missing. `login-return.spec.ts` |
+| `lib/session.ts` (`fetchCurrentUser`), `components/layout/{RoleLayout,PublicLayout,SiteChrome}.tsx`, `features/admin/components/AdminShell.tsx` | Confirm the user with `GET /api/auth/me`; a stale or forged browser copy is removed | Page access checked by the server (fixes after the merge) |
+| `components/reports/RatingPanel.tsx`, `lib/api/ratings.ts` | The form shows only when the server says this user may rate; afterwards read-only | The panel offered "Update rating", which the server refuses |
+| `components/auth/LoginForm.tsx`, `features/admin/auth-actions.ts` | A 429 shows the server's wait time | Login lock per email and network |
+| New `app/(auth)/reset-password/page.tsx`, `components/auth/ResetPasswordForm.tsx`; `lib/api/auth.ts`, `lib/validation/auth.ts` | Reset page built from the existing auth parts | Password reset by email |
+| `lib/api/support.ts`, `lib/validation/support.ts`, `components/info/{ContactForm,MisuseForm}.tsx` | Forms call the API; the topic lists moved to `lib/validation/support.ts` (shared with the server) | Contact and misuse forms stored |
+| New `components/reports/FlagReportButton.tsx` on `app/(public)/explore/[id]/page.tsx` | "Report this" button and dialog (existing `Modal`, `Select`, `Textarea`) | Flags from the report page |
+| New admin **Messages** page, `MessageActions.tsx`; `AdminShell.tsx` nav item and bell | Same layout as the Flagged page | Messages and staff notifications |
+| `components/layout/NotificationsMenu.tsx`, `lib/api/notifications.ts` | Works for every role, uses each item's `link` and `text`, refreshes every 30 s | Staff notifications |
+| About 70 screens and components in public, auth, resident and admin (not municipality) | Visible text wrapped in `t()`/`<T>`/`<Trans>`; a few server components became client components so they can translate; no markup or style change | Arabic everywhere (owner's choice) |
+| `lib/i18n/{dictionary.ts,T.tsx,LanguageProvider.tsx}` | About 700 hand-written entries; `Trans`, `Tx`, `Note`; `t()` leaves Arabic text alone; the auto-translation queue drains in a loop | Same |
+| `components/reports/TranslatedText.tsx` | Requests batched, one per list | Same |
+| `src/app/(public)/Layout.tsx` (deleted), CSS-import `@ts-ignore` comments | Removed | Dead code; the type check passes without them |
 
 Config: `next.config.mjs` and the new `tsconfig.e2e.json` give tests a separate build folder.
 
@@ -186,6 +211,34 @@ then `main` was moved to the result.
 - Ratings: main's panel expected a public summary and editable ratings. The backend serves the summary
   but keeps TB-85: only the reporter rates, once, final ("Update rating" then answers 409).
 
+## Fixes after the merge (5 December 2026)
+Each item has a spec in `tests/e2e/`.
+- **Page access** (`page-access.spec.ts`): resident pages are refused on the server before any HTML is
+  sent; the shells confirm the user with `GET /api/auth/me` and drop a stale or forged browser copy.
+- **Rating panel** (`ratings-summary.spec.ts`): asks `GET /reports/[id]/rating` first; only the
+  reporter sees the form, once; afterwards the rating is read-only.
+- **Abuse limits and photos** (`abuse-and-photos.spec.ts`): shared rate limits in MongoDB
+  (`services/rate-limit.ts`, also used by the translation allowance). Login: 3 wrong passwords lock
+  that network out of that email for 5 minutes; 20 from any networks in an hour lock the email for 15
+  minutes, so a stranger can no longer lock someone out. Every photo is turned upright, fitted inside
+  1600 px, saved as JPEG and stripped of all metadata, GPS included (`sharp`, `storage/photos.ts`).
+- **Email, password reset, messages, flags** (`support-and-reset.spec.ts`): Gmail through nodemailer
+  (`services/email.ts`); without settings it logs and sends nothing. Reset links are stored as a hash,
+  last one hour and work once; a reset ends every older session (`iat` in the cookie vs the user's
+  `passwordChangedAt`). Contact and misuse forms are stored and handled on the new admin **Messages**
+  page. "Report this" on a public report page flags it.
+- **Notifications for staff** (`staff-notifications.spec.ts`): admins hear about new reports, flags,
+  messages and repair evidence; municipality accounts about reports assigned to them and rejected
+  evidence. The bell is in the admin console too and refreshes every 30 s while the tab is visible.
+- **Arabic** (`arabic.spec.ts`): the public, sign-in, resident and admin screens are wrapped in
+  `t()`/`<T>`/`<Trans>` and have hand-written dictionary entries, as do status, category, city and
+  municipality names and the form and server messages. `npx tsx scripts/check-i18n.ts` lists strings
+  without an entry (`--unwrapped`: visible text not wrapped); the spec runs both. Report lists translate
+  their reports' text with one request (`POST /api/reports/translations`). Municipality screens are D's
+  and were not touched.
+- **Code:** ESLint 9 with `eslint-config-next` (`npm run lint`, 0 errors; stylistic React rules are
+  warnings). The unused `app/(public)/Layout.tsx` and the `@ts-ignore` above CSS imports were removed.
+
 ## Handoff to teammate D
 Share these commits before starting, to avoid conflicts in `server/models/report.ts`, `lib/api/*` and
 `package.json`.
@@ -197,24 +250,37 @@ Share these commits before starting, to avoid conflicts in `server/models/report
 | TB-78 progress updates | Event `progress`; `PATCH /api/reports/[id]/status`. **Decide first:** assigning already sets in progress, so "Mark as In Progress" never appears for real reports |
 | TB-82 evidence upload | `POST /api/reports/[id]/repair-evidence`; reuse `storage/upload.ts` and `savePhoto`; require status in progress, the assigned municipality and no pending evidence; never store `waiting_confirmation` |
 
+- **Photos:** `savePhoto` now resizes and strips metadata for every upload, evidence included; it
+  always stores JPEG.
+- **Notifications:** `GET /api/notifications` already serves municipality accounts (reports assigned to
+  them, rejected evidence); reuse `components/layout/NotificationsMenu.tsx` with `role="municipality"`.
+  When TB-82 pushes an `evidence_submitted` history entry through `transition()`, admins are notified
+  automatically.
+- **Arabic:** wrap new municipality text in `t()`/`<T>` and run `npx tsx scripts/check-i18n.ts`; add the
+  municipality folders to its `SCOPE` list.
+
 Use the folder name `[id]` for new report routes. Set `NEXT_PUBLIC_MUNICIPALITY_MOCKS=false` only when
 list, detail, progress and evidence all exist.
 
 ## Limitations
 - Until TB-82, real municipalities cannot upload evidence, so outside demo data nothing can be resolved
   or rated. Municipality screens do not show real reports.
-- Only the reporter can rate, so a summary has at most one rating. Residents cannot create flags.
-- Auto-translation covers text wrapped in `t()`/`<T>` and the title and description on the two report
-  detail pages; report lists, cards and notifications show what residents wrote. Most screens still
-  have unwrapped English text. Machine translations of interface text are unreviewed; add a
-  dictionary entry to override one.
-- Notifications go to the reporter only; admins and municipalities get none. Contact and misuse forms are still mock.
-- No password reset email, no rate limit on sign-up or report submission, no pagination.
-- Someone who knows an email can lock it for 5 minutes with wrong passwords.
-- Photos are not resized (thumbnails load the full file) and keep their EXIF data, which may include
-  GPS position.
+- Only the reporter can rate, so a summary has at most one rating.
+- Municipality screens are not translated (D's). Dates and numbers are not localized. What people
+  write (reports, comments, moderator messages, names) is machine translated or shown as written.
+- Email needs `GMAIL_USER` and `GMAIL_APP_PASSWORD`; Gmail allows about 500 emails a day.
+- Rate limits use the first `x-forwarded-for` address, which Vercel sets; people behind one network
+  share the sign-up and contact limits. No pagination.
+- Photos stored before 5 December 2026 keep their original size and metadata.
 - A free Atlas cluster (512 MB) holds roughly 120 photos of the maximum size.
 - A public photo may stay in a browser cache for up to 60 seconds after unpublishing.
+
+## Test results after the fixes (5 December 2026)
+- 183 of 183 Playwright tests pass against a production build on Windows; the type check passes;
+  `npm run lint` reports 0 errors (18 warnings); `check-i18n` finds no missing Arabic. Gmail and
+  DeepL are replaced by fake servers in tests.
+- Fixed during the run: `clientIp()` treated Next's `headers()` object as a request, which broke
+  the admin sign-in page.
 
 ## Test results after the merge (4 December 2026)
 - 110 of 110 Playwright tests pass against a production build (Next.js 16) on Windows; the type check
@@ -234,8 +300,6 @@ list, detail, progress and evidence all exist.
   Maps, login lock expiry, cookie lifetimes, performance under load.
 
 ## Existing problems left alone (frontend, not required by the backend)
-- `app/(public)/Layout.tsx` has a capital L, so Next.js likely ignores it.
 - Explore search says it matches report IDs but does not.
 - `/admin/login` alone returns to `/login`, because the console frame also reads the browser session.
-- Rejecting evidence says the municipality "will be asked to resubmit"; no such notice exists.
-- ESLint is not installed.
+- ESLint warnings (18, stylistic React rules) remain in teammates' files.
