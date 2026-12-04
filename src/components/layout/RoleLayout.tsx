@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { usePathname, useRouter } from "next/navigation";
 import { BackButton, Button, Modal, Spinner } from "@/components/ui";
 import { ROLE_HOME } from "@/lib/navigation";
-import { clearSession, getSession } from "@/lib/session";
+import { clearSession, fetchCurrentUser } from "@/lib/session";
 import type { Role, User } from "@/types";
 import { MunicipalityShell } from "./MunicipalityShell";
 import { SiteShell } from "./SiteShell";
@@ -19,8 +19,9 @@ export function useCurrentUser() {
 }
 
 /**
- * Layout for a role. This only routes the UI based on the MOCK session:
- * it is NOT authorization. The backend must enforce access on every API call.
+ * Layout for a role. The signed-in user comes from the server (GET /api/auth/me), so an
+ * expired cookie or a forged browser copy shows nothing. Resident pages are also checked
+ * on the server ((resident)/layout.tsx), and every API call checks the role again.
  */
 export function RoleLayout({ role, children }: { role: Exclude<Role, "guest">; children: ReactNode }) {
   const router = useRouter();
@@ -29,10 +30,14 @@ export function RoleLayout({ role, children }: { role: Exclude<Role, "guest">; c
   const [confirmLogout, setConfirmLogout] = useState(false);
 
   useEffect(() => {
-    const session = getSession();
-    if (!session) router.replace("/login");
-    else if (session.role !== role) router.replace(ROLE_HOME[session.role]);
-    else setUser(session);
+    let active = true;
+    fetchCurrentUser().then((session) => {
+      if (!active) return;
+      if (!session) router.replace("/login");
+      else if (session.role !== role) router.replace(ROLE_HOME[session.role]);
+      else setUser(session);
+    });
+    return () => { active = false; };
   }, [role, router]);
 
   if (!user) {

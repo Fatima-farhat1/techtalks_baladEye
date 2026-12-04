@@ -32,3 +32,39 @@ export function clearSession() {
   // keepalive: the request finishes even though the caller navigates away.
   void fetch(LOGOUT_URL, { method: "POST", credentials: "include", keepalive: true }).catch(() => {});
 }
+
+/**
+ * Asks the server who is signed in (GET /api/auth/me, read from the httpOnly cookie) and
+ * brings the browser copy in line: updated when signed in, removed when the cookie is gone.
+ * Returns null when signed out. If the server can't be reached, falls back to the browser copy.
+ */
+export async function fetchCurrentUser(): Promise<User | null> {
+  let res: Response;
+  try {
+    res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "/api"}/auth/me`, { credentials: "include", cache: "no-store" });
+  } catch {
+    return getSession();
+  }
+  if (res.status === 401) {
+    forgetBrowserCopy();
+    return null;
+  }
+  if (!res.ok) return getSession();
+  const { user } = (await res.json()) as { user: User };
+  try {
+    // Keep the copy where it was ("Keep me logged in" = localStorage).
+    (localStorage.getItem(KEY) !== null ? localStorage : sessionStorage).setItem(KEY, JSON.stringify(user));
+  } catch {
+    /* ignore */
+  }
+  return user;
+}
+
+function forgetBrowserCopy() {
+  try {
+    localStorage.removeItem(KEY);
+    sessionStorage.removeItem(KEY);
+  } catch {
+    /* ignore */
+  }
+}

@@ -3,18 +3,24 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Modal } from "@/components/ui";
-import { clearSession, getSession } from "@/lib/session";
+import { clearSession, fetchCurrentUser, getSession } from "@/lib/session";
 import type { User } from "@/types";
 import { SiteShell } from "./SiteShell";
 
 const ROLE_LABEL = { resident: "Resident", municipality: "Municipality", admin: "Admin" } as const;
 
-/** Navbar + footer for pages anyone can open. Shows the logged-in navbar when a (mock) session exists. */
+/** Navbar + footer for pages anyone can open. Shows the logged-in navbar when the server confirms a session. */
 export function PublicLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [confirmLogout, setConfirmLogout] = useState(false);
-  useEffect(() => setUser(getSession()), []);
+  useEffect(() => {
+    // Show the browser copy at once, then confirm it with the server (it may have expired).
+    setUser(getSession());
+    let active = true;
+    fetchCurrentUser().then((u) => active && setUser(u));
+    return () => { active = false; };
+  }, []);
 
   return (
     <>

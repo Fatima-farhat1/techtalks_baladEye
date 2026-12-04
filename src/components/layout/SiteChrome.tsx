@@ -7,7 +7,7 @@ import { Icon, type IconName } from "@/features/reports/components/Icon";
 import { SITE_LINKS } from "@/features/reports/site-links";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { ROLE_HOME } from "@/lib/navigation";
-import { clearSession, getSession } from "@/lib/session";
+import { clearSession, fetchCurrentUser, getSession } from "@/lib/session";
 import type { User } from "@/types";
 import { LanguageSwitch } from "./LanguageSwitch";
 
@@ -20,7 +20,13 @@ import { LanguageSwitch } from "./LanguageSwitch";
 
 function useSessionUser() {
   const [user, setUser] = useState<User | null>(null);
-  useEffect(() => setUser(getSession()), []);
+  useEffect(() => {
+    // Show the browser copy at once, then confirm it with the server (it may have expired).
+    setUser(getSession());
+    let active = true;
+    fetchCurrentUser().then((u) => active && setUser(u));
+    return () => { active = false; };
+  }, []);
   return [user, setUser] as const;
 }
 
