@@ -9,7 +9,7 @@
 4. Read only the files a task needs. This file is the map; do not scan the whole codebase.
 
 ## What this is
-Civic issue reporting for Lebanon. Next.js 15 App Router, React 19, TypeScript, Tailwind, zod 3,
+Civic issue reporting for Lebanon. Next.js 16 App Router, React 19, TypeScript, Tailwind, zod 4 (`{ error }`, not `invalid_type_error`),
 MongoDB (Mongoose 9, photos in GridFS), deployed on Vercel. No SQL, no Docker.
 
 ## Commands
@@ -19,17 +19,19 @@ MongoDB (Mongoose 9, photos in GridFS), deployed on Vercel. No SQL, no Docker.
   port 3417. `E2E_SKIP_BUILD=1` reuses the last build.
 - Type errors: `node --import tsx tests/e2e/start-server.ts --build-only` (a production build that
   leaves a running dev server's `.next` alone).
-- Next reads `next.config.mjs`; `next.config.ts` is ignored.
+- Next reads `next.config.mjs`.
+- Tests never call DeepL: `tests/e2e/helpers/fake-deepl.ts` (port 3418) stands in for it.
 
 ## Map
 | Path | Contents |
 |---|---|
 | `src/server/` | Backend only. `db.ts`, `http.ts` (`route()`, `HttpError`), `models/`, `auth/`, `domain/`, `validation/`, `services/`, `serializers/`, `storage/`, `seed/` |
-| `src/server/services/` | `reports.ts` (create, list, filter), `moderation.ts` (all admin logic), `rating.ts`, `users.ts` |
+| `src/server/services/` | `reports.ts` (create, list, filter), `moderation.ts` (all admin logic), `rating.ts`, `users.ts`, `notifications.ts` (created by `transition()`), `translate.ts` (DeepL + MongoDB cache) |
 | `src/app/api/**/route.ts` | Thin HTTP adapters: auth check, zod parse, call a service |
 | `src/features/admin/` | Console. `actions.ts` -> `data/admin.service.ts` -> `moderation.ts` |
 | `src/features/reports/` | Public explore. `data/reports.service.ts` |
-| `src/lib/api/` | Browser calls for auth and resident screens; municipality and support are mock |
+| `src/lib/api/` | Browser calls for auth, resident screens, notifications, ratings; municipality and support are mock |
+| `src/lib/i18n/` | main's Arabic: `dictionary.ts` (hand-written, wins), `t()`/`<T>`; gaps come from `/api/translate` |
 | `tests/e2e/helpers/` | `resetDb`, `createUser`, `createReport`, `apiAs`, `loginAs`, test files |
 
 Server components and actions call services directly (never `fetch` the app's own API).
