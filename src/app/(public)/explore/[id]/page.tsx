@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FlagReportButton } from "@/components/reports/FlagReportButton";
 import { RatingPanel } from "@/components/reports/RatingPanel";
 import { TranslatedText } from "@/components/reports/TranslatedText";
 import { T } from "@/lib/i18n/T";
@@ -132,6 +133,7 @@ export default async function PublicReportPage({ params }: { params: Params }) {
             </Link>
           </section>
           {report.status === "resolved" && <RatingPanel reportId={report.id} />}
+          <FlagReportButton reportId={report.id} />
         </aside>
       </div>
 

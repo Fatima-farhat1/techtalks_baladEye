@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { BackButton } from "@/components/ui/BackButton";
 import { Icon, type IconName } from "@/features/reports/components/Icon";
 import { Logo } from "@/components/layout/SiteChrome";
-import { clearSession, getSession } from "@/lib/session";
+import { clearSession, fetchCurrentUser } from "@/lib/session";
 import { ToastProvider } from "./Toast";
 
 /** What the sidebar shows about the signed-in admin. */
@@ -21,6 +21,7 @@ export interface NavCounts {
   pendingEvidence: number;
   openFlags: number;
   readyToAssign: number;
+  openMessages: number;
 }
 
 const NAV: { href: string; label: string; icon: IconName; badge?: keyof NavCounts; exact?: boolean }[] = [
@@ -29,6 +30,7 @@ const NAV: { href: string; label: string; icon: IconName; badge?: keyof NavCount
   { href: "/admin/assignments", label: "Assignments", icon: "building", badge: "readyToAssign" },
   { href: "/admin/evidence", label: "Completion Requests", icon: "circlecheck", badge: "pendingEvidence" },
   { href: "/admin/flagged", label: "Flagged Reports", icon: "flag", badge: "openFlags" },
+  { href: "/admin/messages", label: "Messages", icon: "mail", badge: "openMessages" },
 ];
 
 const TITLES: [string, string][] = [
@@ -36,6 +38,7 @@ const TITLES: [string, string][] = [
   ["/admin/assignments", "Assignments"],
   ["/admin/evidence", "Completion Requests"],
   ["/admin/flagged", "Flagged Reports"],
+  ["/admin/messages", "Messages"],
   ["/admin/map", "Map view"],
   ["/admin", "Overview"],
 ];
@@ -53,30 +56,29 @@ export function AdminShell({
   const [open, setOpen] = useState(false);
   const [session, setSession] = useState<AdminUser | null>(null);
 
-  // Uses the MAIN login (src/lib/session.ts). Not signed in, or not an admin:
-  // go to /login. The session lives in the browser, so this check runs here.
+  // The signed-in user comes from the server (GET /api/auth/me). Not signed in, or not
+  // an admin: go to /login. The console layout also checks the role on the server.
   useEffect(() => {
-    const u = getSession() as unknown as {
-      role?: string;
-      name?: string;
-      fullName?: string;
-      email?: string;
-    } | null;
-    if (!u || u.role !== "admin") {
-      router.replace("/login");
-      return;
-    }
-    const name = u.name ?? u.fullName ?? u.email ?? "Admin";
-    setSession({
-      name,
-      role: "Moderator",
-      initials: name
-        .split(/\s+/)
-        .map((w) => w[0])
-        .join("")
-        .slice(0, 2)
-        .toUpperCase(),
+    let active = true;
+    fetchCurrentUser().then((u) => {
+      if (!active) return;
+      if (!u || u.role !== "admin") {
+        router.replace("/login");
+        return;
+      }
+      const name = u.fullName || u.email || "Admin";
+      setSession({
+        name,
+        role: "Moderator",
+        initials: name
+          .split(/\s+/)
+          .map((w) => w[0])
+          .join("")
+          .slice(0, 2)
+          .toUpperCase(),
+      });
     });
+    return () => { active = false; };
   }, [router]);
 
   function logout() {

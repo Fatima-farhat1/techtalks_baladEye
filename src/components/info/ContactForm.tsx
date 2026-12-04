@@ -6,9 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Mail, User } from "lucide-react";
 import { Button, ErrorMessage, Input, Notice, Select, Textarea } from "@/components/ui";
 import { sendContactMessage } from "@/lib/api/support";
-import { contactSchema, type ContactValues } from "@/lib/validation/support";
-
-const TOPICS = ["General question", "Technical problem or bug", "Feedback or suggestion", "Partnership", "Other"];
+import { CONTACT_TOPICS, contactSchema, type ContactValues } from "@/lib/validation/support";
 
 export function ContactForm() {
   const [sent, setSent] = useState(false);
@@ -34,7 +32,7 @@ export function ContactForm() {
       </div>
       <Select label="Topic" error={errors.topic?.message} {...register("topic")}>
         <option value="">Choose a topic</option>
-        {TOPICS.map((t) => <option key={t} value={t}>{t}</option>)}
+        {CONTACT_TOPICS.map((t) => <option key={t} value={t}>{t}</option>)}
       </Select>
       <Textarea label="Message" rows={6} maxLength={1000} counter={{ current: message.length, max: 1000 }} error={errors.message?.message} {...register("message")} />
       <Button type="submit" variant="secondary" size="lg" loading={isSubmitting}>{isSubmitting ? "Sending…" : "Send message"}</Button>

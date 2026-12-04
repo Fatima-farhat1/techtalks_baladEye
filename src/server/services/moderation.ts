@@ -11,6 +11,7 @@ import { HttpError } from "../http";
 import { FlagModel, type FlagDoc } from "../models/flag";
 import { ReportModel, type Actor, type ReportDoc, type ReportEvidence } from "../models/report";
 import { toAdminReport, toReportFlag } from "../serializers/admin";
+import { countOpenMessages } from "./messages";
 import { notifyReporter } from "./notifications";
 import { deletePhoto } from "../storage/photos";
 import type { EvidenceRejectionInput, RejectionInput } from "../validation/admin";
@@ -44,10 +45,11 @@ export async function getAdminReport(code: string) {
 }
 
 export async function getAdminOverview() {
-  const [byStatus, openFlags, pendingEvidence] = await Promise.all([
+  const [byStatus, openFlags, pendingEvidence, openMessages] = await Promise.all([
     ReportModel.aggregate<{ _id: ReportStatus; n: number }>([{ $group: { _id: "$status", n: { $sum: 1 } } }]),
     FlagModel.countDocuments({ status: "open" }),
     ReportModel.countDocuments({ status: "in_progress", "evidence.status": "pending" }),
+    countOpenMessages(),
   ]);
   const count = (status: ReportStatus) => byStatus.find((r) => r._id === status)?.n ?? 0;
   return {
@@ -61,6 +63,7 @@ export async function getAdminOverview() {
     awaitingReview: count("pending") + count("under_review"),
     openFlags,
     pendingEvidence,
+    openMessages,
   };
 }
 

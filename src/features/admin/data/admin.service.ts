@@ -6,11 +6,14 @@ import { dbConnect } from "@/server/db";
 import { MUNICIPALITIES } from "@/server/domain/municipalities";
 import { HttpError } from "@/server/http";
 import type { Actor } from "@/server/models/report";
+import * as messages from "@/server/services/messages";
+import type { AdminMessage } from "@/server/services/messages";
 import * as moderation from "@/server/services/moderation";
 import {
   evidenceRejection,
   flagId as flagIdRule,
   flagNote,
+  messageId,
   municipalityId as municipalityRule,
   reportCode,
   reportRejection,
@@ -47,6 +50,14 @@ async function adminChange(change: (admin: Actor) => Promise<{ message: string }
     if (error instanceof ZodError) return fail(error.issues[0].message);
     throw error;
   }
+}
+
+export async function listMessages(status?: "open" | "handled"): Promise<AdminMessage[]> {
+  return adminRead(() => messages.listMessages(status));
+}
+
+export async function markMessageHandled(id: string): Promise<ActionResult> {
+  return adminChange((admin) => messages.markMessageHandled(messageId.parse(id), admin));
 }
 
 export async function listAdminReports(statuses?: ReportStatus[]): Promise<AdminReport[]> {

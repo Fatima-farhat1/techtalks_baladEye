@@ -44,4 +44,15 @@ export function getPasswordStrength(password: string): { score: 0 | 1 | 2 | 3 | 
 }
 
 export const forgotPasswordSchema = z.object({ email });
+
+export const resetPasswordSchema = z
+  .object({
+    password: signupSchema.shape.password,
+    confirmPassword: z.string().min(1, "Re-enter your password"),
+  })
+  .refine((v) => v.password === v.confirmPassword, {
+    message: "Passwords don't match",
+    path: ["confirmPassword"],
+  });
+export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
 export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;

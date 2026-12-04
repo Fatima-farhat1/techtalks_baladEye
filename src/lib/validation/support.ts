@@ -1,5 +1,33 @@
 import { z } from "zod";
 
+/** Shared by the forms and the server, which accepts only these values. */
+export const CONTACT_TOPICS = ["General question", "Technical problem or bug", "Feedback or suggestion", "Partnership", "Other"];
+
+export const MISUSE_TYPES = [
+  "A report is a duplicate or spam",
+  "A report has a fake or wrong location",
+  "A photo shows faces, licence plates or private information",
+  "Abusive or offensive content",
+  "Someone is misusing an account",
+  "Other",
+];
+
+/** Reasons for flagging one public report ("Report this" button; misuse reports with a report ID). */
+export const FLAG_REASONS = [
+  "Duplicate or spam",
+  "Wrong or fake location",
+  "Photo shows faces, licence plates or private information",
+  "Abusive or offensive content",
+  "Already fixed",
+  "Other",
+];
+
+export const flagSchema = z.object({
+  reason: z.string().min(1, "Choose a reason"),
+  details: z.string().trim().max(500, "Keep it under 500 characters"),
+});
+export type FlagValues = z.infer<typeof flagSchema>;
+
 const email = z.string().trim().min(1, "Enter your email address").email("Enter a valid email address, e.g. name@example.com");
 
 export const contactSchema = z.object({

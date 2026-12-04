@@ -18,3 +18,8 @@ export const loginBody = z.object({
 });
 
 export const forgotPasswordBody = z.object({ email });
+
+export const resetPasswordBody = z.object({
+  token: z.string({ error: "This reset link is invalid or has expired. Ask for a new one." }).min(20).max(200),
+  password: form.password.pipe(z.string().max(200, "Password is too long")),
+});

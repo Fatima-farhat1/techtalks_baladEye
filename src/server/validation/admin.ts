@@ -41,6 +41,10 @@ export const flagId = z
   .string({ error: "This flag no longer exists." })
   .regex(/^[a-f0-9]{24}$/i, "This flag no longer exists.");
 
+export const messageId = z
+  .string({ error: "This message no longer exists." })
+  .regex(/^[a-f0-9]{24}$/i, "This message no longer exists.");
+
 export const flagNote = z
   .string({ error: "The note must be text." })
   .trim()

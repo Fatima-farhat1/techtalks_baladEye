@@ -12,6 +12,7 @@ import path from "node:path";
 import { MongoMemoryServer } from "mongodb-memory-server-core";
 import { E2E } from "./env";
 import { startFakeDeepl } from "./helpers/fake-deepl";
+import { startFakeMail } from "./helpers/fake-mail";
 
 const nextBin = require.resolve("next/dist/bin/next");
 
@@ -31,6 +32,9 @@ const env: NodeJS.ProcessEnv = {
   DEEPL_API_KEY: "e2e-fake-key:fx",
   DEEPL_API_URL: `${E2E.deeplUrl}/v2/translate`,
   TRANSLATE_DAILY_CHARS: String(E2E.translateDailyChars),
+  SMTP_HOST: "127.0.0.1",
+  SMTP_PORT: String(E2E.smtpPort),
+  APP_URL: E2E.baseURL,
 };
 
 /** `process.execPath` instead of npx.cmd, which Node refuses to spawn without a shell on Windows. */
@@ -67,6 +71,7 @@ async function main() {
   }
 
   const deepl = await startFakeDeepl(E2E.deeplPort);
+  const mail = await startFakeMail(E2E.smtpPort, E2E.mailHttpPort);
 
   if (process.env.E2E_SKIP_BUILD !== "1") {
     const code = await exited(next("build"));
@@ -80,6 +85,7 @@ async function main() {
   const stop = async () => {
     server.kill();
     deepl.close();
+    mail.close();
     await mongo.stop();
     process.exit(0);
   };

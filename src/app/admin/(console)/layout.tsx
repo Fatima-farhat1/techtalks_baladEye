@@ -20,6 +20,7 @@ export default async function ConsoleLayout({ children }: LayoutProps<"/admin">)
         pendingEvidence: o.pendingEvidence,
         openFlags: o.openFlags,
         readyToAssign: o.approved,
+        openMessages: o.openMessages,
       }}
     >
       {children}

@@ -6,16 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Mail } from "lucide-react";
 import { Button, ErrorMessage, Input, Notice, Select, Textarea } from "@/components/ui";
 import { submitMisuseReport } from "@/lib/api/support";
-import { misuseSchema, type MisuseValues } from "@/lib/validation/support";
-
-const TYPES = [
-  "A report is a duplicate or spam",
-  "A report has a fake or wrong location",
-  "A photo shows faces, licence plates or private information",
-  "Abusive or offensive content",
-  "Someone is misusing an account",
-  "Other",
-];
+import { MISUSE_TYPES, misuseSchema, type MisuseValues } from "@/lib/validation/support";
 
 export function MisuseForm() {
   const [sent, setSent] = useState(false);
@@ -37,7 +28,7 @@ export function MisuseForm() {
       {serverError && <ErrorMessage title="We couldn't send your report." message={serverError} />}
       <Select label="What are you reporting?" error={errors.type?.message} {...register("type")}>
         <option value="">Choose one</option>
-        {TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+        {MISUSE_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
       </Select>
       <Input label="Report ID (optional)" placeholder="e.g. BE-1482" error={errors.reportCode?.message} {...register("reportCode")} />
       <Textarea label="What happened?" rows={6} maxLength={1000} counter={{ current: description.length, max: 1000 }} error={errors.description?.message} {...register("description")} />

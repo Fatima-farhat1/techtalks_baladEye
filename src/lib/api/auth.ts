@@ -30,3 +30,10 @@ export function register({ fullName, email, password }: SignupValues) {
 export async function requestPasswordReset(email: string): Promise<void> {
   await apiFetch("/auth/forgot-password", { json: { email } });
 }
+
+/**
+ *   POST /auth/reset-password  body { token, password } -> 200; 400 if the link is invalid, used or expired
+ */
+export async function resetPassword(token: string, password: string): Promise<void> {
+  await apiFetch("/auth/reset-password", { json: { token, password } });
+}
