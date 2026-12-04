@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Button, Card, CardTitle, ErrorMessage, Modal, Notice, StatusBadge, Textarea } from "@/components/ui";
 import { updateProgress } from "@/lib/api/municipality";
 import type { Report } from "@/types";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { T } from "@/lib/i18n/T";
 
 const COPY: Partial<Record<Report["status"], string>> = {
   approved: "This report is approved and public. Mark it as In Progress when work begins.",
@@ -13,6 +15,7 @@ const COPY: Partial<Record<Report["status"], string>> = {
 };
 
 export function ProgressUpdate({ report, onUpdated }: { report: Report; onUpdated: (r: Report) => void }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
   const [loading, setLoading] = useState(false);
@@ -36,21 +39,21 @@ export function ProgressUpdate({ report, onUpdated }: { report: Report; onUpdate
   return (
     <Card>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <CardTitle>Repair progress</CardTitle>
-        <div className="flex items-center gap-2 text-sm text-muted">Current status <StatusBadge status={report.status} /></div>
+        <CardTitle><T>{"Repair progress"}</T></CardTitle>
+        <div className="flex items-center gap-2 text-sm text-muted"><T>{"Current status"}</T> <StatusBadge status={report.status} /></div>
       </div>
-      <p className="mt-3 text-sm font-normal text-muted">{COPY[report.status] ?? "Progress can be updated once the report is approved."}</p>
+      <p className="mt-3 text-sm font-normal text-muted">{t(COPY[report.status] ?? "Progress can be updated once the report is approved.")}</p>
       {success && <Notice className="mt-4" title={success} />}
       {report.status === "approved" && (
-        <Button className="mt-4" variant="secondary" onClick={() => { setError(null); setOpen(true); }}>Mark as In Progress</Button>
+        <Button className="mt-4" variant="secondary" onClick={() => { setError(null); setOpen(true); }}><T>{"Mark as In Progress"}</T></Button>
       )}
 
       <Modal
-        open={open} onClose={() => !loading && setOpen(false)} size="sm" title="Mark as In Progress?"
-        description="The status changes to In Progress and is shown to the resident and on the public map."
-        footer={<><Button variant="outline" disabled={loading} onClick={() => setOpen(false)}>Cancel</Button><Button variant="secondary" loading={loading} onClick={confirm}>Confirm</Button></>}
+        open={open} onClose={() => !loading && setOpen(false)} size="sm" title={t("Mark as In Progress?")}
+        description={t("The status changes to In Progress and is shown to the resident and on the public map.")}
+        footer={<><Button variant="outline" disabled={loading} onClick={() => setOpen(false)}><T>{"Cancel"}</T></Button><Button variant="secondary" loading={loading} onClick={confirm}><T>{"Confirm"}</T></Button></>}
       >
-        <Textarea label="Note (optional)" rows={3} maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Crew scheduled for Thursday" counter={{ current: note.length, max: 200 }} />
+        <Textarea label={t("Note (optional)")} rows={3} maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("e.g. Crew scheduled for Thursday")} counter={{ current: note.length, max: 200 }} />
         {error && <ErrorMessage className="mt-3" title="We couldn't update the status." message={error} />}
       </Modal>
     </Card>

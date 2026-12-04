@@ -96,7 +96,7 @@ export function ErrorMessage({ title, message, onRetry, className }: ErrorMessag
 
 /* ---------- Notice (success / info) ---------- */
 
-export function Notice({ variant = "success", title, message, className }: { variant?: "success" | "info"; title: string; message?: string; className?: string }) {
+export function Notice({ variant = "success", title, message, className }: { variant?: "success" | "info"; title: string; message?: ReactNode; className?: string }) {
   const Icon = variant === "success" ? CheckCircle2 : Info;
   return (
     <div
@@ -110,7 +110,7 @@ export function Notice({ variant = "success", title, message, className }: { var
       <Icon className="mt-0.5 size-5 shrink-0" aria-hidden />
       <div>
         <p className="font-semibold"><T>{title}</T></p>
-        {message && <p className="mt-0.5 font-normal"><T>{message}</T></p>}
+        {message && <p className="mt-0.5 font-normal">{typeof message === "string" ? <T>{message}</T> : message}</p>}
       </div>
     </div>
   );

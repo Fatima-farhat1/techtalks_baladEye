@@ -5,8 +5,11 @@ import Link from "next/link";
 import { ClipboardList, FileText, MapPin } from "lucide-react";
 import { Button, buttonStyles, Card, CategoryIcon, EmptyState, ErrorMessage, LoadingState, StatusBadge } from "@/components/ui";
 import { ReportThumb } from "@/components/reports/ReportThumb";
+import { TranslatedText } from "@/components/reports/TranslatedText";
+import { USE_SAMPLE_DATA } from "@/lib/api/municipality";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { T, LocalDate } from "@/lib/i18n/T";
 import { CATEGORY_META, STATUS_META } from "@/lib/constants";
-import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Report, ReportStatus } from "@/types";
 
@@ -16,6 +19,7 @@ const FILTERS: ReportStatus[] = ["approved", "in_progress", "waiting_confirmatio
 interface Props { reports: Report[] | null; loading: boolean; error: string | null; onRetry: () => void }
 
 function StatCard({ label, count, dot, active, dark, onClick }: { label: string; count: string | number; dot?: string; active: boolean; dark?: boolean; onClick: () => void }) {
+  const { t } = useLanguage();
   return (
     <button
       type="button" aria-pressed={active} onClick={onClick}
@@ -27,7 +31,7 @@ function StatCard({ label, count, dot, active, dark, onClick }: { label: string;
     >
       <p className={cn("flex items-center gap-2 text-small", dark ? "text-white" : "text-muted")}>
         {dark ? <FileText className="size-4" aria-hidden /> : <span className={cn("size-2 shrink-0 rounded-full", dot)} aria-hidden />}
-        {label}
+        {t(label)}
       </p>
       <p className="mt-2 text-3xl font-bold">{count}</p>
     </button>
@@ -35,14 +39,15 @@ function StatCard({ label, count, dot, active, dark, onClick }: { label: string;
 }
 
 export function AssignedReports({ reports, loading, error, onRetry }: Props) {
+  const { t } = useLanguage();
   const [filter, setFilter] = useState<ReportStatus | "all">("all");
   const shown = useMemo(() => (reports ?? []).filter((r) => filter === "all" || r.status === filter), [reports, filter]);
   const count = (s: ReportStatus | "all") => (s === "all" ? reports?.length : reports?.filter((r) => r.status === s).length) ?? 0;
 
   return (
     <div>
-      <div role="group" aria-label="Filter by status" className="grid grid-cols-2 gap-3 md:grid-cols-5">
-        <StatCard dark label="Assigned reports" count={loading ? "–" : count("all")} active={filter === "all"} onClick={() => setFilter("all")} />
+      <div role="group" aria-label={t("Filter by status")} className="grid grid-cols-2 gap-3 md:grid-cols-5">
+        <StatCard dark label={t("Assigned reports")} count={loading ? "–" : count("all")} active={filter === "all"} onClick={() => setFilter("all")} />
         {FILTERS.map((s) => (
           <StatCard key={s} label={STATUS_META[s].label} dot={STATUS_META[s].dot} count={loading ? "–" : count(s)} active={filter === s} onClick={() => setFilter(s)} />
         ))}
@@ -56,7 +61,7 @@ export function AssignedReports({ reports, loading, error, onRetry }: Props) {
         ) : shown.length === 0 ? (
           <Card padding="none">
             <EmptyState icon={ClipboardList} title="No reports here" description={filter === "all" ? "No reports have been assigned yet." : "No assigned reports have this status."}>
-              {filter !== "all" && <Button variant="secondary" onClick={() => setFilter("all")}>Show all</Button>}
+              {filter !== "all" && <Button variant="secondary" onClick={() => setFilter("all")}><T>{"Show all"}</T></Button>}
             </EmptyState>
           </Card>
         ) : (
@@ -71,14 +76,14 @@ export function AssignedReports({ reports, loading, error, onRetry }: Props) {
                   <div className="flex flex-1 flex-col p-5">
                     <p className="flex items-center gap-2 text-small text-muted">
                       <CategoryIcon category={r.category} size="sm" className="bg-transparent" />
-                      <span className="font-semibold text-ink">{CATEGORY_META[r.category].label}</span> #{r.code}
+                      <span className="font-semibold text-ink">{t(CATEGORY_META[r.category].label)}</span> #{r.code}
                     </p>
-                    <h2 className="mt-1 text-h3">{r.title}</h2>
-                    <p className="mt-1 line-clamp-2 text-sm font-normal text-muted">{r.description}</p>
-                    <p className="mt-2 flex items-center gap-1 text-small font-normal text-muted"><MapPin className="size-3.5" aria-hidden /> {r.address}</p>
+                    <h2 className="mt-1 text-h3"><TranslatedText reportId={r.id} field="title" sample={USE_SAMPLE_DATA}>{r.title}</TranslatedText></h2>
+                    <p className="mt-1 line-clamp-2 text-sm font-normal text-muted"><TranslatedText reportId={r.id} field="description" sample={USE_SAMPLE_DATA}>{r.description}</TranslatedText></p>
+                    <p className="mt-2 flex items-center gap-1 text-small font-normal text-muted"><MapPin className="size-3.5" aria-hidden /> <TranslatedText reportId={r.id} field="address" sample={USE_SAMPLE_DATA}>{r.address}</TranslatedText></p>
                     <div className="mt-auto flex items-center justify-between pt-4">
-                      <span className="text-small font-normal text-muted">{formatDate(r.submittedAt)}</span>
-                      <Link href={`/municipality/reports/${r.id}`} className={buttonStyles({ variant: "outline", size: "sm" })}>Open report</Link>
+                      <span className="text-small font-normal text-muted"><LocalDate iso={r.submittedAt} /></span>
+                      <Link href={`/municipality/reports/${r.id}`} className={buttonStyles({ variant: "outline", size: "sm" })}><T>{"Open report"}</T></Link>
                     </div>
                   </div>
                 </Card>

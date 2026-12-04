@@ -56,16 +56,16 @@ function load(reportId: string) {
  * cached in MongoDB). Renders the original text until the translation arrives. A list of
  * reports makes one request for all of them.
  */
-export function TranslatedText({ reportId, field, children }: { reportId: string; field: Field; children: string }) {
-  const { lang } = useLanguage();
+export function TranslatedText({ reportId, field, children, sample = false }: { reportId: string; field: Field; children: string; sample?: boolean }) {
+  const { lang, t } = useLanguage();
   const [arabic, setArabic] = useState<string | null>(null);
 
   useEffect(() => {
-    if (lang !== "ar") return;
+    if (lang !== "ar" || sample) return;
     let active = true;
     load(reportId).then((t) => active && t && setArabic(t[field]));
     return () => { active = false; };
-  }, [lang, reportId, field]);
+  }, [lang, reportId, field, sample]);
 
-  return <>{lang === "ar" && arabic ? arabic : children}</>;
+  return <>{sample ? t(children) : lang === "ar" && arabic ? arabic : children}</>;
 }

@@ -196,6 +196,7 @@ Paths are under `src/`. None of these changes the design.
 | `lib/i18n/T.tsx` `LocalDate`; every date in public, resident and admin screens; `components/info/InfoPage.tsx` takes an ISO `updated` date | Dates follow the chosen language (Lebanese Arabic month names, Western digits); `lib/format.ts` stays for municipality screens | Owner: dates stayed English |
 | Addresses and rejection messages in report lists, report pages and the admin console; `ErrorMessage` and `RejectionNote` accept a node as `message` | Shown through `TranslatedText` (`address`, `location`, `rejection` fields) | Owner: report pages stayed partly English |
 | `src/app/(public)/Layout.tsx` (deleted), CSS-import `@ts-ignore` comments | Removed | Dead code; the type check passes without them |
+| Municipality dashboard, shell, report details, progress and evidence; `components/reports/TranslatedText.tsx`, `components/ui/Feedback.tsx`, `lib/i18n/{dictionary,LanguageProvider}.tsx` | Arabic switch covers the municipality UI and sample report text; stable UI copy uses the dictionary, sample text uses the cached translation API in small batches, and dates use `LocalDate` | Sample report ids are absent from the database-backed report translation endpoint; the Arabic view previously left assigned reports untranslated |
 
 Config: `next.config.mjs` and the new `tsconfig.e2e.json` give tests a separate build folder.
 
@@ -246,6 +247,8 @@ Each item has a spec in `tests/e2e/`.
   warnings). The unused `app/(public)/Layout.tsx` and the `@ts-ignore` above CSS imports were removed.
 
 ## Handoff to teammate D
+Municipality Arabic now works with sample reports through `TranslatedText sample`. When replacing sample data with TB-77, use the normal database-backed `TranslatedText` path, and keep the dictionary entries and language switch. `tests/e2e/municipality-arabic.spec.ts` covers the current sample-data flow.
+
 Share these commits before starting, to avoid conflicts in `server/models/report.ts`, `lib/api/*` and
 `package.json`.
 
@@ -272,10 +275,9 @@ list, detail, progress and evidence all exist.
 - Until TB-82, real municipalities cannot upload evidence, so outside demo data nothing can be resolved
   or rated. Municipality screens do not show real reports.
 - Only the reporter can rate, so a summary has at most one rating.
-- Municipality screens are not translated (D's). Report titles, descriptions, addresses and rejection
-  messages are machine translated; other things people write (evidence comments, flag and message
-  text, names) are shown as written. Translation needs `DEEPL_API_KEY` where the app runs (on Vercel
-  too, not only in `.env.local`).
+- Municipality screens and sample report text switch to Arabic. Report titles, descriptions, addresses,
+  evidence comments and rejection messages use cached machine translation when needed; names remain as written.
+  Translation needs `DEEPL_API_KEY` where the app runs (on Vercel too, not only in `.env.local`).
 - Email needs `GMAIL_USER` and `GMAIL_APP_PASSWORD`; Gmail allows about 500 emails a day.
 - Rate limits use the first `x-forwarded-for` address, which Vercel sets; people behind one network
   share the sign-up and contact limits. No pagination.

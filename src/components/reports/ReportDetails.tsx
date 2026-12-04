@@ -18,10 +18,11 @@ interface Props {
   report: Report;
   backHref: string;
   backLabel: string;
+  sample?: boolean;
   children?: ReactNode; // extra panels (e.g. municipality actions)
 }
 
-export function ReportDetails({ report, backHref, backLabel, children }: Props) {
+export function ReportDetails({ report, backHref, backLabel, sample = false, children }: Props) {
   const category = CATEGORY_META[report.category];
   const { t } = useLanguage();
   return (
@@ -35,7 +36,7 @@ export function ReportDetails({ report, backHref, backLabel, children }: Props) 
       <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="flex items-center gap-2 text-sm font-semibold text-muted"><category.icon className="size-4" aria-hidden /> {t(category.label)} · #{report.code}</p>
-          <h1 className="mt-1 text-h1"><TranslatedText reportId={report.id} field="title">{report.title}</TranslatedText></h1>
+          <h1 className="mt-1 text-h1"><TranslatedText reportId={report.id} field="title" sample={sample}>{report.title}</TranslatedText></h1>
         </div>
         <StatusBadge status={report.status} className="text-sm" />
       </div>
@@ -51,12 +52,12 @@ export function ReportDetails({ report, backHref, backLabel, children }: Props) 
             <div className="space-y-5 p-6">
               <div>
                 <h2 className="text-small text-muted"><T>{"Description"}</T></h2>
-                <p className="mt-1 text-body"><TranslatedText reportId={report.id} field="description">{report.description}</TranslatedText></p>
+                <p className="mt-1 text-body"><TranslatedText reportId={report.id} field="description" sample={sample}>{report.description}</TranslatedText></p>
               </div>
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <h2 className="text-small text-muted"><T>{"Location"}</T></h2>
-                  <p className="mt-1 flex items-start gap-1.5 text-sm font-semibold"><MapPin className="mt-0.5 size-4 shrink-0 text-cone" aria-hidden /> <TranslatedText reportId={report.id} field="address">{report.address}</TranslatedText></p>
+                  <p className="mt-1 flex items-start gap-1.5 text-sm font-semibold"><MapPin className="mt-0.5 size-4 shrink-0 text-cone" aria-hidden /> <TranslatedText reportId={report.id} field="address" sample={sample}>{report.address}</TranslatedText></p>
                   <p className="mt-0.5 pl-5.5 font-mono text-small font-normal text-muted">{formatCoords(report.latitude, report.longitude)}</p>
                 </div>
                 <div>

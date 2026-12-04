@@ -8,6 +8,7 @@ const KEY = "baladeye.lang";
 /** Machine translations of strings missing from the dictionary (POST /api/translate, cached in MongoDB). */
 const AUTO_KEY = "baladeye.auto-ar";
 const BATCH = 50;
+const BATCH_CHARS = 300;
 
 interface LanguageContextValue {
   lang: Lang;
@@ -37,7 +38,14 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const flush = useCallback(async () => {
     timer.current = null;
     while (queue.current.size) {
-      const texts = [...queue.current].slice(0, BATCH);
+      // Keep each request small enough for low daily translation allowances.
+      const texts: string[] = [];
+      let chars = 0;
+      for (const value of queue.current) {
+        if (texts.length >= BATCH || chars + value.length > BATCH_CHARS) break;
+        texts.push(value);
+        chars += value.length;
+      }
       texts.forEach((text) => queue.current.delete(text));
       try {
         const res = await fetch("/api/translate", {

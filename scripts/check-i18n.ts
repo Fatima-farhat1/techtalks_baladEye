@@ -1,6 +1,5 @@
 /**
- * Checks the Arabic translation of the screens in scope (public, auth, resident, admin; not the
- * municipality screens, which teammate D is building).
+ * Checks the Arabic translation of the screens in scope, including municipality screens.
  *
  *   npx tsx scripts/check-i18n.ts            every English string the code translates has a
  *                                            hand-written entry in src/lib/i18n/dictionary.ts
@@ -22,6 +21,7 @@ const SCOPE = [
   "src/app/(public)",
   "src/app/(auth)",
   "src/app/(resident)",
+  "src/app/(municipality)",
   "src/app/admin",
   "src/app/page.tsx",
   "src/app/not-found.tsx",
@@ -31,12 +31,13 @@ const SCOPE = [
   "src/components/info",
   "src/components/layout",
   "src/components/maps",
+  "src/components/municipality",
   "src/components/reports",
   "src/components/ui",
   "src/features/admin/components",
   "src/features/reports/components",
 ];
-const OUT_OF_SCOPE = [/components[\\/]layout[\\/]MunicipalityShell\.tsx$/, /components[\\/]municipality[\\/]/];
+const OUT_OF_SCOPE: RegExp[] = [];
 
 /**
  * Files whose string literals reach the screens through t() or <T> at render time: status and

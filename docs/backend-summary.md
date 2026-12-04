@@ -80,7 +80,7 @@ Notifications are stored in the database, so they appear on any device, and the 
 new ones every 30 seconds.
 
 ## 7. Arabic translation
-Every public, resident, sign-in and admin screen can be switched to Arabic. About 700 hand-written
+Every public, resident, sign-in, admin and municipality screen can be switched to Arabic. Hand-written
 translations cover the interface, the statuses and categories, city names and error messages, and a
 check fails the tests if new text is added without one. What people write is translated
 automatically using DeepL, a translation service:
@@ -109,5 +109,5 @@ mistakes (ESLint).
   can't reach "resolved".
 - The site has not yet been deployed or tested on the live hosting (Vercel) and cloud database
   (MongoDB Atlas).
-- Municipality screens are not translated into Arabic yet, and dates are shown in English.
+- Municipality screens show Arabic interface text and dates when Arabic is selected. Their sample reports use the cached DeepL text translation; real report translation will follow the database path once the municipality API is connected.
 - Sending email needs a Gmail account with an app password in the site settings.
