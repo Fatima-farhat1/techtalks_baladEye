@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BackButton } from "@/components/ui/BackButton";
 import { Icon, type IconName } from "@/features/reports/components/Icon";
+import { NotificationsMenu } from "@/components/layout/NotificationsMenu";
 import { Logo } from "@/components/layout/SiteChrome";
 import { clearSession, fetchCurrentUser } from "@/lib/session";
 import { ToastProvider } from "./Toast";
@@ -194,6 +195,9 @@ export function AdminShell({
             <div className="leading-tight">
               <p className="text-[12px] text-[color:var(--muted)]">Admin console</p>
               <h1 className="text-[18px] font-bold">{title}</h1>
+            </div>
+            <div className="ms-auto">
+              <NotificationsMenu role="admin" />
             </div>
           </header>
           <main className="mx-auto w-full max-w-[1180px] px-4 pb-16 pt-6 sm:px-6">{children}</main>

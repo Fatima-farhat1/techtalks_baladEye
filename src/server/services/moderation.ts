@@ -12,7 +12,7 @@ import { FlagModel, type FlagDoc } from "../models/flag";
 import { ReportModel, type Actor, type ReportDoc, type ReportEvidence } from "../models/report";
 import { toAdminReport, toReportFlag } from "../serializers/admin";
 import { countOpenMessages } from "./messages";
-import { notifyReporter } from "./notifications";
+import { notifyReporter, notifyStaff } from "./notifications";
 import { deletePhoto } from "../storage/photos";
 import type { EvidenceRejectionInput, RejectionInput } from "../validation/admin";
 
@@ -107,8 +107,10 @@ async function transition(code: string, expected: object, update: UpdateQuery<Re
     returnDocument: "after",
   }).lean<ReportDoc>();
   if (updated) {
-    // Every transition pushes exactly one history entry: tell the reporter about it.
-    await notifyReporter(updated, updated.history.at(-1));
+    // Every transition pushes exactly one history entry: tell the reporter (and the staff
+    // who must act on it) about it.
+    const entry = updated.history.at(-1);
+    await Promise.all([notifyReporter(updated, entry), notifyStaff(updated, entry)]);
     return updated;
   }
   if (!(await ReportModel.exists({ code }))) throw new HttpError(404, "This report no longer exists.");

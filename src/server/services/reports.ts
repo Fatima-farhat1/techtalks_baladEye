@@ -5,6 +5,7 @@ import { nextReportCode } from "../domain/codes";
 import { cityFromCoordinates } from "../domain/geo";
 import { historyEntry } from "../domain/history";
 import { ReportModel, type ReportDoc } from "../models/report";
+import { notifyNewReport } from "./notifications";
 import { deletePhoto, savePhoto, type PhotoType } from "../storage/photos";
 import type { ReportFields } from "../validation/report";
 
@@ -36,7 +37,9 @@ export async function createReport(
         }),
       ],
     });
-    return report.toObject();
+    const saved = report.toObject();
+    await notifyNewReport(saved);
+    return saved;
   } catch (error) {
     await deletePhoto(photoFileId).catch(() => {}); // never keep a photo without a report
     throw error;

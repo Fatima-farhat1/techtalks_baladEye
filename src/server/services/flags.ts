@@ -3,6 +3,7 @@ import { FLAG_REASONS } from "@/lib/validation/support";
 import { isPublicReport } from "../domain/access";
 import { HttpError } from "../http";
 import { FlagModel, type FlagDoc } from "../models/flag";
+import { notifyAdmins } from "./notifications";
 import { findReport } from "./reports";
 
 /** Misuse-form types that are about one report, as flag reasons. */
@@ -47,6 +48,15 @@ export async function flagReport(code: string, reason: string, details: string, 
     flaggedBy: userId ? [userId] : [],
     flaggedAt: new Date(),
     status: "open",
+  });
+  // Only a new flag rings the bell; more of the same are added to its count.
+  await notifyAdmins({
+    type: "new_flag",
+    text: "A report was flagged",
+    link: "/admin/flagged",
+    reportCode: code,
+    reportTitle: report.title,
+    at: created.flaggedAt,
   });
   return created.toObject();
 }

@@ -5,9 +5,14 @@ import { HttpError } from "../http";
 import { MessageModel, type MessageDoc } from "../models/message";
 import type { Actor } from "../models/report";
 import { flagReasonForMisuse, flagReport, normalizeReportCode } from "./flags";
+import { notifyAdmins } from "./notifications";
+
+/** Admins hear about every new message; the subject is the item's second line. */
+const notifyNewMessage = (message: MessageDoc) =>
+  notifyAdmins({ type: "new_message", text: "New message", link: "/admin/messages", reportTitle: message.subject, at: message.createdAt });
 
 export async function saveContactMessage(input: ContactValues, userId?: string) {
-  await MessageModel.create({
+  const message = await MessageModel.create({
     kind: "contact",
     name: input.name,
     email: input.email,
@@ -15,12 +20,13 @@ export async function saveContactMessage(input: ContactValues, userId?: string) 
     body: input.message,
     userId,
   });
+  await notifyNewMessage(message.toObject());
 }
 
 /** Also flags the report when the message names a public one. */
 export async function saveMisuseReport(input: MisuseValues, userId?: string) {
   const reportCode = normalizeReportCode(input.reportCode) ?? undefined;
-  await MessageModel.create({
+  const message = await MessageModel.create({
     kind: "misuse",
     email: input.email || undefined,
     subject: input.type,
@@ -28,6 +34,7 @@ export async function saveMisuseReport(input: MisuseValues, userId?: string) {
     body: input.description,
     userId,
   });
+  await notifyNewMessage(message.toObject());
   if (reportCode) {
     await flagReport(reportCode, flagReasonForMisuse(input.type), input.description.slice(0, 500)).catch((error) => {
       // The message is saved either way; a flag that can't be added is not the sender's problem.

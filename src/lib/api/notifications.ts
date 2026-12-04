@@ -8,10 +8,20 @@ import { apiFetch } from "./client";
  */
 export interface AppNotification {
   id: string;
+  /** report_status (residents), or new_report, new_flag, new_message, evidence_submitted (admins),
+   *  report_assigned, evidence_rejected (municipalities). */
+  type: string;
+  /** The report's public id; empty when the item is not about a report. */
   reportId: string;
   code: string;
+  /** The report's title, or a message's subject. */
   title: string;
-  status: ReportStatus;
+  /** Resident items: the status the menu names. */
+  status?: ReportStatus;
+  /** Staff items: the heading (English; translated with t()). */
+  text?: string;
+  /** Where the item leads. */
+  link: string;
   date: string;
   read: boolean;
 }

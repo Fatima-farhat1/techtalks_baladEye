@@ -19,10 +19,22 @@ const TITLE: Record<ReportStatus, string> = {
   rejected: "Report rejected",
 };
 
+/** How often the bell asks for new items while the tab is visible. */
+const POLL_MS = 30_000;
+
+/** The empty-state hint for each role. */
+const EMPTY_HINT: Record<Role, string> = {
+  resident: "Updates on your reports will appear here.",
+  admin: "New reports, flags, messages and repair evidence will appear here.",
+  municipality: "Reports assigned to you will appear here.",
+  guest: "Updates on your reports will appear here.",
+};
+
 /**
- * Bell with a dropdown of status updates on the resident's own reports.
- * Notifications and their read state are stored in the database (GET /api/notifications),
- * so they follow the resident across browsers. Other roles see the empty state.
+ * Bell with a dropdown of the signed-in user's notifications: status updates on a resident's
+ * reports, or the work waiting for an admin or a municipality. Stored in the database
+ * (GET /api/notifications), so they follow the user across browsers; refreshed every 30 s
+ * while the tab is visible, when the tab comes back, and when the menu opens.
  */
 export function NotificationsMenu({ role }: { role: Role }) {
   const { t } = useLanguage();
@@ -32,14 +44,18 @@ export function NotificationsMenu({ role }: { role: Role }) {
   const ref = useRef<HTMLDivElement>(null);
 
   const load = useCallback(() => {
-    if (role !== "resident") return;
     getNotifications()
       .then((data) => { setItems(data.items); setUnread(data.unread); })
       .catch(() => {});
-  }, [role]);
+  }, []);
 
   useEffect(() => {
     load();
+    const visible = () => document.visibilityState === "visible";
+    const timer = setInterval(() => visible() && load(), POLL_MS);
+    const onVisible = () => visible() && load();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
   }, [load]);
 
   useEffect(() => {
@@ -86,20 +102,22 @@ export function NotificationsMenu({ role }: { role: Role }) {
           {items.length === 0 ? (
             <div className="px-4 py-8 text-center">
               <p className="text-sm font-semibold">{t("No notifications yet")}</p>
-              <p className="mt-1 text-small font-normal text-muted">{t("Updates on your reports will appear here.")}</p>
+              <p className="mt-1 text-small font-normal text-muted">{t(EMPTY_HINT[role])}</p>
             </div>
           ) : (
             <ul className="max-h-96 divide-y divide-line overflow-y-auto">
               {items.map((i) => (
                 <li key={i.id}>
                   <Link
-                    href={`/report/${i.reportId}`} role="menuitem" onClick={() => setOpen(false)}
+                    href={i.link} role="menuitem" onClick={() => setOpen(false)}
                     className={cn("flex gap-3 px-4 py-3 hover:bg-paper", !i.read && "bg-cone/5")}
                   >
                     <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", !i.read ? "bg-cone" : "bg-transparent")} aria-hidden />
                     <span className="min-w-0 text-sm">
-                      <span className={cn("block", !i.read ? "font-bold" : "font-semibold")}>{t(TITLE[i.status])}</span>
-                      <span className="block truncate font-normal text-muted">#{i.code} {i.title}</span>
+                      <span className={cn("block", !i.read ? "font-bold" : "font-semibold")}>{t(i.text ?? (i.status ? TITLE[i.status] : "Notification"))}</span>
+                      {(i.code || i.title) && (
+                        <span className="block truncate font-normal text-muted">{i.code && `#${i.code} `}{i.title}</span>
+                      )}
                       <span className="block text-small font-normal text-muted">{formatShortDate(i.date)}</span>
                     </span>
                   </Link>
