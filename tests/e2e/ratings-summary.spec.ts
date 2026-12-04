@@ -66,6 +66,11 @@ test("the reporter rates from the report page and the panel shows the database r
   await expect(page.getByText("Thanks, your rating was saved.")).toBeVisible();
   await expect(page.getByText("4.0 · 1 rating")).toBeVisible();
 
+  // A rating is final: afterwards the reporter sees it, with no way to change it.
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(page.getByText("Your rating")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Submit rating|Update rating/ })).toHaveCount(0);
+
   // Stored in the database: a guest sees it too.
   await page.context().clearCookies();
   await page.evaluate(() => localStorage.clear());
@@ -74,11 +79,16 @@ test("the reporter rates from the report page and the panel shows the database r
   await expect(page.getByText("Works again at night.")).toBeVisible();
 });
 
-test("another resident is told only the reporter can rate", async ({ page }) => {
+test("another resident is told only the reporter can rate, without a form", async ({ page }) => {
   const { code } = await resolved();
   await loginAs(page, "other@e2e.test", "resident");
   await page.goto(`/explore/${code}`, { waitUntil: "networkidle" });
-  await page.getByRole("radio", { name: "5 stars" }).click();
-  await page.getByRole("button", { name: "Submit rating" }).click();
-  await expect(page.getByText("Only the resident who filed this report can rate its repair.")).toBeVisible();
+  await expect(page.getByText("Only the resident who reported this can rate the repair.")).toBeVisible();
+  await expect(page.getByRole("radio", { name: "5 stars" })).toHaveCount(0);
+});
+
+test("a guest is asked to log in", async ({ page }) => {
+  const { code } = await resolved();
+  await page.goto(`/explore/${code}`, { waitUntil: "networkidle" });
+  await expect(page.getByText("to rate this repair.")).toBeVisible();
 });

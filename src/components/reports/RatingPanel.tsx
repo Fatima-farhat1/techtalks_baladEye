@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { Button, Card, CardTitle, ErrorMessage, Notice, Textarea } from "@/components/ui";
-import { getRatings, submitRating, type RatingSummary } from "@/lib/api/ratings";
+import { getRatingEligibility, getRatings, submitRating, type RatingSummary } from "@/lib/api/ratings";
 import { formatDate } from "@/lib/format";
-import { getSession } from "@/lib/session";
+import { fetchCurrentUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import type { User } from "@/types";
 
@@ -36,7 +36,10 @@ function StarInput({ value, onChange }: { value: number; onChange: (n: number) =
   );
 }
 
-/** Rating summary for a RESOLVED report. Residents can add or edit their own rating. */
+/**
+ * Rating summary for a RESOLVED report. Only the resident who filed it can rate, once
+ * (the server rules of TB-85/86); everyone else sees the summary.
+ */
 export function RatingPanel({ reportId }: { reportId: string }) {
   const [user, setUser] = useState<User | null>(null);
   const [summary, setSummary] = useState<RatingSummary | null>(null);
@@ -46,16 +49,22 @@ export function RatingPanel({ reportId }: { reportId: string }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  // undefined = still checking; null = not the reporter.
+  const [eligibility, setEligibility] = useState<{ eligible: boolean; reason?: string } | null | undefined>(undefined);
 
   useEffect(() => {
-    const u = getSession();
-    setUser(u);
-    getRatings(reportId, u?.email)
-      .then((s) => {
-        setSummary(s);
-        if (s.mine) { setStars(s.mine.stars); setComment(s.mine.comment ?? ""); }
-      })
-      .catch((e) => setLoadError(e instanceof Error ? e.message : "Could not load ratings."));
+    void (async () => {
+      // Who is signed in comes from the server: a stale browser copy must not offer the form.
+      const u = await fetchCurrentUser();
+      setUser(u);
+      getRatings(reportId, u?.email)
+        .then((s) => {
+          setSummary(s);
+          if (s.mine) { setStars(s.mine.stars); setComment(s.mine.comment ?? ""); }
+        })
+        .catch((e) => setLoadError(e instanceof Error ? e.message : "Could not load ratings."));
+      if (u?.role === "resident") getRatingEligibility(reportId).then(setEligibility).catch(() => setEligibility(null));
+    })();
   }, [reportId]);
 
   async function save() {
@@ -64,6 +73,7 @@ export function RatingPanel({ reportId }: { reportId: string }) {
     setSaving(true); setError(null); setSaved(false);
     try {
       setSummary(await submitRating(reportId, user.email, { stars, comment: comment.trim() || undefined }));
+      setEligibility({ eligible: false, reason: "You already rated this repair." });
       setSaved(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Please try again.");
@@ -102,14 +112,26 @@ export function RatingPanel({ reportId }: { reportId: string }) {
           )}
 
           <div className="mt-4 border-t border-line pt-4">
-            {user?.role === "resident" ? (
+            {user?.role === "resident" && summary.mine ? (
+              <div className="space-y-2">
+                <p className="text-sm font-semibold">Your rating</p>
+                <Stars value={summary.mine.stars} className="size-5" />
+                {summary.mine.comment && <p className="text-sm font-normal text-muted">{summary.mine.comment}</p>}
+                {saved && <Notice title="Thanks, your rating was saved." />}
+              </div>
+            ) : user?.role === "resident" && eligibility === undefined ? (
+              <p className="text-sm font-normal text-muted">Loading…</p>
+            ) : user?.role === "resident" && eligibility === null ? (
+              <p className="text-small font-normal text-muted">Only the resident who reported this can rate the repair.</p>
+            ) : user?.role === "resident" && eligibility && !eligibility.eligible ? (
+              <p className="text-small font-normal text-muted">{eligibility.reason}</p>
+            ) : user?.role === "resident" ? (
               <div className="space-y-3">
-                <p className="text-sm font-semibold">{summary.mine ? "Your rating" : "How was the repair?"}</p>
+                <p className="text-sm font-semibold">How was the repair?</p>
                 <StarInput value={stars} onChange={(n) => { setStars(n); setSaved(false); }} />
                 <Textarea label="Comment (optional)" rows={3} maxLength={300} value={comment} onChange={(e) => setComment(e.target.value)} counter={{ current: comment.length, max: 300 }} />
                 {error && <ErrorMessage title="We couldn't save your rating." message={error} />}
-                {saved && <Notice title="Thanks, your rating was saved." />}
-                <Button variant="secondary" loading={saving} onClick={save}>{summary.mine ? "Update rating" : "Submit rating"}</Button>
+                <Button variant="secondary" loading={saving} onClick={save}>Submit rating</Button>
               </div>
             ) : user ? (
               <p className="text-small font-normal text-muted">Only residents can rate a repair.</p>
