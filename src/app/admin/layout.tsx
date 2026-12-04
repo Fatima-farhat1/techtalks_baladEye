@@ -1,4 +1,3 @@
-// @ts-ignore Next.js handles CSS imports at build time.
 import "@/app/baladeye.css";
 
 /** Loads the design tokens for the admin login and console. */

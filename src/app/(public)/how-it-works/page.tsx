@@ -5,7 +5,6 @@ import { InfoPage, InfoSection } from "@/components/info/InfoPage";
 import { buttonStyles } from "@/components/ui";
 import { STATUS_META } from "@/lib/constants";
 import type { ReportStatus } from "@/types";
-// @ts-ignore Next.js handles CSS imports at build time.
 import "@/app/baladeye.css";
 import {
   SiteFooter,

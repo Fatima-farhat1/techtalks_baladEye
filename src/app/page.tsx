@@ -1,7 +1,6 @@
 import { HomeHero } from "@/components/home/HomeHero";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { getPublicReports } from "@/features/reports/data/reports.service";
-// @ts-ignore Next.js handles CSS imports at build time.
 import "@/app/baladeye.css";
 
 // Reads the database on every request: never prerender at build time.

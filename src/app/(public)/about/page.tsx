@@ -3,7 +3,6 @@ import Link from "next/link";
 import { InfoPage, InfoSection } from "@/components/info/InfoPage";
 import { buttonStyles, CategoryIcon } from "@/components/ui";
 import { CATEGORY_OPTIONS } from "@/lib/constants";
-// @ts-ignore Next.js handles CSS imports at build time.
 import "@/app/baladeye.css";
 import {
   SiteFooter,

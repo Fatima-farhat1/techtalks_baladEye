@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoPage, InfoSection } from "@/components/info/InfoPage";
-// @ts-ignore Next.js handles CSS imports at build time.
 import "@/app/baladeye.css";
 import {
   SiteFooter,
