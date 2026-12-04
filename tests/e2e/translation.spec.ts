@@ -4,7 +4,7 @@
  */
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { TranslationModel } from "@/server/models/translation";
-import { TranslationQuotaModel } from "@/server/models/translation-quota";
+import { RateLimitModel } from "@/server/models/rate-limit";
 import { translateTexts } from "@/server/services/translate";
 import { E2E } from "./env";
 import { apiAs, loginAs } from "./helpers/auth";
@@ -27,7 +27,7 @@ test.beforeAll(async ({ playwright }) => {
 });
 
 test.beforeEach(async ({ request }) => {
-  await Promise.all([TranslationModel.deleteMany({}), TranslationQuotaModel.deleteMany({})]);
+  await Promise.all([TranslationModel.deleteMany({}), RateLimitModel.deleteMany({})]);
   await request.post(`${E2E.deeplUrl}/reset`);
 });
 

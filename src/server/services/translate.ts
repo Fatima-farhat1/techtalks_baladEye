@@ -5,13 +5,12 @@
  */
 import { createHash } from "node:crypto";
 import { TranslationModel, type TranslationDoc } from "../models/translation";
-import { TranslationQuotaModel } from "../models/translation-quota";
+import { consume, DAY } from "./rate-limit";
 
 export type TargetLang = "ar";
 
 /** DeepL accepts up to 50 texts per request. */
 export const MAX_BATCH = 50;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 const cacheId = (lang: TargetLang, text: string) => createHash("sha256").update(`${lang}\n${text}`).digest("hex");
 
@@ -92,22 +91,7 @@ export async function translateTexts(
  * Daily character allowance per visitor for NEW translations (cache hits are free), so
  * nobody can spend the DeepL quota by sending made-up text. Counted before calling DeepL.
  */
-export async function reserveTranslationChars(visitor: string, chars: number, retry = true): Promise<boolean> {
+export function reserveTranslationChars(visitor: string, chars: number): Promise<boolean> {
   const limit = Number(process.env.TRANSLATE_DAILY_CHARS) || 5000;
-  const day = new Date().toISOString().slice(0, 10);
-  let quota;
-  try {
-    quota = await TranslationQuotaModel.findOneAndUpdate(
-      { _id: `${visitor}:${day}` },
-      { $inc: { chars }, $setOnInsert: { expiresAt: new Date(Date.now() + DAY_MS) } },
-      { upsert: true, returnDocument: "after" },
-    );
-  } catch (error) {
-    // Two first requests of the day can race to insert the same document.
-    if (retry && (error as { code?: number }).code === 11000) return reserveTranslationChars(visitor, chars, false);
-    throw error;
-  }
-  if (quota!.chars <= limit) return true;
-  await TranslationQuotaModel.updateOne({ _id: quota!._id }, { $inc: { chars: -chars } });
-  return false;
+  return consume(`translate:${visitor}`, chars, limit, DAY);
 }

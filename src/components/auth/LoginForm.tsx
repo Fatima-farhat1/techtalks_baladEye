@@ -25,7 +25,7 @@ function bannerFor(error: unknown): Banner {
           : "Check your details and try again.",
       };
     }
-    if (error.status === 429) return { title: "Too many attempts.", message: "Try again in 5 minutes." };
+    if (error.status === 429) return { title: "Too many attempts.", message: error.message };
     return { title: "We couldn't log you in.", message: error.message };
   }
   return { title: "Something went wrong.", message: "Please try again." };
