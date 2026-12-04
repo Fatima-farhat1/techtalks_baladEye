@@ -1,15 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Bell } from "lucide-react";
-import { getMyReports } from "@/lib/api/reports";
+import { getNotifications, markNotificationsRead, type AppNotification } from "@/lib/api/notifications";
 import { formatShortDate } from "@/lib/format";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { cn } from "@/lib/utils";
-import type { Report, ReportStatus, Role } from "@/types";
-
-const KEY = "baladeye.notif-seen";
+import type { ReportStatus, Role } from "@/types";
 
 const TITLE: Record<ReportStatus, string> = {
   pending: "You submitted a report",
@@ -23,23 +21,24 @@ const TITLE: Record<ReportStatus, string> = {
 
 /**
  * Bell with a dropdown of status updates on the resident's own reports.
- * "Unread" = updates newer than the last time "Mark all as read" was pressed
- * (stored in this browser). Other roles see the empty state.
+ * Notifications and their read state are stored in the database (GET /api/notifications),
+ * so they follow the resident across browsers. Other roles see the empty state.
  */
 export function NotificationsMenu({ role }: { role: Role }) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
-  const [reports, setReports] = useState<Report[] | null>(null);
-  const [seen, setSeen] = useState(0);
+  const [items, setItems] = useState<AppNotification[]>([]);
+  const [unread, setUnread] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
 
   const load = useCallback(() => {
     if (role !== "resident") return;
-    getMyReports().then(setReports).catch(() => {});
+    getNotifications()
+      .then((data) => { setItems(data.items); setUnread(data.unread); })
+      .catch(() => {});
   }, [role]);
 
   useEffect(() => {
-    try { setSeen(Number(localStorage.getItem(KEY)) || 0); } catch { /* ignore */ }
     load();
   }, [load]);
 
@@ -53,24 +52,10 @@ export function NotificationsMenu({ role }: { role: Role }) {
     return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
   }, [open, load]);
 
-  const items = useMemo(
-    () =>
-      (reports ?? [])
-        .flatMap((r) =>
-          r.history
-            .filter((h) => h.status !== "pending")
-            .map((h) => ({ key: `${r.id}-${h.status}-${h.date}`, reportId: r.id, code: r.code, title: r.title, status: h.status, time: +new Date(h.date), date: h.date })),
-        )
-        .sort((a, b) => b.time - a.time)
-        .slice(0, 8),
-    [reports],
-  );
-  const unread = items.filter((i) => i.time > seen).length;
-
   function markAllRead() {
-    const now = Date.now();
-    setSeen(now);
-    try { localStorage.setItem(KEY, String(now)); } catch { /* ignore */ }
+    setItems((list) => list.map((i) => ({ ...i, read: true })));
+    setUnread(0);
+    markNotificationsRead().then((data) => setUnread(data.unread)).catch(() => load());
   }
 
   return (
@@ -106,14 +91,14 @@ export function NotificationsMenu({ role }: { role: Role }) {
           ) : (
             <ul className="max-h-96 divide-y divide-line overflow-y-auto">
               {items.map((i) => (
-                <li key={i.key}>
+                <li key={i.id}>
                   <Link
                     href={`/report/${i.reportId}`} role="menuitem" onClick={() => setOpen(false)}
-                    className={cn("flex gap-3 px-4 py-3 hover:bg-paper", i.time > seen && "bg-cone/5")}
+                    className={cn("flex gap-3 px-4 py-3 hover:bg-paper", !i.read && "bg-cone/5")}
                   >
-                    <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", i.time > seen ? "bg-cone" : "bg-transparent")} aria-hidden />
+                    <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", !i.read ? "bg-cone" : "bg-transparent")} aria-hidden />
                     <span className="min-w-0 text-sm">
-                      <span className={cn("block", i.time > seen ? "font-bold" : "font-semibold")}>{t(TITLE[i.status])}</span>
+                      <span className={cn("block", !i.read ? "font-bold" : "font-semibold")}>{t(TITLE[i.status])}</span>
                       <span className="block truncate font-normal text-muted">#{i.code} {i.title}</span>
                       <span className="block text-small font-normal text-muted">{formatShortDate(i.date)}</span>
                     </span>

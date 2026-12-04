@@ -11,6 +11,7 @@ import { HttpError } from "../http";
 import { FlagModel, type FlagDoc } from "../models/flag";
 import { ReportModel, type Actor, type ReportDoc, type ReportEvidence } from "../models/report";
 import { toAdminReport, toReportFlag } from "../serializers/admin";
+import { notifyReporter } from "./notifications";
 import { deletePhoto } from "../storage/photos";
 import type { EvidenceRejectionInput, RejectionInput } from "../validation/admin";
 
@@ -102,7 +103,11 @@ async function transition(code: string, expected: object, update: UpdateQuery<Re
   const updated = await ReportModel.findOneAndUpdate({ code, ...expected }, update, {
     returnDocument: "after",
   }).lean<ReportDoc>();
-  if (updated) return updated;
+  if (updated) {
+    // Every transition pushes exactly one history entry: tell the reporter about it.
+    await notifyReporter(updated, updated.history.at(-1));
+    return updated;
+  }
   if (!(await ReportModel.exists({ code }))) throw new HttpError(404, "This report no longer exists.");
   throw new HttpError(409, conflict);
 }

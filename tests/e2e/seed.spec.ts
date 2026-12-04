@@ -2,6 +2,7 @@
 import { execFileSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
 import { FlagModel } from "@/server/models/flag";
+import { NotificationModel } from "@/server/models/notification";
 import { ReportModel } from "@/server/models/report";
 import { UserModel } from "@/server/models/user";
 import { submitLogin } from "./helpers/auth";
@@ -23,6 +24,10 @@ test("seeds accounts and demo data that the screens can show", async ({ page }) 
   expect(await ReportModel.countDocuments()).toBeGreaterThan(30);
   expect(await FlagModel.countDocuments({ status: "open" })).toBe(3);
   expect(await countPhotos()).toBeGreaterThan(0);
+  // Only the demo resident's reports have a real reporter to notify.
+  const resident = await UserModel.findOne({ email: "resident@baladeye.test" }).orFail();
+  expect(await NotificationModel.countDocuments({ userId: resident.id })).toBeGreaterThan(0);
+  expect(await NotificationModel.countDocuments({ userId: { $ne: resident.id } })).toBe(0);
 
   // Running it again must not duplicate or wipe anything without --reset.
   expect(() => seed("--demo")).toThrow(/Reports already exist/);
@@ -41,4 +46,6 @@ test("seeds accounts and demo data that the screens can show", async ({ page }) 
   await expect(page).toHaveURL("/dashboard");
   await page.goto("/my-reports", { waitUntil: "networkidle" });
   await expect(page.getByText(/#BE-\d+/).first()).toBeVisible();
+  await page.getByRole("button", { name: "Notifications" }).first().click();
+  await expect(page.getByRole("menu").getByText(/#BE-\d+/).first()).toBeVisible();
 });

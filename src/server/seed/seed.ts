@@ -14,7 +14,9 @@ import { findMunicipality, MUNICIPALITIES } from "../domain/municipalities";
 import { CounterModel } from "../models/counter";
 import { FlagModel } from "../models/flag";
 import { ReportModel } from "../models/report";
+import { NotificationModel } from "../models/notification";
 import { UserModel, type UserDoc } from "../models/user";
+import { backfillNotifications } from "../services/notifications";
 import { savePhoto } from "../storage/photos";
 import { DEMO_EVIDENCE, DEMO_FLAGS } from "./admin-data";
 import { DEMO_REPORTS } from "./reports-data";
@@ -75,7 +77,7 @@ async function seedDemo() {
     const code = await nextReportCode();
     codes.set(r.id, code);
 
-    await ReportModel.create({
+    const report = await ReportModel.create({
       code,
       reporter: mine
         ? { id: resident.id, name: resident.fullName }
@@ -117,6 +119,8 @@ async function seedDemo() {
           }
         : undefined,
     });
+    // The demo resident's bell starts with the updates on their reports.
+    if (mine) await backfillNotifications(report.toObject());
   }
 
   for (const { reportId, note, resolvedAt, ...flag } of DEMO_FLAGS.map((f) => ({ note: undefined, resolvedAt: undefined, ...f }))) {
@@ -137,7 +141,7 @@ export async function seedDatabase(options: { password: string; demo: boolean; r
     const collections = await mongoose.connection.db!.collections();
     await Promise.all(collections.map((c) => c.deleteMany({})));
   }
-  await Promise.all([UserModel, ReportModel, FlagModel, CounterModel].map((m) => m.syncIndexes()));
+  await Promise.all([UserModel, ReportModel, FlagModel, CounterModel, NotificationModel].map((m) => m.syncIndexes()));
   await seedUsers(options.password);
 
   if (options.demo) {
