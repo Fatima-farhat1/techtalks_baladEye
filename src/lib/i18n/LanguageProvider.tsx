@@ -36,25 +36,25 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   // Sends the strings t() could not translate, a few at a time, once per page visit.
   const flush = useCallback(async () => {
     timer.current = null;
-    const texts = [...queue.current].slice(0, BATCH);
-    texts.forEach((text) => queue.current.delete(text));
-    if (!texts.length) return;
-    try {
-      const res = await fetch("/api/translate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ texts }),
-      });
-      const { translations } = (await res.json()) as { translations?: Record<string, string> };
-      if (translations && Object.keys(translations).length) {
-        setAuto((current) => {
-          const next = { ...current, ...translations };
-          try { localStorage.setItem(AUTO_KEY, JSON.stringify(next)); } catch { /* ignore */ }
-          return next;
+    while (queue.current.size) {
+      const texts = [...queue.current].slice(0, BATCH);
+      texts.forEach((text) => queue.current.delete(text));
+      try {
+        const res = await fetch("/api/translate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ texts }),
         });
-      }
-    } catch { /* stays in English */ }
-    if (queue.current.size) timer.current = setTimeout(flush, 0);
+        const { translations } = (await res.json()) as { translations?: Record<string, string> };
+        if (translations && Object.keys(translations).length) {
+          setAuto((current) => {
+            const next = { ...current, ...translations };
+            try { localStorage.setItem(AUTO_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+            return next;
+          });
+        }
+      } catch { /* stays in English */ }
+    }
   }, []);
 
   const request = useCallback((text: string) => {
