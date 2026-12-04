@@ -38,7 +38,12 @@ export async function createReport(
     });
     return report.toObject();
   } catch (error) {
-    await deletePhoto(photoFileId).catch(() => {}); // never keep a photo without a report
+    // A failed acknowledgement may follow a committed report write.
+    try {
+      if (!(await ReportModel.exists({ photoFileId }))) await deletePhoto(photoFileId);
+    } catch (cleanupError) {
+      console.error("Report photo cleanup needs a retry.", cleanupError);
+    }
     throw error;
   }
 }
@@ -71,6 +76,10 @@ function listReports(base: object, { statuses, categories }: ReportFilter) {
 
 export const listReportsOf = (userId: string, filter: ReportFilter = {}) =>
   listReports({ "reporter.id": userId }, filter);
+
+/** Public reports assigned to this municipality, newest first. */
+export const listAssignedReports = (municipalityId: string) =>
+  listReports({ "assignment.municipalityId": municipalityId, status: { $in: PUBLIC_REPORT_STATUSES } }, {});
 
 /** Pending, under review and rejected reports can never be returned, whatever the filter says. */
 export const listPublicReports = (filter: ReportFilter = {}) =>

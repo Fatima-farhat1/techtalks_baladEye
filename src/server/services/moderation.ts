@@ -4,7 +4,7 @@
  */
 import type { FlagStatus } from "@/features/admin/types";
 import { PUBLIC_REPORT_STATUSES, type ReportCategory, type ReportStatus } from "@/features/reports/types";
-import { isValidObjectId, type QueryFilter, type UpdateQuery } from "mongoose";
+import { isValidObjectId, type ClientSession, type QueryFilter, type UpdateQuery } from "mongoose";
 import { historyEntry } from "../domain/history";
 import { findMunicipality } from "../domain/municipalities";
 import { HttpError } from "../http";
@@ -98,12 +98,16 @@ const byAdmin = (admin: Actor) => ({ ...by(admin), role: "admin" });
  * One atomic status change: it applies only while the report is still in the expected state,
  * so two admins (or two clicks) can't both win. A miss is 404 (gone) or 409 (already changed).
  */
-async function transition(code: string, expected: object, update: UpdateQuery<ReportDoc>, conflict: string) {
+async function transition(
+  code: string, expected: object, update: UpdateQuery<ReportDoc>, conflict: string, session?: ClientSession,
+) {
   const updated = await ReportModel.findOneAndUpdate({ code, ...expected }, update, {
     returnDocument: "after",
+    ...(session && { session }),
   }).lean<ReportDoc>();
   if (updated) return updated;
-  if (!(await ReportModel.exists({ code }))) throw new HttpError(404, "This report no longer exists.");
+  const exists = ReportModel.exists({ code });
+  if (!(await (session ? exists.session(session) : exists))) throw new HttpError(404, "This report no longer exists.");
   throw new HttpError(409, conflict);
 }
 
@@ -209,15 +213,18 @@ export async function listFlags(status?: FlagStatus) {
 }
 
 /** Closes an open flag, atomically: only one admin can handle it. */
-async function closeFlag(id: string, status: "dismissed" | "actioned", note: string, admin: Actor) {
+async function closeFlag(
+  id: string, status: "dismissed" | "actioned", note: string, admin: Actor, session?: ClientSession,
+) {
   if (!isValidObjectId(id)) throw new HttpError(404, "This flag no longer exists.");
   const flag = await FlagModel.findOneAndUpdate(
     { _id: id, status: "open" },
     { status, resolution: { note, at: new Date(), by: by(admin) } },
-    { returnDocument: "after" },
+    { returnDocument: "after", ...(session && { session }) },
   ).lean<FlagDoc>();
   if (flag) return flag;
-  if (!(await FlagModel.exists({ _id: id }))) throw new HttpError(404, "This flag no longer exists.");
+  const exists = FlagModel.exists({ _id: id });
+  if (!(await (session ? exists.session(session) : exists))) throw new HttpError(404, "This flag no longer exists.");
   throw new HttpError(409, "This flag was already handled. Refresh the page.");
 }
 
@@ -226,10 +233,11 @@ export async function dismissFlag(id: string, note: string, admin: Actor) {
   return { message: "Flag dismissed. The report stays public." };
 }
 
-/** Moves a flagged public report back to "under review". */
+/** TB-80: flag decision and report withdrawal commit together or both abort. */
 export async function unpublishFlaggedReport(id: string, note: string, admin: Actor) {
-  const flag = await closeFlag(id, "actioned", note, admin);
-  try {
+  if (!isValidObjectId(id)) throw new HttpError(404, "This flag no longer exists.");
+  await ReportModel.db.transaction(async (session) => {
+    const flag = await closeFlag(id, "actioned", note, admin, session);
     await transition(
       flag.reportCode,
       { status: { $in: PUBLIC_REPORT_STATUSES } },
@@ -243,11 +251,8 @@ export async function unpublishFlaggedReport(id: string, note: string, admin: Ac
         },
       },
       "This report is no longer public. Refresh the page.",
+      session,
     );
-  } catch (error) {
-    // Nothing was unpublished, so the flag is still open.
-    await FlagModel.updateOne({ _id: id }, { $set: { status: "open" }, $unset: { resolution: 1 } });
-    throw error;
-  }
+  }, { readConcern: { level: "snapshot" }, writeConcern: { w: "majority" } });
   return { message: "Report unpublished and moved back to Under review." };
 }

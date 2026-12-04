@@ -9,7 +9,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { MongoMemoryServer } from "mongodb-memory-server-core";
+import { MongoMemoryReplSet } from "mongodb-memory-server-core";
 import { E2E } from "./env";
 
 const nextBin = require.resolve("next/dist/bin/next");
@@ -53,8 +53,9 @@ async function main() {
   if (process.argv.includes("--build-only")) process.exit(await exited(next("build")));
 
   // A separate temporary server on its own port: an installed MongoDB service is not touched.
-  const mongo = await MongoMemoryServer.create({
-    instance: { ip: "127.0.0.1", port: E2E.mongoPort },
+  const mongo = await MongoMemoryReplSet.create({
+    instanceOpts: [{ port: E2E.mongoPort }],
+    replSet: { count: 1, storageEngine: "wiredTiger", ip: "127.0.0.1" },
     binary: { systemBinary: installedMongod() },
   });
   if (!mongo.getUri().includes(`:${E2E.mongoPort}`)) {
