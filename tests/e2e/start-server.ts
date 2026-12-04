@@ -11,6 +11,7 @@ import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { MongoMemoryServer } from "mongodb-memory-server-core";
 import { E2E } from "./env";
+import { startFakeDeepl } from "./helpers/fake-deepl";
 
 const nextBin = require.resolve("next/dist/bin/next");
 
@@ -27,6 +28,9 @@ const env: NodeJS.ProcessEnv = {
   NEXT_PUBLIC_MUNICIPALITY_MOCKS: "true",
   NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: "",
   NEXT_TELEMETRY_DISABLED: "1",
+  DEEPL_API_KEY: "e2e-fake-key:fx",
+  DEEPL_API_URL: `${E2E.deeplUrl}/v2/translate`,
+  TRANSLATE_DAILY_CHARS: String(E2E.translateDailyChars),
 };
 
 /** `process.execPath` instead of npx.cmd, which Node refuses to spawn without a shell on Windows. */
@@ -62,6 +66,8 @@ async function main() {
     throw new Error(`Port ${E2E.mongoPort} is busy. Stop the process using it and run the tests again.`);
   }
 
+  const deepl = await startFakeDeepl(E2E.deeplPort);
+
   if (process.env.E2E_SKIP_BUILD !== "1") {
     const code = await exited(next("build"));
     if (code !== 0) {
@@ -73,6 +79,7 @@ async function main() {
   const server = next("start", "-p", String(E2E.appPort));
   const stop = async () => {
     server.kill();
+    deepl.close();
     await mongo.stop();
     process.exit(0);
   };

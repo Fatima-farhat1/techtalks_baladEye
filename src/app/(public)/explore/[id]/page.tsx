@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RatingPanel } from "@/components/reports/RatingPanel";
+import { TranslatedText } from "@/components/reports/TranslatedText";
+import { T } from "@/lib/i18n/T";
 import { BackButton } from "@/components/ui/BackButton";
 import { CATEGORY_META } from "@/features/reports/constants";
 import { getPublicReportById } from "@/features/reports/data/reports.service";
@@ -53,18 +55,18 @@ export default async function PublicReportPage({ params }: { params: Params }) {
           className="inline-flex items-center gap-1.5 rounded-[var(--r-sm)] border border-[color:var(--line)] bg-[color:var(--surface)] px-3.5 py-2 text-[14px] font-semibold hover:border-[color:var(--ink)]"
         >
           <Icon name="map" size={15} />
-          View on Map
+          <T>View on Map</T>
         </Link>
       </div>
 
       <p className="mt-5 flex items-center gap-2 text-[13.5px] font-semibold text-[color:var(--muted)]">
         <CategoryIcon category={report.category} size={15} />
-        {CATEGORY_META[report.category].label}
+        <T>{CATEGORY_META[report.category].label}</T>
         <span className="font-mono font-normal">#{report.id.toUpperCase()}</span>
       </p>
       <div className="mt-1.5 flex flex-wrap items-start justify-between gap-3">
         <h1 className="max-w-[28em] text-[clamp(24px,3vw,32px)] font-bold leading-[1.2] tracking-[-.01em]">
-          {reportTitle(report)}
+          <TranslatedText reportId={report.id} field="title">{reportTitle(report)}</TranslatedText>
         </h1>
         <StatusPill status={report.status} className="mt-1 !px-3 !py-1.5 !text-[13.5px]" />
       </div>
@@ -86,35 +88,35 @@ export default async function PublicReportPage({ params }: { params: Params }) {
               <ReportImage report={report} sizes="(min-width: 1024px) 700px, 100vw" priority />
               <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-[12px] font-semibold text-white">
                 <Icon name="camera" size={13} />
-                Original photo
+                <T>Original photo</T>
               </span>
             </div>
           </div>
           <section className={`${card} p-5`}>
-            <h2 className="text-[17px] font-semibold">Description</h2>
+            <h2 className="text-[17px] font-semibold"><T>Description</T></h2>
             <p className="mt-2 max-w-[62ch] text-[15px] leading-[1.65] text-[color:var(--neutral-ink)]">
-              {report.description}
+              <TranslatedText reportId={report.id} field="description">{report.description}</TranslatedText>
             </p>
           </section>
         </div>
 
         <aside className="grid gap-5">
           <section className={`${card} p-5`}>
-            <h2 className="text-[16px] font-semibold">Details</h2>
+            <h2 className="text-[16px] font-semibold"><T>Details</T></h2>
             <dl className="mt-3">
               {facts.map(([k, v]) => (
                 <div
                   key={k}
                   className="flex justify-between gap-3 border-t border-[color:var(--line)] py-2.5 text-[14px]"
                 >
-                  <dt className="text-[color:var(--muted)]">{k}</dt>
+                  <dt className="text-[color:var(--muted)]"><T>{k}</T></dt>
                   <dd className="m-0 min-w-0 text-right font-semibold">{v}</dd>
                 </div>
               ))}
             </dl>
           </section>
           <section className={`${card} p-5`}>
-            <h2 className="text-[16px] font-semibold">Location</h2>
+            <h2 className="text-[16px] font-semibold"><T>Location</T></h2>
             <p className="mt-1 text-[14px] font-semibold">
               {report.locationName}, {report.city}
             </p>
@@ -126,7 +128,7 @@ export default async function PublicReportPage({ params }: { params: Params }) {
               className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-[var(--r-sm)] bg-[color:var(--brand)] px-4 py-2.5 text-[14.5px] font-semibold text-[color:var(--on-brand)] hover:bg-[#1c3358]"
             >
               <Icon name="map" size={16} />
-              View on Map
+              <T>View on Map</T>
             </Link>
           </section>
           {report.status === "resolved" && <RatingPanel reportId={report.id} />}

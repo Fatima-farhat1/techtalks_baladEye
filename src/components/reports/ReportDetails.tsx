@@ -8,6 +8,7 @@ import type { Report } from "@/types";
 import { RatingPanel } from "./RatingPanel";
 import { ReportThumb } from "./ReportThumb";
 import { StatusTimeline } from "./StatusTimeline";
+import { TranslatedText } from "./TranslatedText";
 
 interface Props {
   report: Report;
@@ -29,7 +30,7 @@ export function ReportDetails({ report, backHref, backLabel, children }: Props) 
       <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="flex items-center gap-2 text-sm font-semibold text-muted"><category.icon className="size-4" aria-hidden /> {category.label} · #{report.code}</p>
-          <h1 className="mt-1 text-h1">{report.title}</h1>
+          <h1 className="mt-1 text-h1"><TranslatedText reportId={report.id} field="title">{report.title}</TranslatedText></h1>
         </div>
         <StatusBadge status={report.status} className="text-sm" />
       </div>
@@ -45,7 +46,7 @@ export function ReportDetails({ report, backHref, backLabel, children }: Props) 
             <div className="space-y-5 p-6">
               <div>
                 <h2 className="text-small text-muted">Description</h2>
-                <p className="mt-1 text-body">{report.description}</p>
+                <p className="mt-1 text-body"><TranslatedText reportId={report.id} field="description">{report.description}</TranslatedText></p>
               </div>
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>

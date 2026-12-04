@@ -7,4 +7,9 @@ export const E2E = {
   sessionSecret: "e2e-only-session-secret-not-for-production",
   /** Separate build folder, so tests don't disturb a running `npm run dev`. */
   distDir: ".next-e2e",
+  /** helpers/fake-deepl.ts: the app's DEEPL_API_URL points here. */
+  deeplPort: 3418,
+  deeplUrl: "http://127.0.0.1:3418",
+  /** Small, so the per-visitor translation allowance is easy to test. */
+  translateDailyChars: 400,
 } as const;
