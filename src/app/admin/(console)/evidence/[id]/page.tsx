@@ -3,13 +3,13 @@ import { notFound } from "next/navigation";
 import { CATEGORY_META } from "@/features/reports/constants";
 import { CategoryIcon, Icon } from "@/features/reports/components/Icon";
 import { ReportImage } from "@/features/reports/components/ReportImage";
-import { formatDate, reportTitle } from "@/features/reports/lib/format";
+import { reportTitle } from "@/features/reports/lib/format";
 import { EvidenceDecisionButtons, btn } from "@/features/admin/components/ActionButtons";
 import { AdminStatusPill } from "@/features/admin/components/AdminStatusPill";
-import { RejectionNote, card, formatDateTime } from "@/features/admin/components/ui";
+import { RejectionNote, card, } from "@/features/admin/components/ui";
 import { getAdminReport } from "@/features/admin/data/admin.service";
 import { EvidencePill } from "@/features/admin/components/EvidencePill";
-import { T, Trans } from "@/lib/i18n/T";
+import { T, Trans, LocalDate } from "@/lib/i18n/T";
 
 /** TB-35: original vs after-repair photos, municipality comment, verify actions and result. */
 export default async function EvidenceDetailPage({ params }: PageProps<"/admin/evidence/[id]">) {
@@ -49,7 +49,7 @@ export default async function EvidenceDetailPage({ params }: PageProps<"/admin/e
           </p>
           <h2 className="mt-2 text-[clamp(24px,3vw,30px)] font-bold leading-tight tracking-[-.01em]">{title}</h2>
           <p className="mt-1 text-[13.5px] text-[color:var(--muted)]">
-            <Trans text="Completion request sent {date} by {name}" parts={{ date: formatDateTime(ev.submittedAt), name: <T>{ev.submittedBy}</T> }} />
+            <Trans text="Completion request sent {date} by {name}" parts={{ date: <LocalDate iso={ev.submittedAt} kind="datetime" />, name: <T>{ev.submittedBy}</T> }} />
           </p>
         </div>
         <Link href={`/admin/reviews/${r.id}`} className={btn.outline}>
@@ -67,7 +67,7 @@ export default async function EvidenceDetailPage({ params }: PageProps<"/admin/e
               <span className="absolute left-3 top-3 rounded bg-black/65 px-2 py-1 text-[11.5px] font-bold tracking-wide text-white"><T>{"BEFORE"}</T></span>
             </div>
             <figcaption className="mt-2 text-[12.5px] text-[color:var(--muted)]">
-              {formatDate(r.submittedAt)} · <T>{"original report photo"}</T>
+              <LocalDate iso={r.submittedAt} /> · <T>{"original report photo"}</T>
             </figcaption>
           </figure>
           <figure className="m-0">
@@ -76,7 +76,7 @@ export default async function EvidenceDetailPage({ params }: PageProps<"/admin/e
               <span className="absolute left-3 top-3 rounded bg-[color:var(--green)] px-2 py-1 text-[11.5px] font-bold tracking-wide text-white"><T>{"AFTER"}</T></span>
             </div>
             <figcaption className="mt-2 text-[12.5px] text-[color:var(--muted)]">
-              {formatDateTime(ev.submittedAt)}
+              <LocalDate iso={ev.submittedAt} kind="datetime" />
               {ev.distanceFromPinM !== undefined && ` · ${ev.distanceFromPinM} m from report pin`}
             </figcaption>
           </figure>
@@ -114,7 +114,7 @@ export default async function EvidenceDetailPage({ params }: PageProps<"/admin/e
               <Icon name="circlecheck" size={17} className="mt-0.5 shrink-0" />
               <span>
                 {ev.decision ? (
-                  <Trans text="Evidence approved by {name} on {date}. The report is Resolved." parts={{ name: ev.decision.by, date: formatDateTime(ev.decision.at) }} />
+                  <Trans text="Evidence approved by {name} on {date}. The report is Resolved." parts={{ name: ev.decision.by, date: <LocalDate iso={ev.decision.at} kind="datetime" /> }} />
                 ) : (
                   <T>{"Evidence approved. The report is Resolved."}</T>
                 )}
@@ -126,7 +126,7 @@ export default async function EvidenceDetailPage({ params }: PageProps<"/admin/e
                 title="Evidence rejected"
                 reason={ev.decision?.reason ?? "No reason recorded"}
                 message={ev.decision?.message}
-                meta={ev.decision ? <Trans text="By {name} · {date}" parts={{ name: ev.decision.by, date: formatDateTime(ev.decision.at) }} /> : undefined}
+                meta={ev.decision ? <Trans text="By {name} · {date}" parts={{ name: ev.decision.by, date: <LocalDate iso={ev.decision.at} kind="datetime" /> }} /> : undefined}
               />
               <p className="mt-2 text-[13px] text-[color:var(--muted)]"><T>{"The report stays In Progress until new evidence is approved."}</T></p>
             </div>

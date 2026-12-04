@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { CATEGORY_META } from "../constants";
-import { formatDate, reportTitle } from "../lib/format";
+import { reportTitle } from "../lib/format";
 import type { PublicReport } from "../types";
 import { CategoryIcon, Icon } from "./Icon";
 import { ReportImage } from "./ReportImage";
 import { useReportHref } from "./ReportPreview";
 import { StatusPill } from "./StatusPill";
-import { T } from "@/lib/i18n/T";
+import { T, LocalDate } from "@/lib/i18n/T";
 import { TranslatedText } from "@/components/reports/TranslatedText";
 
 /**
@@ -51,11 +51,11 @@ export function ReportCard({ report }: { report: PublicReport }) {
           <p className="flex items-start gap-1.5 text-[13.5px] text-[color:var(--muted)]">
             <Icon name="pin" size={15} className="mt-[3px] shrink-0" />
             <span className="min-w-0">
-              {report.locationName}, <T>{report.city}</T>
+              <TranslatedText reportId={report.id} field="location">{report.locationName}</TranslatedText>, <T>{report.city}</T>
             </span>
           </p>
           <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-[13px] text-[color:var(--muted)]">
-            <span>{formatDate(report.submittedAt)}</span>
+            <span><LocalDate iso={report.submittedAt} /></span>
             <Link
               href={hrefFor(report.id)}
               className="rounded-[var(--r-sm)] border border-[color:var(--line)] bg-[color:var(--surface)] px-3.5 py-1.5 text-[13.5px] font-semibold text-[color:var(--ink)] hover:border-[color:var(--ink)]"

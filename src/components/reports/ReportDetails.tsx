@@ -5,14 +5,14 @@ import Link from "next/link";
 import { ChevronRight, MapPin } from "lucide-react";
 import { Card, CardTitle, ErrorMessage, StatusBadge } from "@/components/ui";
 import { CATEGORY_META } from "@/lib/constants";
-import { formatCoords, formatDate } from "@/lib/format";
+import { formatCoords, } from "@/lib/format";
 import type { Report } from "@/types";
 import { RatingPanel } from "./RatingPanel";
 import { ReportThumb } from "./ReportThumb";
 import { StatusTimeline } from "./StatusTimeline";
 import { TranslatedText } from "./TranslatedText";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { T } from "@/lib/i18n/T";
+import { T, LocalDate } from "@/lib/i18n/T";
 
 interface Props {
   report: Report;
@@ -41,7 +41,7 @@ export function ReportDetails({ report, backHref, backLabel, children }: Props) 
       </div>
 
       {report.status === "rejected" && report.rejectionReason && (
-        <ErrorMessage className="mt-5" title="This report was rejected" message={report.rejection ? [t(report.rejection.reason), report.rejection.message].filter(Boolean).join(". ") : report.rejectionReason} />
+        <ErrorMessage className="mt-5" title="This report was rejected" message={report.rejection ? <>{t(report.rejection.reason)}{report.rejection.message && <>. <TranslatedText reportId={report.id} field="rejection">{report.rejection.message}</TranslatedText></>}</> : report.rejectionReason} />
       )}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
@@ -56,12 +56,12 @@ export function ReportDetails({ report, backHref, backLabel, children }: Props) 
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <h2 className="text-small text-muted"><T>{"Location"}</T></h2>
-                  <p className="mt-1 flex items-start gap-1.5 text-sm font-semibold"><MapPin className="mt-0.5 size-4 shrink-0 text-cone" aria-hidden /> {report.address}</p>
+                  <p className="mt-1 flex items-start gap-1.5 text-sm font-semibold"><MapPin className="mt-0.5 size-4 shrink-0 text-cone" aria-hidden /> <TranslatedText reportId={report.id} field="address">{report.address}</TranslatedText></p>
                   <p className="mt-0.5 pl-5.5 font-mono text-small font-normal text-muted">{formatCoords(report.latitude, report.longitude)}</p>
                 </div>
                 <div>
                   <h2 className="text-small text-muted"><T>{"Submitted"}</T></h2>
-                  <p className="mt-1 text-sm font-semibold">{formatDate(report.submittedAt)}</p>
+                  <p className="mt-1 text-sm font-semibold"><LocalDate iso={report.submittedAt} /></p>
                 </div>
               </div>
             </div>

@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { BackButton } from "@/components/ui/BackButton";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { Trans } from "@/lib/i18n/T";
+import { LocalDate, Trans } from "@/lib/i18n/T";
 
 const PAGES = [
   { label: "About", href: "/about" },
@@ -28,7 +28,7 @@ export function InfoSection({ title, children }: { title: string; children: Reac
   );
 }
 
-export function InfoPage({ title, intro, updated, children }: { title: string; intro?: string; updated?: string; children: ReactNode }) {
+export function InfoPage({ title, intro, updated, children }: { title: string; intro?: string; /** ISO date, e.g. "2026-11-24". */ updated?: string; children: ReactNode }) {
   const { t } = useLanguage();
   const pathname = usePathname();
   return (
@@ -52,7 +52,7 @@ export function InfoPage({ title, intro, updated, children }: { title: string; i
         <article className="max-w-3xl">
           <h1 className="text-h1 sm:text-[2.25rem]">{t(title)}</h1>
           {intro && <p className="mt-3 text-[1.0625rem] font-normal leading-relaxed text-muted">{t(intro)}</p>}
-          {updated && <p className="mt-2 text-small font-normal text-muted"><Trans text="Last updated {date}" parts={{ date: updated }} /></p>}
+          {updated && <p className="mt-2 text-small font-normal text-muted"><Trans text="Last updated {date}" parts={{ date: <LocalDate iso={updated} kind="day" /> }} /></p>}
           {children}
         </article>
       </div>

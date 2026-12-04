@@ -71,6 +71,9 @@ test("a forged browser copy opens nothing", async ({ page }) => {
 
 test("public pages stop showing a signed-in user whose cookie is gone", async ({ page }) => {
   await loginAs(page, "resident@e2e.test", "resident");
+  // Leave the dashboard first: once the cookie is gone its own check sends it to /login, which
+  // would cancel the navigation below. The browser copy of the session stays in localStorage.
+  await page.goto("about:blank");
   await page.context().clearCookies();
   await page.goto("/explore", { waitUntil: "networkidle" });
   await expect(page.getByRole("link", { name: "Login" }).first()).toBeVisible();

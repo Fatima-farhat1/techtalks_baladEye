@@ -71,7 +71,7 @@ export function EmptyState({ title, description, icon: Icon = Inbox, children, c
 
 interface ErrorMessageProps {
   title: string;
-  message?: string;
+  message?: ReactNode;
   onRetry?: () => void;
   className?: string;
 }
@@ -83,7 +83,7 @@ export function ErrorMessage({ title, message, onRetry, className }: ErrorMessag
       <AlertTriangle className="mt-0.5 size-5 shrink-0" aria-hidden />
       <div className="flex-1 text-sm">
         <p className="font-semibold"><T>{title}</T></p>
-        {message && <p className="mt-0.5 font-normal"><T>{message}</T></p>}
+        {message && <p className="mt-0.5 font-normal">{typeof message === "string" ? <T>{message}</T> : message}</p>}
         {onRetry && (
           <Button variant="dangerOutline" size="xs" className="mt-3" onClick={onRetry}>
             <T>{"Try again"}</T>

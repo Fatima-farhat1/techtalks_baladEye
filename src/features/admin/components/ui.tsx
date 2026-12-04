@@ -1,20 +1,9 @@
 import Link from "next/link";
 import { Icon } from "@/features/reports/components/Icon";
-import { Note, T, Trans } from "@/lib/i18n/T";
+import { LocalDate, Note, T, Trans } from "@/lib/i18n/T";
 
 export const card = "rounded-[var(--r)] border border-[color:var(--line)] bg-[color:var(--surface)]";
 
-/** Beirut-time date + time, same on server and client. */
-export function formatDateTime(iso: string) {
-  return new Date(iso).toLocaleString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Asia/Beirut",
-  });
-}
 
 export function PageHeading({
   title,
@@ -112,7 +101,7 @@ export function Timeline({
           </span>
           <div className="min-w-0 text-[13.5px]">
             <p>
-              <b><T>{h.label}</T></b> <span className="text-[color:var(--muted)]">{formatDateTime(h.at)}</span>
+              <b><T>{h.label}</T></b> <span className="text-[color:var(--muted)]"><LocalDate iso={h.at} kind="datetime" /></span>
             </p>
             {h.note && <p className="text-[color:var(--muted)]"><Note>{h.note}</Note></p>}
           </div>
@@ -130,7 +119,7 @@ export function RejectionNote({
 }: {
   title: string;
   reason: string;
-  message?: string;
+  message?: React.ReactNode;
   meta?: React.ReactNode;
 }) {
   return (

@@ -1,15 +1,16 @@
+import { TranslatedText } from "@/components/reports/TranslatedText";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RatingPanel } from "@/components/reports/RatingPanel";
 import { CATEGORY_META } from "@/features/reports/constants";
 import { CategoryIcon, Icon } from "@/features/reports/components/Icon";
 import { ReportImage } from "@/features/reports/components/ReportImage";
-import { formatDate, reportTitle } from "@/features/reports/lib/format";
+import { reportTitle } from "@/features/reports/lib/format";
 import { ReportDecisionButtons, btn } from "@/features/admin/components/ActionButtons";
 import { AdminStatusPill } from "@/features/admin/components/AdminStatusPill";
-import { RejectionNote, Timeline, card, formatDateTime } from "@/features/admin/components/ui";
+import { RejectionNote, Timeline, card, } from "@/features/admin/components/ui";
 import { getAdminReport, listAdminReports, listMunicipalities } from "@/features/admin/data/admin.service";
-import { T, Trans } from "@/lib/i18n/T";
+import { T, Trans, LocalDate } from "@/lib/i18n/T";
 
 /** Report details for moderators (TB-33): photo, category, description, location, history, decision. */
 export default async function AdminReportDetailPage({ params }: PageProps<"/admin/reviews/[id]">) {
@@ -62,7 +63,7 @@ export default async function AdminReportDetailPage({ params }: PageProps<"/admi
       </p>
       <h2 className="mt-2 text-[clamp(24px,3vw,30px)] font-bold leading-tight tracking-[-.01em]">{title}</h2>
       <p className="mt-1 text-[13.5px] text-[color:var(--muted)]">
-        <Trans text="Submitted {date} by {name}" parts={{ date: formatDateTime(r.submittedAt), name: r.reporter.name }} />
+        <Trans text="Submitted {date} by {name}" parts={{ date: <LocalDate iso={r.submittedAt} kind="datetime" />, name: r.reporter.name }} />
       </p>
 
       <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
@@ -82,7 +83,7 @@ export default async function AdminReportDetailPage({ params }: PageProps<"/admi
           <section className={`${card} p-5`}>
             <h3 className="text-[17px] font-bold"><T>{"Location"}</T></h3>
             <p className="mt-2 text-[14.5px] font-semibold">
-              {r.locationName}, <T>{r.city}</T>
+              <TranslatedText reportId={r.id} field="address">{r.locationName}</TranslatedText>, <T>{r.city}</T>
             </p>
             <p className="mt-0.5 font-mono text-[12.5px] text-[color:var(--muted)]">
               {r.latitude.toFixed(5)}° N, {r.longitude.toFixed(5)}° E
@@ -107,8 +108,8 @@ export default async function AdminReportDetailPage({ params }: PageProps<"/admi
                 <RejectionNote
                   title="Rejected"
                   reason={r.rejection.reason}
-                  message={r.rejection.message}
-                  meta={<Trans text="By {name} · {date}" parts={{ name: r.rejection.by, date: formatDateTime(r.rejection.at) }} />}
+                  message={r.rejection.message && <TranslatedText reportId={r.id} field="rejection">{r.rejection.message}</TranslatedText>}
+                  meta={<Trans text="By {name} · {date}" parts={{ name: r.rejection.by, date: <LocalDate iso={r.rejection.at} kind="datetime" /> }} />}
                 />
               </div>
             ) : (
@@ -127,7 +128,7 @@ export default async function AdminReportDetailPage({ params }: PageProps<"/admi
               {[
                 ["Category", <T key="c">{CATEGORY_META[r.category].label}</T>],
                 ["Reporter", r.reporter.name],
-                ["Submitted", formatDate(r.submittedAt)],
+                ["Submitted", <LocalDate key="submitted" iso={r.submittedAt} />],
                 ["City", <T key="city">{r.city}</T>],
                 ...(muni ? [["Assigned to", <T key="m">{muni.name}</T>]] : []),
               ].map(([k, v]) => (

@@ -5,9 +5,9 @@ import { ReportImage } from "@/features/reports/components/ReportImage";
 import { reportTitle } from "@/features/reports/lib/format";
 import { btn } from "@/features/admin/components/ActionButtons";
 import { EvidencePill } from "@/features/admin/components/EvidencePill";
-import { EmptyState, PageHeading, Tabs, card, formatDateTime } from "@/features/admin/components/ui";
+import { EmptyState, PageHeading, Tabs, card } from "@/features/admin/components/ui";
 import { listEvidenceRequests } from "@/features/admin/data/admin.service";
-import { T, Trans } from "@/lib/i18n/T";
+import { T, Trans, LocalDate } from "@/lib/i18n/T";
 
 /** TB-35: repair evidence submitted by municipalities. */
 export default async function EvidenceListPage({ searchParams }: PageProps<"/admin/evidence">) {
@@ -68,7 +68,7 @@ export default async function EvidenceListPage({ searchParams }: PageProps<"/adm
                   </p>
                   <h3 className="text-[17px] font-bold leading-snug">{reportTitle(r)}</h3>
                   <p className="text-[13px] text-[color:var(--muted)]">
-                    <Trans text="Sent by {name}" parts={{ name: <T>{ev.submittedBy}</T> }} /> · {formatDateTime(ev.submittedAt)}
+                    <Trans text="Sent by {name}" parts={{ name: <T>{ev.submittedBy}</T> }} /> · <LocalDate iso={ev.submittedAt} kind="datetime" />
                   </p>
                   <p className="line-clamp-2 text-[14px] text-[color:var(--neutral-ink)]">“{ev.comment}”</p>
                   {ev.status === "rejected" && ev.decision?.reason && (

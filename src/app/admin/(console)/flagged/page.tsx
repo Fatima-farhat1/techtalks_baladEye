@@ -1,3 +1,4 @@
+import { TranslatedText } from "@/components/reports/TranslatedText";
 import Link from "next/link";
 import { CATEGORY_META } from "@/features/reports/constants";
 import { CategoryIcon, Icon } from "@/features/reports/components/Icon";
@@ -6,9 +7,9 @@ import { btn } from "@/features/admin/components/ActionButtons";
 import { AdminStatusPill } from "@/features/admin/components/AdminStatusPill";
 import { FlagActions } from "@/features/admin/components/FlagActions";
 import { ReportThumb } from "@/features/admin/components/ReportThumb";
-import { EmptyState, PageHeading, Tabs, card, formatDateTime } from "@/features/admin/components/ui";
+import { EmptyState, PageHeading, Tabs, card } from "@/features/admin/components/ui";
 import { getAdminReport, listFlags } from "@/features/admin/data/admin.service";
-import { T, Trans } from "@/lib/i18n/T";
+import { T, Trans, LocalDate } from "@/lib/i18n/T";
 
 /** TB-37: reports flagged by residents + moderation controls. */
 export default async function FlaggedPage({ searchParams }: PageProps<"/admin/flagged">) {
@@ -48,7 +49,7 @@ export default async function FlaggedPage({ searchParams }: PageProps<"/admin/fl
                       <T>{f.reason}</T>
                     </span>
                     <span className="text-[color:var(--muted)]">
-                      <Trans text={f.count === 1 ? "{n} flag" : "{n} flags"} parts={{ n: f.count }} /> · {formatDateTime(f.flaggedAt)}
+                      <Trans text={f.count === 1 ? "{n} flag" : "{n} flags"} parts={{ n: f.count }} /> · <LocalDate iso={f.flaggedAt} kind="datetime" />
                     </span>
                   </p>
                   {r ? (
@@ -61,7 +62,7 @@ export default async function FlaggedPage({ searchParams }: PageProps<"/admin/fl
                         </span>
                         <span className="font-mono">#{r.id.toUpperCase()}</span>
                         <span>
-                          {r.locationName}, <T>{r.city}</T>
+                          <TranslatedText reportId={r.id} field="address">{r.locationName}</TranslatedText>, <T>{r.city}</T>
                         </span>
                         <AdminStatusPill status={r.status} />
                       </p>
@@ -86,7 +87,7 @@ export default async function FlaggedPage({ searchParams }: PageProps<"/admin/fl
                 ) : f.resolution ? (
                   <p className="text-[13px] text-[color:var(--muted)]">
                     {f.status === "dismissed" ? <T>{"Dismissed"}</T> : <T>{"Report unpublished"}</T>} by {f.resolution.by} ·{" "}
-                    {formatDateTime(f.resolution.at)} — {f.resolution.note}
+                    <LocalDate iso={f.resolution.at} kind="datetime" /> — {f.resolution.note}
                   </p>
                 ) : null}
               </div>

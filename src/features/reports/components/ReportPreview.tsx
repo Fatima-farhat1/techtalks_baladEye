@@ -3,13 +3,13 @@
 import { createContext, useContext } from "react";
 import Link from "next/link";
 import { CATEGORY_META } from "../constants";
-import { formatDate, reportTitle } from "../lib/format";
+import { reportTitle } from "../lib/format";
 import type { PublicReport } from "../types";
 import { CategoryIcon, Icon } from "./Icon";
 import { ReportImage } from "./ReportImage";
 import { StatusPill } from "./StatusPill";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { T } from "@/lib/i18n/T";
+import { T, LocalDate } from "@/lib/i18n/T";
 import { TranslatedText } from "@/components/reports/TranslatedText";
 
 /** Public report details route. Default link used by cards, rows and the popup. */
@@ -57,7 +57,7 @@ export function ReportPreview({
         <p className="flex items-start gap-1.5 text-[13px] text-[color:var(--muted)]">
           <Icon name="pin" size={14} className="mt-0.5 shrink-0" />
           <span>
-            {report.locationName}, {t(report.city)} · {formatDate(report.submittedAt)}
+            <TranslatedText reportId={report.id} field="location">{report.locationName}</TranslatedText>, {t(report.city)} · <LocalDate iso={report.submittedAt} />
           </span>
         </p>
         <p className="line-clamp-2 text-[13.5px] leading-snug text-[color:var(--muted)]">

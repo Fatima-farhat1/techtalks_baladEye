@@ -22,7 +22,7 @@ export default function  PrivacyPage() {
     <div className="flex min-h-screen flex-col bg-[color:var(--bg)] text-[color:var(--ink)]">
       <SiteHeader />
       <main className="flex-1" />
-       <InfoPage title="Privacy Policy" updated="24 November 2026" intro="This page explains what information BaladEye collects, how it is used and what is shown publicly.">
+       <InfoPage title="Privacy Policy" updated="2026-11-24" intro="This page explains what information BaladEye collects, how it is used and what is shown publicly.">
       <InfoSection title="Who we are">
         <p><T>{"BaladEye is an independent civic project for reporting public infrastructure problems in Lebanon. It is not affiliated with any municipality or ministry."}</T></p>
       </InfoSection>

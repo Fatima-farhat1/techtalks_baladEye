@@ -1,5 +1,6 @@
 "use client";
 
+import { TranslatedText } from "@/components/reports/TranslatedText";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Filter, List, Map as MapIcon, MapPin, Search, Shield, X } from "lucide-react";
@@ -8,12 +9,12 @@ import { ReportThumb } from "@/components/reports/ReportThumb";
 import { Button, buttonStyles, Card, CategoryIcon, EmptyState, ErrorMessage, Input, LoadingState, Select, StatusBadge } from "@/components/ui";
 import { getPublicReports } from "@/lib/api/reports";
 import { CATEGORY_META, CATEGORY_OPTIONS, PUBLIC_STATUSES, STATUS_META } from "@/lib/constants";
-import { formatDate } from "@/lib/format";
+import { } from "@/lib/format";
 import { useAsync } from "@/lib/hooks/useAsync";
 import { cn } from "@/lib/utils";
 import type { IssueCategory, ReportStatus } from "@/types";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { T } from "@/lib/i18n/T";
+import { T, LocalDate } from "@/lib/i18n/T";
 
 const PAGE = 9;
 
@@ -92,7 +93,7 @@ export function ExploreView() {
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center justify-between gap-2"><span className="truncate text-small font-semibold">{t(CATEGORY_META[r.category].label)}</span><StatusBadge status={r.status} /></span>
                       <span className="mt-1 line-clamp-2 block text-sm font-bold">{r.title}</span>
-                      <span className="mt-0.5 block truncate text-small font-normal text-muted">{r.address} · {formatDate(r.submittedAt)}</span>
+                      <span className="mt-0.5 block truncate text-small font-normal text-muted"><TranslatedText reportId={r.id} field="address">{r.address}</TranslatedText> · <LocalDate iso={r.submittedAt} /></span>
                     </span>
                   </button>
                 </li>
@@ -117,9 +118,9 @@ export function ExploreView() {
                       <span className="flex items-center gap-2"><CategoryIcon category={r.category} size="sm" className="bg-transparent" /><span className="font-semibold text-ink">{t(CATEGORY_META[r.category].label)}</span></span>#{r.code}
                     </p>
                     <h2 className="mt-1 text-h3">{r.title}</h2>
-                    <p className="mt-1 flex items-center gap-1 text-small font-normal text-muted"><MapPin className="size-3.5 shrink-0" aria-hidden />{r.address}</p>
+                    <p className="mt-1 flex items-center gap-1 text-small font-normal text-muted"><MapPin className="size-3.5 shrink-0" aria-hidden /><TranslatedText reportId={r.id} field="address">{r.address}</TranslatedText></p>
                     <div className="mt-auto flex items-center justify-between pt-4">
-                      <span className="text-small font-normal text-muted">{formatDate(r.submittedAt)}</span>
+                      <span className="text-small font-normal text-muted"><LocalDate iso={r.submittedAt} /></span>
                       <Link href={`/explore/${r.id}`} className={buttonStyles({ variant: "outline", size: "sm" })}><T>{"View Details"}</T></Link>
                     </div>
                   </div>

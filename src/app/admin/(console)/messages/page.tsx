@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Icon } from "@/features/reports/components/Icon";
 import { MessageActions } from "@/features/admin/components/MessageActions";
-import { EmptyState, PageHeading, Tabs, card, formatDateTime } from "@/features/admin/components/ui";
+import { EmptyState, PageHeading, Tabs, card } from "@/features/admin/components/ui";
 import { listMessages } from "@/features/admin/data/admin.service";
-import { T, Trans } from "@/lib/i18n/T";
+import { T, Trans, LocalDate } from "@/lib/i18n/T";
 
 /** Contact-form messages and misuse reports sent from the public site. */
 export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ tab?: string | string[] }> }) {
@@ -37,7 +37,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
                   <Icon name={m.kind === "misuse" ? "flag" : "mail"} size={13} />
                   {m.kind === "misuse" ? <T>{"Misuse report"}</T> : <T>{"Contact"}</T>}
                 </span>
-                <span className="text-[color:var(--muted)]">{formatDateTime(m.createdAt)}</span>
+                <span className="text-[color:var(--muted)]"><LocalDate iso={m.createdAt} kind="datetime" /></span>
               </p>
               <h3 className="mt-2 text-[17px] font-bold leading-snug"><T>{m.subject}</T></h3>
               <p className="mt-0.5 flex flex-wrap gap-x-3 text-[13px] text-[color:var(--muted)]">
@@ -56,7 +56,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
                 ) : (
                   m.handled && (
                     <p className="text-[13px] text-[color:var(--muted)]">
-                      <Trans text="Handled by {name}" parts={{ name: m.handled.by }} /> · {formatDateTime(m.handled.at)}
+                      <Trans text="Handled by {name}" parts={{ name: m.handled.by }} /> · <LocalDate iso={m.handled.at} kind="datetime" />
                     </p>
                   )
                 )}

@@ -15,14 +15,9 @@ import { createReport, createUser } from "./helpers/factories";
 
 /**
  * Words that may stay in Latin letters: the brand, report ids, file types, the "EN" language
- * button, and dates (dates are not localized yet).
+ * button and email addresses. Dates must be in Arabic too.
  */
-const MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec";
-const DAYS = "Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday";
-const ALLOWED = new RegExp(
-  String.raw`\b(BaladEye|BE-\d+|Google|JPG|PNG|EN|NEXT_PUBLIC_GOOGLE_MAPS_API_KEY|${MONTHS}|${DAYS}|am|pm|AM|PM)\b|[\w.+-]+@[\w.-]+`,
-  "g",
-);
+const ALLOWED = /\b(BaladEye|BE-\d+|Google|JPG|PNG|EN|NEXT_PUBLIC_GOOGLE_MAPS_API_KEY)\b|[\w.+-]+@[\w.-]+/g;
 
 /** Arabic report text, so the pages hold nothing English that people wrote. */
 const ARABIC_REPORT = {
@@ -156,6 +151,24 @@ test("a list translates its reports' text with one request", async ({ page, requ
   expect(single).toEqual([]);
   expect(batched).toHaveLength(1);
   expect(batched[0].length).toBeGreaterThanOrEqual(6);
+});
+
+test("addresses and moderators' messages are translated too", async ({ page }) => {
+  await resetDb();
+  const owner = await createUser({ email: "rami@e2e.test", fullName: "رامي" });
+  const { code } = await createReport({ title: "حفرة", status: "rejected", reporter: owner });
+  await ReportModel.updateOne(
+    { code },
+    { description: "حفرة عميقة قرب المدرسة.", address: "Bliss Street, Beirut", "rejection.message": "Already reported last week." },
+  );
+  await loginAs(page, "rami@e2e.test", "resident");
+  await page.evaluate(() => localStorage.setItem("baladeye.lang", "ar"));
+  for (const path of ["/my-reports", `/report/${code}`]) {
+    await page.goto(path, { waitUntil: "networkidle" });
+    await expect(page.getByText("عربي: Already reported last week.").first()).toBeVisible();
+    await expect(page.getByText(/عربي: Bliss Street/).first()).toBeVisible();
+    await expect(page.getByText("Bliss Street, Beirut", { exact: true })).toHaveCount(0);
+  }
 });
 
 test("the batch endpoint follows the report access rules", async ({ request, playwright }) => {

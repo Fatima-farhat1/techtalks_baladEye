@@ -96,6 +96,9 @@ test("report content is translated for those who may see it", async ({ request }
   expect(await response.json()).toEqual({
     title: ar("Deep pothole"),
     description: ar("A description that is long enough to be valid."),
+    address: ar("Main Street, Beirut"),
+    location: ar("Main Street"),
+    rejection: "",
     translated: true,
   });
 

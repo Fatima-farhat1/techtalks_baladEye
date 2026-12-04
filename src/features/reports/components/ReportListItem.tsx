@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { CATEGORY_META } from "../constants";
-import { formatDate, reportTitle } from "../lib/format";
+import { reportTitle } from "../lib/format";
 import type { PublicReport } from "../types";
 import { CategoryIcon } from "./Icon";
 import { useReportHref } from "./ReportPreview";
@@ -10,7 +10,7 @@ import { ReportImage } from "./ReportImage";
 import { StatusPill } from "./StatusPill";
 import { TranslatedText } from "@/components/reports/TranslatedText";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { T } from "@/lib/i18n/T";
+import { T, LocalDate } from "@/lib/i18n/T";
 
 /**
  * One row of the side list in map view: thumbnail, category + status badge,
@@ -50,7 +50,7 @@ export function ReportListItem({
           <TranslatedText reportId={report.id} field="title">{reportTitle(report)}</TranslatedText>
         </span>
         <span className="mt-0.5 block text-[12.5px] text-[color:var(--muted)]">
-          {report.locationName} · {formatDate(report.submittedAt)}
+          <TranslatedText reportId={report.id} field="location">{report.locationName}</TranslatedText> · <LocalDate iso={report.submittedAt} />
         </span>
       </span>
     </>

@@ -1,7 +1,8 @@
+import { TranslatedText } from "@/components/reports/TranslatedText";
 import Link from "next/link";
 import { CATEGORY_META } from "@/features/reports/constants";
 import { Icon } from "@/features/reports/components/Icon";
-import { formatDate, reportTitle } from "@/features/reports/lib/format";
+import { reportTitle } from "@/features/reports/lib/format";
 import { ReportDecisionButtons, btn } from "@/features/admin/components/ActionButtons";
 import { AdminStatusPill } from "@/features/admin/components/AdminStatusPill";
 import { ReportThumb } from "@/features/admin/components/ReportThumb";
@@ -13,7 +14,7 @@ import {
   listEvidenceRequests,
   listFlags,
 } from "@/features/admin/data/admin.service";
-import { T, Trans } from "@/lib/i18n/T";
+import { T, Trans, LocalDate } from "@/lib/i18n/T";
 
 export default async function AdminOverviewPage() {
   const [o, awaiting, evidence, flags] = await Promise.all([
@@ -86,7 +87,7 @@ export default async function AdminOverviewPage() {
                 <div className="min-w-[200px] flex-1">
                   <p className="font-bold leading-snug">{reportTitle(r)}</p>
                   <p className="text-[13px] text-[color:var(--muted)]">
-                    #{r.id.toUpperCase()} · <T>{CATEGORY_META[r.category].label}</T> · {r.locationName}, <T>{r.city}</T> · {formatDate(r.submittedAt)}
+                    #{r.id.toUpperCase()} · <T>{CATEGORY_META[r.category].label}</T> · <TranslatedText reportId={r.id} field="address">{r.locationName}</TranslatedText>, <T>{r.city}</T> · <LocalDate iso={r.submittedAt} />
                   </p>
                 </div>
                 <AdminStatusPill status={r.status} />

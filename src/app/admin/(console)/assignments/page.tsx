@@ -1,13 +1,14 @@
+import { TranslatedText } from "@/components/reports/TranslatedText";
 import Link from "next/link";
 import { CATEGORY_META } from "@/features/reports/constants";
 import { CategoryIcon, Icon } from "@/features/reports/components/Icon";
-import { formatDate, reportTitle } from "@/features/reports/lib/format";
+import { reportTitle } from "@/features/reports/lib/format";
 import { AdminStatusPill } from "@/features/admin/components/AdminStatusPill";
 import { AssignControl } from "@/features/admin/components/AssignControl";
 import { ReportThumb } from "@/features/admin/components/ReportThumb";
-import { EmptyState, PageHeading, Tabs, card, formatDateTime } from "@/features/admin/components/ui";
+import { EmptyState, PageHeading, Tabs, card } from "@/features/admin/components/ui";
 import { listAdminReports, listMunicipalities } from "@/features/admin/data/admin.service";
-import { T } from "@/lib/i18n/T";
+import { T, LocalDate } from "@/lib/i18n/T";
 
 /** TB-34: approved reports -> choose a municipality -> Assign -> show who it is assigned to. */
 export default async function AssignmentsPage({ searchParams }: PageProps<"/admin/assignments">) {
@@ -62,9 +63,9 @@ export default async function AssignmentsPage({ searchParams }: PageProps<"/admi
                   <p className="mt-0.5 flex flex-wrap gap-x-4 text-[13px] text-[color:var(--muted)]">
                     <span className="inline-flex items-center gap-1.5">
                       <Icon name="pin" size={14} />
-                      {r.locationName}, <T>{r.city}</T>
+                      <TranslatedText reportId={r.id} field="address">{r.locationName}</TranslatedText>, <T>{r.city}</T>
                     </span>
-                    <span>{formatDate(r.submittedAt)}</span>
+                    <span><LocalDate iso={r.submittedAt} /></span>
                   </p>
                   <Link href={`/admin/reviews/${r.id}`} className="mt-1 inline-block text-[13px] font-semibold text-[color:var(--info)] hover:underline">
                     <T>{"Open details"}</T>
@@ -80,7 +81,7 @@ export default async function AssignmentsPage({ searchParams }: PageProps<"/admi
                       <Icon name="building" size={15} />
                       {nameOf(r.assignment?.municipalityId)}
                     </p>
-                    {r.assignment && <p className="text-[12.5px] text-[color:var(--muted)]">{formatDateTime(r.assignment.at)}</p>}
+                    {r.assignment && <p className="text-[12.5px] text-[color:var(--muted)]"><LocalDate iso={r.assignment.at} kind="datetime" /></p>}
                   </div>
                 )}
               </li>

@@ -7,11 +7,11 @@ import { MyReportsPanel } from "@/components/reports/MyReportsPanel";
 import { buttonStyles, Card } from "@/components/ui";
 import { getMyReports } from "@/lib/api/reports";
 import { STATUS_META } from "@/lib/constants";
-import { formatShortDate } from "@/lib/format";
+import { } from "@/lib/format";
 import { useAsync } from "@/lib/hooks/useAsync";
 import { cn } from "@/lib/utils";
 import type { ReportStatus } from "@/types";
-import { T } from "@/lib/i18n/T";
+import { T, LocalDate } from "@/lib/i18n/T";
 import { TranslatedText } from "@/components/reports/TranslatedText";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
@@ -54,7 +54,7 @@ export default function DashboardPage() {
   return (
     <div className="container-page py-8">
       <p className="text-sm font-normal text-muted">
-        {new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+        <LocalDate iso={new Date()} kind="long" />
       </p>
       <div className="mt-1 flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -93,7 +93,7 @@ export default function DashboardPage() {
                   <div className="text-sm">
                     <p className="font-semibold"><T>{ACTIVITY_TITLE[a.status]}</T></p>
                     <p className="font-normal text-muted">#{a.code} <TranslatedText reportId={a.code} field="title">{a.title}</TranslatedText></p>
-                    <p className="text-small font-normal text-muted">{formatShortDate(a.date)}</p>
+                    <p className="text-small font-normal text-muted"><LocalDate iso={a.date} kind="short" /></p>
                   </div>
                 </li>
               ))}

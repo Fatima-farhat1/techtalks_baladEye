@@ -1,9 +1,9 @@
 import { Check } from "lucide-react";
 import { STATUS_META } from "@/lib/constants";
-import { formatShortDate } from "@/lib/format";
+import { } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ReportStatus, StatusHistoryEntry } from "@/types";
-import { Note, T } from "@/lib/i18n/T";
+import { Note, T, LocalDate } from "@/lib/i18n/T";
 
 const FLOW: ReportStatus[] = ["pending", "under_review", "approved", "in_progress", "waiting_confirmation", "resolved"];
 
@@ -24,7 +24,7 @@ export function StatusTimeline({ history, status }: { history: StatusHistoryEntr
               <Check className="size-3.5" aria-hidden />
             </span>
             <div className="text-sm">
-              <p><span className="font-bold"><T>{STATUS_META[entry.status].label}</T></span> <span className="font-normal text-muted">{formatShortDate(entry.date)}</span></p>
+              <p><span className="font-bold"><T>{STATUS_META[entry.status].label}</T></span> <span className="font-normal text-muted"><LocalDate iso={entry.date} kind="short" /></span></p>
               {entry.comment && <p className="mt-0.5 font-normal text-muted"><Note>{entry.comment}</Note></p>}
             </div>
           </li>

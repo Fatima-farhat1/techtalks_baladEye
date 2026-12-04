@@ -53,3 +53,21 @@ export function Note({ children }: { children: string }) {
   }
   return <T>{children}</T>;
 }
+
+const DATE_FORMATS = {
+  date: { day: "numeric", month: "short", year: "numeric" },
+  short: { day: "numeric", month: "short" },
+  day: { day: "numeric", month: "long", year: "numeric" },
+  long: { weekday: "long", day: "numeric", month: "long", year: "numeric" },
+  datetime: { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" },
+} satisfies Record<string, Intl.DateTimeFormatOptions>;
+
+/**
+ * A date in the chosen language (Beirut time, Western digits in both languages so server
+ * and client agree): <LocalDate iso={report.submittedAt} />.
+ */
+export function LocalDate({ iso, kind = "date" }: { iso: string | Date; kind?: keyof typeof DATE_FORMATS }) {
+  const { lang } = useLanguage();
+  const locale = lang === "ar" ? "ar-LB-u-nu-latn" : "en-GB";
+  return <>{new Date(iso).toLocaleString(locale, { ...DATE_FORMATS[kind], timeZone: "Asia/Beirut" })}</>;
+}

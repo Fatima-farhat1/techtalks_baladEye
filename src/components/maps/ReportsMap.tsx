@@ -1,16 +1,17 @@
 "use client";
 
+import { TranslatedText } from "@/components/reports/TranslatedText";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import Link from "next/link";
 import { LocateFixed, MapPin, Minus, Plus, X } from "lucide-react";
 import { ReportThumb } from "@/components/reports/ReportThumb";
 import { buttonStyles, StatusBadge } from "@/components/ui";
 import { CATEGORY_META, PUBLIC_STATUSES, STATUS_META } from "@/lib/constants";
-import { formatDate } from "@/lib/format";
+import { } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Report } from "@/types";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { T } from "@/lib/i18n/T";
+import { T, LocalDate } from "@/lib/i18n/T";
 
 /**
  * PLACEHOLDER map that plots every report at its latitude/longitude (drag to pan, +/- to zoom).
@@ -174,7 +175,7 @@ export function ReportsMap({ reports, selectedId = null, onSelect, compact = fal
               <StatusBadge status={selected.status} />
             </div>
             <p className="mt-1.5 font-bold">{selected.title}</p>
-            <p className="mt-1 flex items-center gap-1 text-small font-normal text-muted"><MapPin className="size-3.5 shrink-0" aria-hidden />{selected.address} · {formatDate(selected.submittedAt)}</p>
+            <p className="mt-1 flex items-center gap-1 text-small font-normal text-muted"><MapPin className="size-3.5 shrink-0" aria-hidden /><TranslatedText reportId={selected.id} field="address">{selected.address}</TranslatedText> · <LocalDate iso={selected.submittedAt} /></p>
             <p className="mt-2 line-clamp-2 text-sm font-normal text-muted">{selected.description}</p>
             <Link href={`/explore/${selected.id}`} className={buttonStyles({ variant: "secondary", fullWidth: true, className: "mt-3" })}><T>{"View Details"}</T></Link>
           </div>

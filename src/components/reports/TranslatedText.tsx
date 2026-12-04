@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
-type Field = "title" | "description";
-interface ReportTranslation { title: string; description: string }
+type Field = "title" | "description" | "address" | "location" | "rejection";
+type ReportTranslation = Record<Field, string> & { translated?: boolean };
 
 /** Server limit per request (POST /api/reports/translations). */
 const BATCH = 50;
@@ -32,7 +32,11 @@ async function flush() {
       });
       if (res.ok) result = (await res.json()) as Record<string, ReportTranslation>;
     } catch { /* stays in the original language */ }
-    for (const id of chunk) batch.get(id)!(result[id] ?? null);
+    for (const id of chunk) {
+      // A miss (DeepL off or failing) is asked again on the next page instead of being kept.
+      if (!result[id]?.translated) requests.delete(id);
+      batch.get(id)!(result[id] ?? null);
+    }
   }
 }
 
@@ -47,7 +51,8 @@ function load(reportId: string) {
 }
 
 /**
- * What a resident wrote, shown in Arabic when Arabic is selected (machine translation,
+ * What a resident wrote (title, description, address; "location" is the address without the
+ * city, as lists show it; "rejection" is the moderator's rejection message), shown in Arabic when Arabic is selected (machine translation,
  * cached in MongoDB). Renders the original text until the translation arrives. A list of
  * reports makes one request for all of them.
  */

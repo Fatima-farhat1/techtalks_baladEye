@@ -1,5 +1,6 @@
 "use client";
 
+import { TranslatedText } from "@/components/reports/TranslatedText";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Check, Eye, Plus, Shield, Upload } from "lucide-react";
@@ -7,11 +8,11 @@ import { ReportThumb } from "@/components/reports/ReportThumb";
 import { buttonStyles, Card, CategoryIcon, ErrorMessage, LoadingState, StatusBadge } from "@/components/ui";
 import { getReport } from "@/lib/api/reports";
 import { CATEGORY_META } from "@/lib/constants";
-import { formatDate } from "@/lib/format";
+import { } from "@/lib/format";
 import { useAsync } from "@/lib/hooks/useAsync";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { T, Trans } from "@/lib/i18n/T";
+import { T, Trans, LocalDate } from "@/lib/i18n/T";
 
 const STEPS = [{ label: "Pending", icon: Upload }, { label: "Under Review", icon: Shield }, { label: "Approved", icon: Eye }, { label: "Resolved", icon: Check }];
 
@@ -40,7 +41,7 @@ export default function SubmittedPage() {
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-1.5 text-small font-semibold"><CategoryIcon category={report.category} size="sm" className="bg-transparent" />{t(CATEGORY_META[report.category].label)}</p>
             <p className="font-semibold">{report.title}</p>
-            <p className="text-small font-normal text-muted">{report.address} · {formatDate(report.submittedAt)}</p>
+            <p className="text-small font-normal text-muted"><TranslatedText reportId={report.id} field="address">{report.address}</TranslatedText> · <LocalDate iso={report.submittedAt} /></p>
           </div>
           <StatusBadge status={report.status} className="hidden sm:inline-flex" />
         </div>

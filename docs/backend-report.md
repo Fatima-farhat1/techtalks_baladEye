@@ -101,7 +101,7 @@ Admin endpoints: `docs/admin-api-contract.md`. Errors are `{ message, attemptsLe
 | `GET /api/auth/me` | signed in | `{user: {id, fullName, email, role, district}}`, read from the database; 401 when signed out |
 | `POST /api/reports` | resident | multipart `category, description, latitude, longitude, address, photo`; 10 a day per resident |
 | `POST /api/reports/[id]/flags` | signed in | `{reason, details?}` on a public report, once per user; 10 a day |
-| `POST /api/reports/translations` | anyone | `{ids}` (1-50) -> `{[id]: {title, description}}` in Arabic, only reports the caller may see |
+| `POST /api/reports/translations` | anyone | `{ids}` (1-50) -> `{[id]: {title, description, address, location, rejection, translated}}` in Arabic, only reports the caller may see |
 | `POST /api/contact`, `POST /api/misuse-reports` | anyone | stored for the admin Messages page; 5 an hour per network; a misuse report naming a public report also flags it |
 | `GET /api/admin/messages?status=`, `POST /api/admin/messages/[id]/handle` | admin | |
 | `GET /api/reports/mine?status=&category=` | resident | |
@@ -116,7 +116,7 @@ Admin endpoints: `docs/admin-api-contract.md`. Errors are `{ message, attemptsLe
 | `GET /api/notifications` | signed in | own notifications, newest 20, and `unread`; each has `type`, `link` and either `status` (residents) or `text` (staff) |
 | `POST /api/notifications/read` | signed in | `{ids?}`; no ids marks all; others' ids are ignored |
 | `POST /api/translate` | anyone | `{texts}` (1-50, each up to 300 characters) -> `{translations}`; new text limited per visitor per day (`TRANSLATE_DAILY_CHARS`, default 5000) |
-| `GET /api/reports/[id]/translation` | whoever may see the report | `{title, description, translated}` in Arabic |
+| `GET /api/reports/[id]/translation` | whoever may see the report | `{title, description, address, location, rejection, translated}` in Arabic (`location`: address without the city; `rejection`: the moderator's message) |
 
 ## Changes by step
 - **Harness and build fix:** Playwright setup; the production build, which failed on `main`, now passes.
@@ -193,6 +193,8 @@ Paths are under `src/`. None of these changes the design.
 | About 70 screens and components in public, auth, resident and admin (not municipality) | Visible text wrapped in `t()`/`<T>`/`<Trans>`; a few server components became client components so they can translate; no markup or style change | Arabic everywhere (owner's choice) |
 | `lib/i18n/{dictionary.ts,T.tsx,LanguageProvider.tsx}` | About 700 hand-written entries; `Trans`, `Tx`, `Note`; `t()` leaves Arabic text alone; the auto-translation queue drains in a loop | Same |
 | `components/reports/TranslatedText.tsx` | Requests batched, one per list | Same |
+| `lib/i18n/T.tsx` `LocalDate`; every date in public, resident and admin screens; `components/info/InfoPage.tsx` takes an ISO `updated` date | Dates follow the chosen language (Lebanese Arabic month names, Western digits); `lib/format.ts` stays for municipality screens | Owner: dates stayed English |
+| Addresses and rejection messages in report lists, report pages and the admin console; `ErrorMessage` and `RejectionNote` accept a node as `message` | Shown through `TranslatedText` (`address`, `location`, `rejection` fields) | Owner: report pages stayed partly English |
 | `src/app/(public)/Layout.tsx` (deleted), CSS-import `@ts-ignore` comments | Removed | Dead code; the type check passes without them |
 
 Config: `next.config.mjs` and the new `tsconfig.e2e.json` give tests a separate build folder.
@@ -236,6 +238,10 @@ Each item has a spec in `tests/e2e/`.
   without an entry (`--unwrapped`: visible text not wrapped); the spec runs both. Report lists translate
   their reports' text with one request (`POST /api/reports/translations`). Municipality screens are D's
   and were not touched.
+- **Arabic, follow-up:** addresses and moderators' rejection messages are machine translated like
+  titles and descriptions (`services/report-translation.ts`, shared by both translation routes), and
+  dates use `<LocalDate>`. A report whose translation failed (DeepL off or down) is asked again on the
+  next page instead of staying English for the whole visit.
 - **Code:** ESLint 9 with `eslint-config-next` (`npm run lint`, 0 errors; stylistic React rules are
   warnings). The unused `app/(public)/Layout.tsx` and the `@ts-ignore` above CSS imports were removed.
 
@@ -266,8 +272,10 @@ list, detail, progress and evidence all exist.
 - Until TB-82, real municipalities cannot upload evidence, so outside demo data nothing can be resolved
   or rated. Municipality screens do not show real reports.
 - Only the reporter can rate, so a summary has at most one rating.
-- Municipality screens are not translated (D's). Dates and numbers are not localized. What people
-  write (reports, comments, moderator messages, names) is machine translated or shown as written.
+- Municipality screens are not translated (D's). Report titles, descriptions, addresses and rejection
+  messages are machine translated; other things people write (evidence comments, flag and message
+  text, names) are shown as written. Translation needs `DEEPL_API_KEY` where the app runs (on Vercel
+  too, not only in `.env.local`).
 - Email needs `GMAIL_USER` and `GMAIL_APP_PASSWORD`; Gmail allows about 500 emails a day.
 - Rate limits use the first `x-forwarded-for` address, which Vercel sets; people behind one network
   share the sign-up and contact limits. No pagination.
@@ -276,11 +284,12 @@ list, detail, progress and evidence all exist.
 - A public photo may stay in a browser cache for up to 60 seconds after unpublishing.
 
 ## Test results after the fixes (5 December 2026)
-- 183 of 183 Playwright tests pass against a production build on Windows; the type check passes;
+- 184 of 184 Playwright tests pass against a production build on Windows; the type check passes;
   `npm run lint` reports 0 errors (18 warnings); `check-i18n` finds no missing Arabic. Gmail and
   DeepL are replaced by fake servers in tests.
 - Fixed during the run: `clientIp()` treated Next's `headers()` object as a request, which broke
-  the admin sign-in page.
+  the admin sign-in page. `page-access.spec.ts` "cookie is gone" was flaky (the dashboard's own
+  redirect cancelled the next navigation); the test now leaves the dashboard before clearing the cookie.
 
 ## Test results after the merge (4 December 2026)
 - 110 of 110 Playwright tests pass against a production build (Next.js 16) on Windows; the type check

@@ -1,10 +1,11 @@
 "use client";
 
+import { LocalDate } from "@/lib/i18n/T";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Bell } from "lucide-react";
 import { getNotifications, markNotificationsRead, type AppNotification } from "@/lib/api/notifications";
-import { formatShortDate } from "@/lib/format";
+import { } from "@/lib/format";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { cn } from "@/lib/utils";
 import type { ReportStatus, Role } from "@/types";
@@ -121,7 +122,7 @@ export function NotificationsMenu({ role }: { role: Role }) {
                           {i.reportId ? <TranslatedText reportId={i.reportId} field="title">{i.title}</TranslatedText> : i.title}
                         </span>
                       )}
-                      <span className="block text-small font-normal text-muted">{formatShortDate(i.date)}</span>
+                      <span className="block text-small font-normal text-muted"><LocalDate iso={i.date} kind="short" /></span>
                     </span>
                   </Link>
                 </li>

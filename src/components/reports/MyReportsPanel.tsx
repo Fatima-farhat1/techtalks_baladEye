@@ -5,12 +5,12 @@ import Link from "next/link";
 import { AlertCircle, Camera, MapPin, Search } from "lucide-react";
 import { Button, buttonStyles, Card, CategoryIcon, EmptyState, ErrorMessage, Input, LoadingState, StatusBadge } from "@/components/ui";
 import { CATEGORY_META, STATUS_META } from "@/lib/constants";
-import { formatDate } from "@/lib/format";
+import { } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Report, ReportStatus } from "@/types";
 import { ReportThumb } from "./ReportThumb";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { T, Trans } from "@/lib/i18n/T";
+import { T, Trans, LocalDate } from "@/lib/i18n/T";
 import { TranslatedText } from "./TranslatedText";
 
 const STATUSES = Object.keys(STATUS_META) as ReportStatus[];
@@ -92,10 +92,10 @@ export function MyReportsPanel({ reports, loading, error, onRetry }: Props) {
                     </p>
                     <p className="mt-0.5 font-semibold"><TranslatedText reportId={r.id} field="title">{r.title}</TranslatedText></p>
                     <p className="mt-0.5 flex items-center gap-1 text-small font-normal text-muted">
-                      <MapPin className="size-3.5 shrink-0" aria-hidden /> {r.address} · {t("Submitted {date}").replace("{date}", formatDate(r.submittedAt))}
+                      <MapPin className="size-3.5 shrink-0" aria-hidden /> <TranslatedText reportId={r.id} field="address">{r.address}</TranslatedText> · <Trans text="Submitted {date}" parts={{ date: <LocalDate iso={r.submittedAt} /> }} />
                     </p>
                     {r.status === "rejected" && r.rejectionReason ? (
-                      <p className="mt-1 flex items-center gap-1 text-small font-normal text-status-rejected"><AlertCircle className="size-3.5" aria-hidden /> {t("Rejected:")} {r.rejection ? [t(r.rejection.reason), r.rejection.message].filter(Boolean).join(". ") : r.rejectionReason}</p>
+                      <p className="mt-1 flex items-center gap-1 text-small font-normal text-status-rejected"><AlertCircle className="size-3.5" aria-hidden /> {t("Rejected:")} {r.rejection ? <>{t(r.rejection.reason)}{r.rejection.message && <>. <TranslatedText reportId={r.id} field="rejection">{r.rejection.message}</TranslatedText></>}</> : r.rejectionReason}</p>
                     ) : r.statusNote ? (
                       <p className="mt-1 text-small font-normal text-muted">{t(r.statusNote)}</p>
                     ) : null}

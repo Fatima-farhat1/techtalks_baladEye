@@ -5,12 +5,12 @@ import Link from "next/link";
 import { Star } from "lucide-react";
 import { Button, Card, CardTitle, ErrorMessage, Notice, Textarea } from "@/components/ui";
 import { getRatingEligibility, getRatings, submitRating, type RatingSummary } from "@/lib/api/ratings";
-import { formatDate } from "@/lib/format";
+import { } from "@/lib/format";
 import { fetchCurrentUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import type { User } from "@/types";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { T, Trans, Tx } from "@/lib/i18n/T";
+import { T, Trans, Tx, LocalDate } from "@/lib/i18n/T";
 
 export function Stars({ value, className = "size-4" }: { value: number; className?: string }) {
   return (
@@ -107,7 +107,7 @@ export function RatingPanel({ reportId }: { reportId: string }) {
                 <li key={r.at} className="text-sm">
                   <div className="flex items-center gap-2">
                     <Stars value={r.stars} className="size-3.5" />
-                    <span className="text-small font-normal text-muted">{formatDate(r.at)}</span>
+                    <span className="text-small font-normal text-muted"><LocalDate iso={r.at} /></span>
                   </div>
                   <p className="mt-0.5 font-normal text-muted">{r.comment}</p>
                 </li>
