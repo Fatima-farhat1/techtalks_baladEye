@@ -12,6 +12,7 @@ in `CLAUDE.md` at the repository root; read this report only for the detail you 
 | Task | What it does now | Spec in `tests/e2e/` |
 |---|---|---|
 | TB-38 | Admin screens work on the database, with server-side access control | `tb38-admin-console` |
+| TB-64 | Current user profile API (`GET /api/auth/me`) | `tb64-current-user` |
 | TB-71 | Reports filter by category and status | `tb71-filtering` |
 | TB-72 | Report locations must be in Lebanon | `tb72-coordinates` |
 | TB-73 | Submissions and photos are validated on the server | `tb73-report-validation` |
@@ -83,6 +84,7 @@ Admin endpoints: `docs/admin-api-contract.md`. Errors are `{ message, attemptsLe
 | Method and path | Who | Notes |
 |---|---|---|
 | `POST /api/auth/login`, `/register`, `/logout`, `/forgot-password` | anyone | Sign-up creates residents. Forgot password sends nothing yet |
+| `GET /api/auth/me` | signed in | `{user: {id, fullName, email, role, district}}`, read from the database; 401 when signed out |
 | `POST /api/reports` | resident | multipart `category, description, latitude, longitude, address, photo` |
 | `GET /api/reports/mine?status=&category=` | resident | |
 | `GET /api/reports/[id]` | reporter, admin | others get 404 |
@@ -113,6 +115,9 @@ Admin endpoints: `docs/admin-api-contract.md`. Errors are `{ message, attemptsLe
 - **TB-38:** `admin.service.ts` calls the database; every admin read and action checks the admin role
   (previously nothing did); flag dismiss and unpublish APIs; mock stores deleted.
 - **TB-86 / TB-85:** only the reporter, only when resolved with approved evidence, once and final.
+- **TB-64:** `GET /api/auth/me` returns the signed-in user from the database (so role or name changes
+  and deleted accounts take effect at once), never the password hash, `no-store`. No frontend change:
+  no screen calls it yet.
 - **Explore links fix:** "Back to Reports", both "View on Map" links and the "Report not found" button
   pointed at `/reports`, which is a 404. They now go to `/explore` (spec `explore-links.spec.ts`).
 
