@@ -104,10 +104,8 @@ never touch the real database, DeepL or Gmail. The code is also checked automati
 mistakes (ESLint).
 
 ## 10. What is not done yet
-- Municipality screens still show sample data. Real municipalities can't yet see their reports, post
-  progress or upload repair photos (teammate tasks TB-77, TB-78, TB-82). Until then, real reports
-  can't reach "resolved".
+- Municipality accounts need a municipality assignment to see and update their reports.
 - The site has not yet been deployed or tested on the live hosting (Vercel) and cloud database
   (MongoDB Atlas).
-- Municipality screens show Arabic interface text and dates when Arabic is selected. Their sample reports use the cached DeepL text translation; real report translation will follow the database path once the municipality API is connected.
+- Municipality screens show Arabic interface text and dates when Arabic is selected. Report text uses the existing cached translation service.
 - Sending email needs a Gmail account with an app password in the site settings.

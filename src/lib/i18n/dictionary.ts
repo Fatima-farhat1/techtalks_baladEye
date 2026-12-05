@@ -6,6 +6,7 @@
  * Strings without an entry simply stay in English.
  */
 export const AR: Record<string, string> = {
+  "Share a progress note with the resident.": "شارك ملاحظة عن التقدّم مع المُبلِّغ.",
   "Please check the following fields.": "يرجى التحقق من الحقول التالية.",
   "Location pin": "دبوس الموقع",
   "Add progress update": "إضافة تحديث عن التقدّم",

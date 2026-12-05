@@ -49,8 +49,8 @@ export function ProgressUpdate({ report, onUpdated }: { report: Report; onUpdate
       )}
 
       <Modal
-        open={open} onClose={() => !loading && setOpen(false)} size="sm" title={t("Mark as In Progress?")}
-        description={t("The status changes to In Progress and is shown to the resident and on the public map.")}
+        open={open} onClose={() => !loading && setOpen(false)} size="sm" title={t(report.status === "in_progress" ? "Add progress update" : "Mark as In Progress?")}
+        description={t(report.status === "in_progress" ? "Share a progress note with the resident." : "The status changes to In Progress and is shown to the resident and on the public map.")}
         footer={<><Button variant="outline" disabled={loading} onClick={() => setOpen(false)}><T>{"Cancel"}</T></Button><Button variant="secondary" loading={loading} onClick={confirm}><T>{"Confirm"}</T></Button></>}
       >
         <Textarea label={t(report.status === "in_progress" ? "Progress note" : "Note (optional)")} required={report.status === "in_progress"} rows={3} maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("e.g. Crew scheduled for Thursday")} counter={{ current: note.length, max: 200 }} />

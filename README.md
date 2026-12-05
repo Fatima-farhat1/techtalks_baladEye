@@ -31,7 +31,7 @@ On Windows PowerShell, run the seed as `npm.cmd run seed -- --demo` (plain `npm`
 
 ## Routes
 - Resident: `/dashboard`, `/my-reports`, `/report/new`, `/report/[id]`, `/report/[id]/submitted`
-- Municipality (sample data for now): `/municipality`, `/municipality/reports/[id]`
+- Municipality: `/municipality`, `/municipality/reports/[id]`
 - Admin: `/admin` and its subpages. Public: `/explore`, `/explore/[id]`
 - Access to data is enforced on the server; role redirects in the UI are only routing.
 

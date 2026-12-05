@@ -274,8 +274,7 @@ Use the folder name `[id]` for new report routes. Set `NEXT_PUBLIC_MUNICIPALITY_
 list, detail, progress and evidence all exist.
 
 ## Limitations
-- Until TB-82, real municipalities cannot upload evidence, so outside demo data nothing can be resolved
-  or rated. Municipality screens do not show real reports.
+- Municipality accounts must be linked to a municipality to access their assigned reports.
 - Only the reporter can rate, so a summary has at most one rating.
 - Municipality screens and sample report text switch to Arabic. Report titles, descriptions, addresses,
   evidence comments and rejection messages use cached machine translation when needed; names remain as written.

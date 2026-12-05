@@ -53,9 +53,8 @@ Server components and actions call services directly (never `fetch` the app's ow
 - Serializers decide what leaves the server. Public output is an explicit allow-list.
 
 ## Ownership
-Teammate D owns TB-70 (status history), TB-77 (municipality reports API), TB-78 (repair progress),
-TB-82 (after-repair photo upload). Municipality screens stay on sample data until those ship. Do not
-build D's tasks unless asked.
+TB-70, TB-77, TB-78 and TB-82 are integrated. Municipality screens use real data by default;
+`NEXT_PUBLIC_MUNICIPALITY_MOCKS=true` selects sample data for development.
 
 ## More detail (read only when needed)
 - `docs/backend-report.md`: tasks, API, setup, deployment, handoff to D, limitations
