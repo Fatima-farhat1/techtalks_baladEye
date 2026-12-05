@@ -52,3 +52,17 @@ export const flagNote = z
   .default("");
 
 export const flagBody = z.object({ note: flagNote });
+
+export const userId = z.string({ error: "Unknown account." }).regex(/^[a-f0-9]{24}$/, "Unknown account.");
+
+/** Admin console "Staff": an email that may sign in with Google as staff. */
+export const staffInvite = z
+  .object({
+    email: z.string({ error: "Enter an email address" }).trim().toLowerCase().max(254, "Email is too long").email("Enter a valid email address, e.g. name@gmail.com"),
+    role: z.enum(["admin", "municipality"], { error: "Choose a role" }),
+    municipalityId: z.string().optional(),
+  })
+  .refine((v) => v.role !== "municipality" || (v.municipalityId && findMunicipality(v.municipalityId)), {
+    message: "Choose the municipality",
+    path: ["municipalityId"],
+  });

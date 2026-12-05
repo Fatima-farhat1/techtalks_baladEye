@@ -9,7 +9,7 @@ import type { Role, User } from "@/types";
 import { MunicipalityShell } from "./MunicipalityShell";
 import { SiteShell } from "./SiteShell";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { T } from "@/lib/i18n/T";
+import { T, displayName } from "@/lib/i18n/T";
 
 const ROLE_LABEL: Record<Exclude<Role, "guest">, string> = { resident: "Resident", municipality: "Municipality", admin: "Admin" };
 const UserContext = createContext<User | null>(null);
@@ -26,7 +26,7 @@ export function useCurrentUser() {
  * on the server ((resident)/layout.tsx), and every API call checks the role again.
  */
 export function RoleLayout({ role, children }: { role: Exclude<Role, "guest">; children: ReactNode }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const router = useRouter();
   const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
@@ -52,7 +52,7 @@ export function RoleLayout({ role, children }: { role: Exclude<Role, "guest">; c
     router.push("/login");
   }
 
-  const profile = { name: user.fullName, subtitle: `${t(ROLE_LABEL[role])} · ${t(user.district ?? "Lebanon")}` };
+  const profile = { name: displayName(user, lang), subtitle: `${t(ROLE_LABEL[role])} · ${t(user.district ?? "Lebanon")}` };
 
   return (
     <UserContext.Provider value={user}>

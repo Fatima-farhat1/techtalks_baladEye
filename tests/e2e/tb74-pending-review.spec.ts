@@ -66,6 +66,6 @@ test("is closed to everyone but admins", async ({ playwright, request }) => {
     const other = await apiAs(playwright, email);
     for (const path of paths) expect((await other.get(path)).status(), `${email} ${path}`).toBe(403);
   }
-  const forged = await request.get("/api/admin/reports", { headers: { Cookie: "be_session=eyJ1aWQiOiJ4In0.forged" } });
+  const forged = await request.get("/api/admin/reports", { headers: { Cookie: "authjs.session-token=eyJhbGciOiJkaXIifQ..forged.token.x" } });
   expect(forged.status()).toBe(401);
 });

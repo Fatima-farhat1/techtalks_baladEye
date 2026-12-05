@@ -1,25 +1,28 @@
 /**
- * npm run seed                      staff accounts only
- * npm run seed -- --demo            plus demo reports (empty database)
- * npm run seed -- --demo --reset    wipe everything first, then demo data
+ * npm run seed                                 demo accounts (they own demo data; nobody can sign in as them)
+ * npm run seed -- --admin you@gmail.com        also make this Google account an admin
+ * npm run seed -- --demo                       plus demo reports (empty database)
+ * npm run seed -- --demo --reset               wipe everything first, then demo data
+ * Every run also removes passwords left from before Google sign-in.
  */
 import { loadEnvConfig } from "@next/env";
 import mongoose from "mongoose";
 import { seedDatabase } from "../src/server/seed/seed";
 
+function option(name: string) {
+  const at = process.argv.indexOf(name);
+  return at >= 0 ? process.argv[at + 1] : undefined;
+}
+
 async function main() {
   loadEnvConfig(process.cwd(), true);
-  const uri = process.env.MONGODB_URI ?? "";
-  const local = /^mongodb:\/\/(localhost|127\.0\.0\.1)[:/]/.test(uri);
-  const password = process.env.SEED_PASSWORD || (local ? "password1" : "");
-  if (password.length < 8) {
-    throw new Error("Set SEED_PASSWORD (8+ characters) before seeding a database that is not on this computer.");
-  }
+  const admin = option("--admin");
+  if (process.argv.includes("--admin") && !admin) throw new Error("Give the admin's Google email: --admin you@gmail.com");
 
   const { accounts } = await seedDatabase({
-    password,
     demo: process.argv.includes("--demo"),
     reset: process.argv.includes("--reset"),
+    admin,
   });
   console.log(`Seeded:\n  ${accounts.join("\n  ")}`);
 }

@@ -10,7 +10,8 @@ import { Logo } from "@/components/layout/SiteChrome";
 import { clearSession, fetchCurrentUser } from "@/lib/session";
 import { ToastProvider } from "./Toast";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { T } from "@/lib/i18n/T";
+import { T, displayName } from "@/lib/i18n/T";
+import type { User } from "@/types";
 
 /** What the sidebar shows about the signed-in admin. */
 interface AdminUser {
@@ -34,6 +35,7 @@ const NAV: { href: string; label: string; icon: IconName; badge?: keyof NavCount
   { href: "/admin/evidence", label: "Completion Requests", icon: "circlecheck", badge: "pendingEvidence" },
   { href: "/admin/flagged", label: "Flagged Reports", icon: "flag", badge: "openFlags" },
   { href: "/admin/messages", label: "Messages", icon: "mail", badge: "openMessages" },
+  { href: "/admin/staff", label: "Staff", icon: "user" },
 ];
 
 const TITLES: [string, string][] = [
@@ -42,6 +44,7 @@ const TITLES: [string, string][] = [
   ["/admin/evidence", "Completion Requests"],
   ["/admin/flagged", "Flagged Reports"],
   ["/admin/messages", "Messages"],
+  ["/admin/staff", "Staff"],
   ["/admin/map", "Map view"],
   ["/admin", "Overview"],
 ];
@@ -54,11 +57,11 @@ export function AdminShell({
   counts: NavCounts;
   children: React.ReactNode;
 }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [session, setSession] = useState<AdminUser | null>(null);
+  const [me, setMe] = useState<User | null>(null);
 
   // The signed-in user comes from the server (GET /api/auth/me). Not signed in, or not
   // an admin: go to /login. The console layout also checks the role on the server.
@@ -70,17 +73,7 @@ export function AdminShell({
         router.replace("/login");
         return;
       }
-      const name = u.fullName || u.email || "Admin";
-      setSession({
-        name,
-        role: "Moderator",
-        initials: name
-          .split(/\s+/)
-          .map((w) => w[0])
-          .join("")
-          .slice(0, 2)
-          .toUpperCase(),
-      });
+      setMe(u);
     });
     return () => { active = false; };
   }, [router]);
@@ -89,6 +82,14 @@ export function AdminShell({
     clearSession();
     router.push("/login");
   }
+
+  // The username in the chosen language (it follows the language switch).
+  const name = me ? displayName(me, lang) || me.email || "Admin" : "";
+  const session: AdminUser | null = me && {
+    name,
+    role: "Moderator",
+    initials: name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase(),
+  };
 
   if (!session) {
     return (

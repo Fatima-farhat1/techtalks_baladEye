@@ -6,6 +6,7 @@ import path from 'node:path';
 import { beforeEach, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { sessionStubs } from './helpers/session-stub.mjs';
 
 // Run application code, including multipart parsing and photo-byte validation.
 // Only database/cookie/photo infrastructure is replaced. No MongoDB is started.
@@ -80,6 +81,7 @@ const stubs = new Map([
   ['mongoose', { isValidObjectId: value => typeof value === 'string' && /^[a-f0-9]{24}$/i.test(value) }],
   ['react', { cache: fn => fn }],
   ['next/headers', { cookies: async () => ({ get: () => cookie ? { value: cookie } : undefined }) }],
+  ...sessionStubs(root, () => cookie),
   [absolute('src/server/db.ts'), { dbConnect: async () => {} }],
   [absolute('src/server/models/user.ts'), { UserModel: { findById: id => ({ lean: async () => users.get(id) ?? null }) } }],
   [absolute('src/server/models/report.ts'), { ReportModel: model }],

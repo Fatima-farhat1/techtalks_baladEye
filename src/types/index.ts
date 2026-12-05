@@ -15,6 +15,10 @@ export type IssueCategory =
 export interface User {
   id: string;
   fullName: string;
+  /** Unique public handle chosen after the first Google sign-in. */
+  username: string;
+  /** Shown instead of `username` when Arabic is chosen (may be empty on older accounts). */
+  usernameAr?: string;
   email: string;
   role: Exclude<Role, "guest">;
   district?: string;

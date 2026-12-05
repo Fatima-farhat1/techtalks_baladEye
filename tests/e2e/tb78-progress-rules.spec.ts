@@ -9,7 +9,7 @@ import { updateRepairProgress as updateWithNotifications, type RepairProgressSto
 const updateRepairProgress = (...args: Parameters<typeof updateWithNotifications>) => updateWithNotifications(args[0], args[1], args[2], args[3], async () => {});
 
 const at = new Date("2026-12-01T12:00:00Z");
-const user: SessionUser = { id: "staff-1", fullName: "Municipality Staff", email: "staff@test.invalid", role: "municipality", municipalityId: "m-beirut" };
+const user: SessionUser = { id: "staff-1", fullName: "Municipality Staff", username: "staff", usernameAr: "", email: "staff@test.invalid", role: "municipality", municipalityId: "m-beirut" };
 const input = { status: "in_progress" as const, note: "Crew started repairs" };
 function report(extra: Partial<ReportDoc> = {}): ReportDoc {
   return {

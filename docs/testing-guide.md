@@ -4,16 +4,16 @@ These instructions apply to `main`. The current integration and known verificati
 
 ## Setup
 
-Install the Node version in `.nvmrc`, dependencies and a browser. Copy `.env.example` to `.env.local` and configure `MONGODB_URI` and `NEXT_PUBLIC_GEOAPIFY_KEY`. Use a MongoDB replica set for transaction-backed operations such as unpublishing a flagged report. Keep `NEXT_PUBLIC_MUNICIPALITY_MOCKS=false` to use real municipality data. Optional `DEEPL_API_KEY` enables Arabic translation, and Gmail credentials enable password-reset email. Restart the app after changing settings. Never share or commit secrets.
+Install the Node version in `.nvmrc`, dependencies and a browser. Copy `.env.example` to `.env.local` and configure `MONGODB_URI` and `NEXT_PUBLIC_GEOAPIFY_KEY`. Use a MongoDB replica set for transaction-backed operations such as unpublishing a flagged report. Keep `NEXT_PUBLIC_MUNICIPALITY_MOCKS=false` to use real municipality data. Sign-in is Google only: set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `AUTH_SECRET` (the Google OAuth client needs the redirect URI `http://localhost:3000/api/auth/callback/google`). Optional `DEEPL_API_KEY` enables Arabic translation. Restart the app after changing settings. Never share or commit secrets.
 
 ```powershell
 npm install
 Copy-Item .env.example .env.local
-npm.cmd run seed -- --demo
+npm.cmd run seed -- --demo --admin you@gmail.com
 npm run dev
 ```
 
-Only seed a database intended for testing. Adding `--reset` deletes its existing data. Demo accounts on a local database use password `password1`: `taken@admin.com`, `resident@baladeye.test` and `municipality@baladeye.test`.
+Only seed a database intended for testing. Adding `--reset` deletes its existing data. Demo accounts own the demo data but nobody can sign in as them. `--admin` makes your Google account an admin; add other staff (moderators, municipality crews) on the admin Staff page, then sign in with those Google accounts. The first Google sign-in asks for a username.
 
 ## Automated checks
 
@@ -46,6 +46,6 @@ Live Geoapify requests use the configured account and may consume its allowance.
 - Search for an address, select and drag the pin, use current location if permission is granted, and confirm the location before submission. Check the public map and filters.
 - As an admin, review, approve and assign a report. As the assigned municipality, open it, update progress and submit repair evidence. Check that an account assigned elsewhere cannot access it. As an admin, review the evidence and confirm the resident sees the result.
 - Switch municipality pages to Arabic and verify report content and interface text. Switch back to English and check the original content. Translation needs the DeepL key and should reuse cached results.
-- Check login, signup, contact, misuse and evidence forms with missing or invalid inputs. Check notifications and the resident rating flow after a repair is approved.
+- Check the Google sign-in and username step, contact, misuse and evidence forms with missing or invalid inputs. Check notifications and the resident rating flow after a repair is approved.
 
 When reporting a failure, include the account role, steps, expected and actual result, and relevant browser or server error. Do not include keys or database credentials.

@@ -1,12 +1,15 @@
 /**
- * Creates the staff accounts and, optionally, demo reports.
+ * Creates the demo accounts, an optional first admin and, optionally, demo reports.
  * Used by scripts/seed.ts. Must not import next/*.
+ *
+ * Sign-in is Google only. The demo accounts use the reserved .test domain, so no real Google
+ * account can ever sign in as them; they only own the demo data. A real admin is added with
+ * `--admin you@gmail.com` and signs in with that Google account.
  */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import mongoose from "mongoose";
 import type { ReportRecord } from "@/features/reports/types";
-import { hashPassword } from "../auth/password";
 import { dbConnect } from "../db";
 import { nextReportCode } from "../domain/codes";
 import { historyEntry, type HistoryItem } from "../domain/history";
@@ -21,10 +24,10 @@ import { savePhoto } from "../storage/photos";
 import { DEMO_EVIDENCE, DEMO_FLAGS } from "./admin-data";
 import { DEMO_REPORTS } from "./reports-data";
 
-const ACCOUNTS: Array<Pick<UserDoc, "email" | "fullName" | "role" | "district" | "municipalityId">> = [
-  { email: "taken@admin.com", fullName: "Admin User", role: "admin", district: "Beirut" },
-  { email: "resident@baladeye.test", fullName: "Rana Haddad", role: "resident", district: "Beirut" },
-  { email: "municipality@baladeye.test", fullName: "Beirut Crew", role: "municipality", district: "Beirut", municipalityId: "m-beirut" },
+const ACCOUNTS: Array<Pick<UserDoc, "email" | "fullName" | "username" | "usernameAr" | "role" | "district" | "municipalityId">> = [
+  { email: "admin@baladeye.test", fullName: "Admin User", username: "demo_moderator", usernameAr: "حساب_تجريبي", role: "admin", district: "Beirut" },
+  { email: "resident@baladeye.test", fullName: "Rana Haddad", username: "rana_haddad", usernameAr: "رنا_حداد", role: "resident", district: "Beirut" },
+  { email: "municipality@baladeye.test", fullName: "Beirut Crew", username: "beirut_crew", usernameAr: "فرقة_بيروت", role: "municipality", district: "Beirut", municipalityId: "m-beirut" },
 ];
 
 /** Demo reports that belong to the demo resident (the rest have placeholder reporters). */
@@ -32,11 +35,32 @@ const RESIDENT_REPORTS = ["r-1001", "r-1006", "r-9001", "r-9003", "r-9006"];
 
 const SYSTEM = { id: "seed", name: "Admin", role: "admin" };
 
-async function seedUsers(password: string) {
-  const passwordHash = await hashPassword(password);
+async function seedUsers() {
+  // The old demo admin was on a real domain (admin.com): with Google sign-in its owner could
+  // have become an admin. Removed unless someone already linked it.
+  await UserModel.deleteOne({ email: "taken@admin.com", googleId: { $exists: false } });
   for (const account of ACCOUNTS) {
-    await UserModel.updateOne({ email: account.email }, { $set: { ...account, passwordHash } }, { upsert: true });
+    await UserModel.updateOne({ email: account.email }, { $set: account }, { upsert: true });
   }
+}
+
+/** A staff invite: the owner of this Google account becomes an admin when they first sign in. */
+async function inviteAdmin(email: string) {
+  const address = email.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) throw new Error(`Not an email address: ${email}`);
+  await UserModel.updateOne({ email: address }, { $set: { role: "admin" }, $unset: { municipalityId: "" } }, { upsert: true });
+  return address;
+}
+
+/**
+ * Passwords are gone (Google sign-in only): removes stored password hashes and the old reset
+ * and login-attempt records. Safe to run again.
+ */
+export async function removeLegacyPasswords() {
+  await UserModel.collection.updateMany({}, { $unset: { passwordHash: "", passwordChangedAt: "" } });
+  const db = mongoose.connection.db!;
+  const names = new Set((await db.listCollections({}, { nameOnly: true }).toArray()).map((c) => c.name));
+  for (const name of ["passwordresets", "loginattempts"]) if (names.has(name)) await db.dropCollection(name);
 }
 
 function demoHistory(r: ReportRecord, municipalityName: string): HistoryItem[] {
@@ -133,7 +157,7 @@ async function seedDemo() {
   }
 }
 
-export async function seedDatabase(options: { password: string; demo: boolean; reset: boolean }) {
+export async function seedDatabase(options: { demo: boolean; reset: boolean; admin?: string }) {
   await dbConnect();
 
   if (options.reset) {
@@ -142,7 +166,9 @@ export async function seedDatabase(options: { password: string; demo: boolean; r
     await Promise.all(collections.map((c) => c.deleteMany({})));
   }
   await Promise.all([UserModel, ReportModel, FlagModel, CounterModel, NotificationModel].map((m) => m.syncIndexes()));
-  await seedUsers(options.password);
+  await removeLegacyPasswords();
+  await seedUsers();
+  const admin = options.admin ? await inviteAdmin(options.admin) : null;
 
   if (options.demo) {
     if (await ReportModel.exists({})) {
@@ -150,5 +176,10 @@ export async function seedDatabase(options: { password: string; demo: boolean; r
     }
     await seedDemo();
   }
-  return { accounts: ACCOUNTS.map((a) => `${a.email} (${a.role})`) };
+  return {
+    accounts: [
+      ...ACCOUNTS.map((a) => `${a.email} (${a.role}, demo data only: cannot sign in)`),
+      ...(admin ? [`${admin} (admin: sign in with this Google account)`] : []),
+    ],
+  };
 }

@@ -1,8 +1,6 @@
-import type { Metadata } from "next";
-import { SignupForm } from "@/components/auth/SignupForm";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Sign Up" };
-
+/** Accounts are created by signing in with Google (/login, then /welcome). */
 export default function SignupPage() {
-  return <SignupForm />;
+  redirect("/login");
 }

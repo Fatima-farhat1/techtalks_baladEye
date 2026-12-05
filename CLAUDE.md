@@ -14,30 +14,31 @@ MongoDB (Mongoose 9, photos in GridFS), deployed on Vercel. No SQL, no Docker.
 
 ## Commands
 - `npm run dev` (needs `MONGODB_URI` in `.env.local`)
-- `npm run seed` (accounts) / `npm run seed -- --demo [--reset]` (PowerShell: `npm.cmd`, else options are dropped)
+- `npm run seed [-- --admin you@gmail.com]` (accounts) / `npm run seed -- --demo [--reset]` (PowerShell: `npm.cmd`, else options are dropped)
 - `npm run test:e2e`, or `npx playwright test tb75`. Own temporary MongoDB, builds into `.next-e2e`,
   port 3417. `E2E_SKIP_BUILD=1` reuses the last build.
 - Type errors: `node --import tsx tests/e2e/start-server.ts --build-only` (a production build that
   leaves a running dev server's `.next` alone).
 - Next reads `next.config.mjs`.
-- Tests never call DeepL or Gmail: `tests/e2e/helpers/fake-deepl.ts` (port 3418) and `fake-mail.ts`
-  (SMTP 2526, read on 3419) stand in for them.
+- Tests never call DeepL or Google: `tests/e2e/helpers/fake-deepl.ts` (port 3418) and `fake-google.ts`
+  (OpenID provider on 3419) stand in for them. Sign in with `loginAs`/`apiAs`/`googleSignIn`.
 - `npm run lint` (ESLint 9, 0 errors expected).
 
 ## Map
 | Path | Contents |
 |---|---|
 | `src/server/` | Backend only. `db.ts`, `http.ts` (`route()`, `HttpError`), `models/`, `auth/`, `domain/`, `validation/`, `services/`, `serializers/`, `storage/`, `seed/` |
-| `src/server/services/` | `reports.ts` (create, list, filter), `moderation.ts` (all admin logic), `rating.ts`, `users.ts`, `notifications.ts` (residents via `transition()`; admins and municipalities too), `translate.ts` (DeepL + MongoDB cache), `rate-limit.ts`, `email.ts` (Gmail), `password-reset.ts`, `messages.ts`, `flags.ts` |
+| `src/server/services/` | `reports.ts` (create, list, filter), `moderation.ts` (all admin logic), `rating.ts`, `users.ts`, `notifications.ts` (residents via `transition()`; admins and municipalities too), `translate.ts` (DeepL + MongoDB cache), `rate-limit.ts`, `accounts.ts` (Google linking, username step), `staff.ts`, `messages.ts`, `flags.ts` |
+| `src/auth.ts` | Auth.js (Google only, JWT session holding the user id); `server/auth/session.ts` reads it |
 | `src/app/api/**/route.ts` | Thin HTTP adapters: auth check, zod parse, call a service |
 | `src/features/admin/` | Console. `actions.ts` -> `data/admin.service.ts` -> `moderation.ts` |
 | `src/features/reports/` | Public explore. `data/reports.service.ts` |
-| `src/lib/api/` | Browser calls for auth, resident screens, notifications, ratings, support; municipality uses real APIs by default, with an optional development mock |
+| `src/lib/api/` | Browser calls for resident screens, notifications, ratings, support; municipality uses real APIs by default, with an optional development mock |
 | `src/lib/i18n/` | Arabic: `dictionary.ts` (hand-written, wins), `t()`, `<T>`, `<Trans text="... {x}">`, `<Tx>`, `<Note>`; gaps come from `/api/translate`. New text needs an entry: `npx tsx scripts/check-i18n.ts` (`--unwrapped` finds unwrapped text) |
 | `tests/e2e/helpers/` | `resetDb`, `createUser`, `createReport`, `apiAs`, `loginAs`, test files |
 
 Server components and actions call services directly (never `fetch` the app's own API).
-`server/models`, `server/services`, `server/auth/password.ts` and `server/seed` must not import
+`server/models`, `server/services` and `server/seed` must not import
 `next/*` at runtime (tests and scripts load them).
 
 ## Conventions

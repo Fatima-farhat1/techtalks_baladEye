@@ -2,9 +2,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { FlagModel } from "@/server/models/flag";
 import { ReportModel } from "@/server/models/report";
-import { apiAs, loginAs } from "./helpers/auth";
+import { apiAs, loginAs, clickGoogleSignIn } from "./helpers/auth";
 import { resetDb } from "./helpers/db";
-import { createReport, createUser, PASSWORD } from "./helpers/factories";
+import { createReport, createUser } from "./helpers/factories";
 
 const ids: Record<string, string> = {};
 const flags: Record<string, string> = {};
@@ -202,17 +202,13 @@ test("the flags API guards state and access", async ({ playwright, request }) =>
   expect((await request.get("/api/admin/flags")).status()).toBe(401);
 });
 
-test("/admin/login accepts admins only", async ({ page, context }) => {
-  const submit = async (email: string) => {
-    await page.getByLabel("Email").fill(email);
-    await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
-    await click(page, "Login");
-  };
-  await open(page, "/admin/login");
-  await submit("resident@e2e.test");
-  await expect(page.getByText("Email or password is incorrect.")).toBeVisible();
-  expect((await context.cookies()).some((c) => c.name === "be_session")).toBe(false);
+test("/admin/login accepts admins only", async ({ page }) => {
+  // A resident's Google account is told it is not a moderator account.
+  await clickGoogleSignIn(page, "resident@e2e.test", "/admin/login");
+  await expect(page).toHaveURL("/admin/login?error=NotStaff");
+  await expect(page.getByText("This Google account is not a moderator account.")).toBeVisible();
 
-  await submit("admin@e2e.test");
-  await expect.poll(async () => (await context.cookies()).some((c) => c.name === "be_session")).toBe(true);
+  await clickGoogleSignIn(page, "admin@e2e.test", "/admin/login");
+  await expect(page).toHaveURL("/admin");
 });
+

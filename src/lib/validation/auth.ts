@@ -1,58 +1,59 @@
 import { z } from "zod";
+import { MUNICIPALITIES } from "@/server/domain/municipalities";
 
-const email = z
-  .string()
+/** Districts a resident may pick: the cities municipalities cover (all have Arabic names). */
+export const DISTRICTS = MUNICIPALITIES.flatMap((m) => m.cities);
+
+/** Handles nobody may take: they could pass for the site or its staff. */
+const RESERVED = new Set([
+  "admin", "administrator", "baladeye", "moderator", "mod", "staff", "support", "help", "municipality",
+  "root", "system", "official", "team", "null", "undefined", "me", "api", "login", "welcome",
+  "مشرف", "ادارة", "إدارة", "بلدية", "البلدية", "دعم", "مساعدة", "مسؤول", "نظام", "رسمي", "فريق",
+]);
+/** Words no username may contain, in English or Arabic. */
+const RESERVED_PARTS = ["baladeye", "admin", "عين_البلد", "عينالبلد", "مشرف", "ادارة", "إدارة"];
+const available = (v: string) => !RESERVED.has(v) && !RESERVED_PARTS.some((part) => v.includes(part));
+
+const ENGLISH_LETTERS = "Use 3 to 20 English letters, numbers or _";
+const ARABIC_LETTERS = "Use 3 to 20 Arabic letters, numbers or _";
+
+/** The English username: 3-20 letters a-z, digits or _, stored lowercase. Shown in English. */
+export const usernameField = z
+  .string({ error: "Choose a username" })
   .trim()
-  .min(1, "Enter your email address")
-  .email("Enter a valid email address, e.g. name@example.com");
+  .toLowerCase()
+  .min(3, ENGLISH_LETTERS)
+  .max(20, ENGLISH_LETTERS)
+  .regex(/^[a-z0-9_]+$/, ENGLISH_LETTERS)
+  .refine(available, "This username is not available");
 
-export const loginSchema = z.object({
-  email,
-  password: z.string().min(1, "Enter your password"),
-  remember: z.boolean(),
+/**
+ * The Arabic username, shown when Arabic is chosen: 3-20 Arabic letters, digits or _. No
+ * diacritics or tatweel, and presentation forms and Arabic digits are normalized (٢ is stored as
+ * 2), so two usernames can't differ only in ways nobody can see.
+ */
+export const usernameArField = z
+  .string({ error: "Choose an Arabic username" })
+  .trim()
+  .overwrite((v) =>
+    v
+      .normalize("NFKC")
+      .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+      .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0)),
+  )
+  .min(1, "Choose an Arabic username")
+  .refine((v) => v.length >= 3 && v.length <= 20 && /^[ء-غف-ي0-9_]+$/.test(v), ARABIC_LETTERS)
+  .refine(available, "This username is not available");
+
+/** The "choose your username" step after the first Google sign-in. */
+export const welcomeSchema = z.object({
+  username: usernameField,
+  usernameAr: usernameArField,
+  // "" is the form's "Choose your district" option: not chosen.
+  district: z
+    .union([z.enum(DISTRICTS as [string, ...string[]], { error: "Choose a district from the list" }), z.literal("")])
+    .optional()
+    .transform((v) => v || undefined),
+  terms: z.boolean(),
 });
-export type LoginValues = z.infer<typeof loginSchema>;
-
-export const signupSchema = z
-  .object({
-    fullName: z.string().trim().min(2, "Enter your full name"),
-    email,
-    password: z
-      .string()
-      .min(8, "Use at least 8 characters with one number and one letter")
-      .regex(/[A-Za-z]/, "Use at least 8 characters with one number and one letter")
-      .regex(/\d/, "Use at least 8 characters with one number and one letter"),
-    confirmPassword: z.string().min(1, "Re-enter your password"),
-    terms: z.boolean().refine((v) => v, "Please accept to continue"),
-  })
-  .refine((v) => v.password === v.confirmPassword, {
-    message: "Passwords don't match",
-    path: ["confirmPassword"],
-  });
-export type SignupValues = z.infer<typeof signupSchema>;
-
-/** 0 = empty, 1 = Weak … 4 = Strong */
-export function getPasswordStrength(password: string): { score: 0 | 1 | 2 | 3 | 4; label: string } {
-  if (!password) return { score: 0, label: "" };
-  let points = 0;
-  if (password.length >= 8) points++;
-  if (/[A-Za-z]/.test(password) && /\d/.test(password)) points++;
-  if (/[A-Z]/.test(password) && /[a-z]/.test(password)) points++;
-  if (/[^A-Za-z0-9]/.test(password) || password.length >= 12) points++;
-  const score = Math.max(1, points) as 1 | 2 | 3 | 4;
-  return { score, label: ["Weak", "Fair", "Good", "Strong"][score - 1] };
-}
-
-export const forgotPasswordSchema = z.object({ email });
-
-export const resetPasswordSchema = z
-  .object({
-    password: signupSchema.shape.password,
-    confirmPassword: z.string().min(1, "Re-enter your password"),
-  })
-  .refine((v) => v.password === v.confirmPassword, {
-    message: "Passwords don't match",
-    path: ["confirmPassword"],
-  });
-export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
-export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
+export type WelcomeValues = z.input<typeof welcomeSchema>;

@@ -40,14 +40,17 @@ on Windows. **Not yet deployed to Vercel or tested against MongoDB Atlas.**
 ## Run it
 ```bash
 npm install
-cp .env.example .env.local     # set MONGODB_URI (a local MongoDB or Atlas); DEEPL_API_KEY for Arabic
-npm run seed -- --demo         # accounts + demo reports (empty database; add --reset to wipe first)
+cp .env.example .env.local     # MONGODB_URI, GOOGLE_CLIENT_ID/SECRET, AUTH_SECRET; DEEPL_API_KEY for Arabic
+npm run seed -- --demo --admin you@gmail.com   # demo data + make your Google account an admin
 npm run dev
 ```
 On Windows PowerShell use `npm.cmd run seed -- --demo`: plain `npm` silently drops the options.
 
-Demo accounts on a local database (password `password1`): `taken@admin.com` (admin),
-`resident@baladeye.test`, `municipality@baladeye.test`. Sign in at `/login`.
+Sign-in is **Google only** (Auth.js). Sign in at `/login` (or `/admin/login`) with "Continue with
+Google"; the first time, choose a username. `--admin you@gmail.com` makes that Google account an admin;
+add more staff on the admin **Staff** page. The demo accounts (`admin@baladeye.test`,
+`resident@baladeye.test`, `municipality@baladeye.test`) only own the demo data: `.test` addresses
+can't be Google accounts, so nobody can sign in as them.
 
 ## Test it
 Step-by-step checks for the team: [testing-guide.md](testing-guide.md).
@@ -65,20 +68,23 @@ npx playwright test tb75         # one spec
 - `E2E_SKIP_BUILD=1` reuses the last build while editing specs.
 
 ## Deploy to Vercel
-1. Set `MONGODB_URI` (Atlas), `SESSION_SECRET` (long random string) and `DEEPL_API_KEY` (DeepL API Free
+1. Set `MONGODB_URI` (Atlas), `AUTH_SECRET` (long random string; `SESSION_SECRET` also works),
+   `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `DEEPL_API_KEY` (DeepL API Free
    key, ends in `:fx`; without it the site stays in English plus the hand-written dictionary). Leave `NEXT_PUBLIC_API_URL`
    empty and keep both mock flags unset or `true`.
 2. In Atlas, allow network access from Vercel, and place the Vercel function region near the cluster.
-3. Create the accounts from your computer, with a strong password. In PowerShell:
-   `$env:MONGODB_URI="<atlas uri>"; $env:SEED_PASSWORD="<strong password>"; npm run seed`
-   Never put demo accounts with `password1` on a public database.
+3. In the Google OAuth client, add `https://<your site>` to the authorized JavaScript origins and
+   `https://<your site>/api/auth/callback/google` to the authorized redirect URIs.
+4. Make yourself the first admin, from your computer. In PowerShell:
+   `$env:MONGODB_URI="<atlas uri>"; npm.cmd run seed -- --admin you@gmail.com`
+   This also deletes password hashes left from before Google sign-in. Add other staff on the Staff page.
 
 ## How it is built
 Pages and server actions -> `src/server/services` <- `/api` route handlers. The app never calls its
 own API from the server.
 
 - **Stack:** Next.js 16 and zod 4 (upgraded on main; the backend was ported in the merge).
-- **Database** (Mongoose): `User`, `Report`, `Flag`, `LoginAttempt`, `Counter`, `Notification`,
+- **Database** (Mongoose): `User`, `Report`, `Flag`, `Counter`, `Notification`, `Message`, `RateLimit`,
   `Translation`, `TranslationQuota`. One `Report` document
   holds rejection, assignment, evidence, rating and history. Public ids look like `BE-1001`.
 - **Statuses:** pending, under_review, approved, in_progress, resolved, rejected.
@@ -90,19 +96,22 @@ own API from the server.
   the reporter. Best effort: a failed insert is logged and never fails the decision.
 - **Translation:** `services/translate.ts` sends text missing from the cache to DeepL in one request
   and stores the result keyed by a hash of the text. Text DeepL detects as Arabic is kept as written.
-- **Login:** scrypt password hashes, signed httpOnly `SameSite=Lax` cookie (30 days with "Keep me
-  logged in", otherwise until the browser closes, at most 12 h), role read from the database,
-  3 wrong passwords lock an email for 5 minutes.
+- **Sign-in:** Google only, through Auth.js (`src/auth.ts`). The session is an encrypted JWT in an
+  httpOnly `SameSite=Lax` cookie (30 days) holding only the user id (or, before the username step,
+  the verified Google identity). Role and profile are read from MongoDB on every request
+  (`server/auth/session.ts`), so removing a staff role or deleting an account takes effect at once.
+  No passwords are stored.
 
 ## API
 Admin endpoints: `docs/admin-api-contract.md`. Errors are `{ message, attemptsLeft? }`.
 
 | Method and path | Who | Notes |
 |---|---|---|
-| `POST /api/auth/login`, `/register`, `/logout` | anyone | Sign-up creates residents; 5 sign-ups an hour per network |
-| `POST /api/auth/forgot-password` | anyone | `{email}`; emails a one-hour, single-use link if the account exists; same answer either way; 3 an hour per email and network |
-| `POST /api/auth/reset-password` | anyone with a link | `{token, password}`; signs out every older session |
-| `GET /api/auth/me` | signed in | `{user: {id, fullName, email, role, district}}`, read from the database; 401 when signed out |
+| `/api/auth/signin/google`, `/api/auth/callback/google`, `/api/auth/csrf`, `/api/auth/session`, `/api/auth/signout` | anyone | Auth.js (Google). Sign-in needs Auth.js's CSRF token; only Google-verified emails are accepted |
+| `POST /api/auth/logout` | anyone | Ends the session (clears the cookie) |
+| `GET /api/auth/me` | signed in | `{user: {id, fullName, username, email, role, district}}`, read from the database; 401 when signed out or before the username step |
+| Server action `saveWelcome` (`/welcome`) | signed in with Google | `{username, district?, terms}`; stores a newcomer's resident account, or completes an older account or staff invite |
+| Server actions `addStaffAction`, `removeStaffAction` (`/admin/staff`) | admin | `{email, role: admin or municipality, municipalityId?}`; removal takes effect at once; not yourself, not the last admin |
 | `POST /api/reports` | resident | multipart `category, description, latitude, longitude, address, photo`; 10 a day per resident |
 | `POST /api/reports/[id]/flags` | signed in | `{reason, details?}` on a public report, once per user; 10 a day |
 | `POST /api/reports/translations` | anyone | `{ids}` (1-50) -> `{[id]: {title, description, address, location, rejection, translated}}` in Arabic, only reports the caller may see |
@@ -150,6 +159,7 @@ Admin endpoints: `docs/admin-api-contract.md`. Errors are `{ message, attemptsLe
 - **Explore links fix:** "Back to Reports", both "View on Map" links and the "Report not found" button
   pointed at `/reports`, which is a 404. They now go to `/explore` (spec `explore-links.spec.ts`).
 - **Fixes after the merge (5 December 2026):** see [Fixes after the merge](#fixes-after-the-merge-5-december-2026).
+- **Google sign-in (6 December 2026):** see [Google sign-in](#google-sign-in-6-december-2026).
 
 ## Frontend changes and why
 Paths are under `src/`. None of these changes the design.
@@ -202,6 +212,14 @@ Paths are under `src/`. None of these changes the design.
 | `src/app/(public)/Layout.tsx` (deleted), CSS-import `@ts-ignore` comments | Removed | Dead code; the type check passes without them |
 | Municipality dashboard, shell, report details, progress and evidence; `components/reports/TranslatedText.tsx`, `components/ui/Feedback.tsx`, `lib/i18n/{dictionary,LanguageProvider}.tsx` | Arabic switch covers the municipality UI and sample report text; stable UI copy uses the dictionary, sample text uses the cached translation API in small batches, and dates use `LocalDate` | Sample report ids are absent from the database-backed report translation endpoint; the Arabic view previously left assigned reports untranslated |
 
+| `app/(auth)/login/page.tsx`, `app/admin/login/page.tsx`; new `components/auth/GoogleSignInButton.tsx`, `SignInErrors.ts` | The email and password form is replaced by one "Continue with Google" button (same page layout); sign-in errors shown with the existing `ErrorMessage` | Google-only sign-in (owner's decision) |
+| New `app/(auth)/welcome/page.tsx`, `components/auth/WelcomeForm.tsx` | "Choose your username" step (username, district, terms for residents) built from the existing `Input`, `Select`, `Checkbox`, `Button` | Newcomers pick a username before their account is stored |
+| New `app/continue/page.tsx`; `app/(auth)/signup/page.tsx` redirects to `/login` | Where Google returns; sends people to `/welcome`, the page they asked for, or their home | Same |
+| Deleted `app/(auth)/{forgot-password,reset-password}`, `components/auth/{LoginForm,SignupForm,ForgotPasswordForm,ResetPasswordForm,PasswordStrength}.tsx`, `app/admin/login/LoginForm.tsx`, `lib/api/auth.ts` | Removed | No passwords any more |
+| New admin **Staff** page `app/admin/(console)/staff/page.tsx`, `features/admin/components/StaffControls.tsx`; `AdminShell.tsx` nav item | Same layout as the Messages page | Staff are added by Google email (owner's decision) |
+| `components/auth/WelcomeForm.tsx`; `RoleLayout.tsx`, `PublicLayout.tsx`, `AdminShell.tsx`, `(resident)/dashboard/page.tsx`, admin Staff page | A "Username in Arabic" field; the header, menu, greeting and sidebar show the username in the chosen language instead of the Google name | Usernames in Arabic (owner's request) |
+| `lib/session.ts`, `types/index.ts`, `features/admin/auth.ts`, `features/admin/auth-actions.ts` | `saveSession` and the password login action removed; `User` has `username` | Same |
+
 Config: `next.config.mjs` and the new `tsconfig.e2e.json` give tests a separate build folder.
 
 ## Merge with main (4 December 2026)
@@ -250,6 +268,48 @@ Each item has a spec in `tests/e2e/`.
 - **Code:** ESLint 9 with `eslint-config-next` (`npm run lint`, 0 errors; stylistic React rules are
   warnings). The unused `app/(public)/Layout.tsx` and the `@ts-ignore` above CSS imports were removed.
 
+## Google sign-in (6 December 2026)
+Email and password sign-in is gone; everyone signs in with Google through **Auth.js** (`next-auth`
+5, `src/auth.ts`, route `app/api/auth/[...nextauth]`). Spec: `auth.spec.ts`.
+
+- **Newcomers:** after Google, `/welcome` asks for a unique username in English (3-20 letters a-z,
+  digits or _, stored lowercase) and one in Arabic (`usernameAr`, 3-20 Arabic letters, digits or _;
+  no diacritics or tatweel, presentation forms and Arabic digits normalized, so `سمير_٢٠` is stored as
+  `سمير_20`); names like `admin`/`مشرف` or containing `baladeye` are refused. The header, account
+  menu, dashboard greeting, admin sidebar and Staff page show the username in the chosen language
+  (`displayName`/`<UserName>` in `lib/i18n/T.tsx`; an account without an Arabic one shows the English
+  one). Also an optional district
+  and the guidelines/privacy checkbox. The account is stored in MongoDB only then
+  (`services/accounts.ts` `completeWelcome`). Until then the session holds the verified Google
+  identity and every page sends them back to `/welcome`; APIs answer 401.
+- **Existing accounts and staff** are linked on their first Google sign-in by **verified** email
+  (`linkGoogleAccount`): the Google account id is stored in `googleId`, and the account keeps its id,
+  reports and role. Accounts without a username go through `/welcome` once. An email already linked
+  to a different Google account is refused (`/login?error=AccountConflict`); so is an unverified one.
+- **Staff:** an admin adds a Google email with a role on the new **Staff** page
+  (`services/staff.ts`); that Google account gets the role when it signs in. Removing takes effect at
+  once (roles are read from the database on every request): someone who never signed in is deleted,
+  anyone else becomes a resident. An admin can't remove themselves or the last admin. The first admin
+  comes from `npm run seed -- --admin you@gmail.com`.
+- **Session:** Auth.js JWT strategy, encrypted httpOnly `SameSite=Lax` cookie, 30 days, holding only
+  the user id. No Auth.js database adapter: our `users` collection stays the only user table.
+- **Removed:** password hashes, login lock, sign-up limit, password reset and its emails
+  (`nodemailer`, Gmail settings), `/api/auth/{login,register,forgot-password,reset-password}`, the
+  `LoginAttempt` and `PasswordReset` models. `npm run seed` deletes stored password hashes and those
+  collections. The old demo admin `taken@admin.com` (a real domain) is deleted; demo accounts now use
+  `.test` addresses that can't be Google accounts.
+- **Security notes:** sign-in uses Auth.js's CSRF token, PKCE and state checks; only Google-verified
+  emails are accepted; the cookie holds no name or email; `next` return paths are limited to this
+  site and never back into the sign-in steps. `AUTH_SECRET` (or `SESSION_SECRET`) is required in
+  production. Auth.js 5 is published as a beta; the version is pinned (`5.0.0-beta.32`).
+- **Tests:** `tests/e2e/helpers/fake-google.ts` (port 3419) is a small OpenID provider; the app's
+  Google provider points to it through `GOOGLE_ISSUER` (tests only) and verifies its signed ID tokens
+  as it would Google's. `loginAs`/`apiAs` sign in through it. The offline checks stand in for the
+  Auth.js session (`tests/offline/helpers/session-stub.mjs`).
+- **Env:** `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `AUTH_SECRET`. Google OAuth client: authorized
+  JavaScript origins `http://localhost:3000` and `https://<site>`; redirect URIs
+  `http://localhost:3000/api/auth/callback/google` and `https://<site>/api/auth/callback/google`.
+
 ## Municipality integration handoff
 
 TB-70, TB-77, TB-78 and TB-82 are integrated. Assigned reports, progress and repair evidence use the real backend by default. The municipality account must be linked to the municipality assigned to the report. Set `NEXT_PUBLIC_MUNICIPALITY_MOCKS=true` only when intentionally testing sample data.
@@ -262,12 +322,20 @@ Municipality report text uses the cached translation service when Arabic is sele
 - Municipality screens and sample report text switch to Arabic. Report titles, descriptions, addresses,
   evidence comments and rejection messages use cached machine translation when needed; names remain as written.
   Translation needs `DEEPL_API_KEY` where the app runs (on Vercel too, not only in `.env.local`).
-- Email needs `GMAIL_USER` and `GMAIL_APP_PASSWORD`; Gmail allows about 500 emails a day.
+- Sign-in needs a Google account. Someone whose Google account is deleted and recreated with the same
+  email gets a new Google id and is refused (AccountConflict); an admin must clear `googleId` by hand.
+- Usernames can't be changed yet (no settings page).
 - Rate limits use the first `x-forwarded-for` address, which Vercel sets; people behind one network
-  share the sign-up and contact limits. No pagination.
+  share the contact limits. No pagination.
 - Photos stored before 5 December 2026 keep their original size and metadata.
 - A free Atlas cluster (512 MB) holds roughly 120 photos of the maximum size.
 - A public photo may stay in a browser cache for up to 60 seconds after unpublishing.
+
+## Test results after Google sign-in (6 December 2026)
+- 293 of 298 Playwright tests pass against a production build on Windows (5 skipped, as before); the
+  type check passes; `npm run lint` reports 0 errors (18 warnings); `check-i18n` finds no missing
+  Arabic; the offline checks pass 372 of 372. Google is replaced by a fake OpenID provider in tests,
+  so a real Google sign-in has to be checked by hand once the OAuth client is set up.
 
 ## Test results after the fixes (5 December 2026)
 - 184 of 184 Playwright tests pass against a production build on Windows; the type check passes;

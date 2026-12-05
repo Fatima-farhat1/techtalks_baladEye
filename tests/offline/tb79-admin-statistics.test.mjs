@@ -6,6 +6,7 @@ import path from 'node:path';
 import { beforeEach, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { sessionStubs } from './helpers/session-stub.mjs';
 
 // Run the real API, session authentication, and moderation service. Only database,
 // cookie storage, and request caching are simulated. This is not a MongoDB test.
@@ -70,6 +71,7 @@ const stubs = new Map([
   ['zod', zod],
   ['react', { cache: fn => fn }],
   ['next/headers', { cookies: async () => ({ get: () => cookie ? { value: cookie } : undefined }) }],
+  ...sessionStubs(root, () => cookie),
   [absolute('src/server/db.ts'), { dbConnect: async () => {} }],
   [absolute('src/server/models/user.ts'), {
     UserModel: { findById: id => ({ lean: async () => users.get(id) ?? null }) },

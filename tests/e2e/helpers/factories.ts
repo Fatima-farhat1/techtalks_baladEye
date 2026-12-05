@@ -1,5 +1,4 @@
 import type { ReportCategory, ReportStatus } from "@/features/reports/types";
-import { hashPassword } from "@/server/auth/password";
 import { nextReportCode } from "@/server/domain/codes";
 import { historyEntry } from "@/server/domain/history";
 import { ReportModel, type ReportEvidence } from "@/server/models/report";
@@ -7,21 +6,30 @@ import { UserModel, type UserRole } from "@/server/models/user";
 import { savePhoto } from "@/server/storage/photos";
 import { jpeg } from "./files";
 
-export const PASSWORD = "Passw0rd!e2e";
-let passwordHash: Promise<string> | undefined;
+/** "rana.h@e2e.test" -> "rana_h". */
+export const usernameFor = (email: string) => email.split("@")[0].toLowerCase().replace(/[^a-z0-9_]+/g, "_").slice(0, 20).padEnd(3, "_");
 
+/**
+ * A complete account (username chosen). Sign-in is Google only: loginAs/apiAs sign in through
+ * the fake Google with this email, which links the account. `username: null` leaves the
+ * username unset, as for a staff invite or an account from before Google sign-in.
+ */
 export async function createUser(input: {
   email: string;
   role?: UserRole;
   fullName?: string;
   municipalityId?: string;
+  username?: string | null;
+  /** The Arabic username (none by default). */
+  usernameAr?: string;
+  district?: string;
 }) {
-  passwordHash ??= hashPassword(PASSWORD);
+  const { username = usernameFor(input.email), ...rest } = input;
   const user = await UserModel.create({
     fullName: "Test Resident",
     role: "resident",
-    ...input,
-    passwordHash: await passwordHash,
+    ...rest,
+    ...(username !== null && { username }),
   });
   return { id: user._id.toString(), email: user.email, name: user.fullName };
 }

@@ -13,7 +13,7 @@ import { MongoMemoryReplSet } from "mongodb-memory-server-core";
 import { E2E } from "./env";
 import { loadEnvConfig } from "@next/env";
 import { startFakeDeepl } from "./helpers/fake-deepl";
-import { startFakeMail } from "./helpers/fake-mail";
+import { startFakeGoogle } from "./helpers/fake-google";
 
 const nextBin = require.resolve("next/dist/bin/next");
 if (process.env.E2E_MAPS_LIVE === "1") loadEnvConfig(process.cwd());
@@ -24,8 +24,6 @@ const env: NodeJS.ProcessEnv = {
   NODE_ENV: "production",
   NEXT_DIST_DIR: E2E.distDir,
   MONGODB_URI: E2E.mongoUri,
-  SESSION_SECRET: E2E.sessionSecret,
-  SESSION_COOKIE_INSECURE: "1",
   NEXT_PUBLIC_API_URL: "",
   NEXT_PUBLIC_USE_MOCKS: "true",
   NEXT_PUBLIC_MUNICIPALITY_MOCKS: process.env.E2E_MUNICIPALITY_REAL === "1" ? "false" : "true",
@@ -34,9 +32,10 @@ const env: NodeJS.ProcessEnv = {
   DEEPL_API_KEY: "e2e-fake-key:fx",
   DEEPL_API_URL: `${E2E.deeplUrl}/v2/translate`,
   TRANSLATE_DAILY_CHARS: String(E2E.translateDailyChars),
-  SMTP_HOST: "127.0.0.1",
-  SMTP_PORT: String(E2E.smtpPort),
-  APP_URL: E2E.baseURL,
+  AUTH_SECRET: E2E.sessionSecret,
+  GOOGLE_CLIENT_ID: "e2e-google-client",
+  GOOGLE_CLIENT_SECRET: "e2e-google-secret",
+  GOOGLE_ISSUER: `${E2E.googleUrl}/`,
 };
 
 /** `process.execPath` instead of npx.cmd, which Node refuses to spawn without a shell on Windows. */
@@ -74,7 +73,7 @@ async function main() {
   }
 
   const deepl = await startFakeDeepl(E2E.deeplPort);
-  const mail = await startFakeMail(E2E.smtpPort, E2E.mailHttpPort);
+  const google = await startFakeGoogle(E2E.googlePort);
 
   if (process.env.E2E_SKIP_BUILD !== "1") {
     const code = await exited(next("build"));
@@ -88,7 +87,7 @@ async function main() {
   const stop = async () => {
     server.kill();
     deepl.close();
-    mail.close();
+    google.close();
     await mongo.stop();
     process.exit(0);
   };

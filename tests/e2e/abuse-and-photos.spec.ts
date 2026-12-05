@@ -1,11 +1,10 @@
-/** Item 8: rate limits, a login lock strangers can't abuse, and photos stored small without GPS. */
+/** Item 8: rate limits and photos stored small without GPS. (Password login and its lock were removed: sign-in is Google only.) */
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import sharp from "sharp";
 import { RateLimitModel } from "@/server/models/rate-limit";
-import { E2E } from "./env";
 import { apiAs } from "./helpers/auth";
 import { countPhotos, resetDb } from "./helpers/db";
-import { createUser, PASSWORD } from "./helpers/factories";
+import { createUser } from "./helpers/factories";
 import { photoFile, reportForm } from "./helpers/files";
 
 let resident: APIRequestContext;
@@ -13,7 +12,6 @@ let resident: APIRequestContext;
 test.beforeAll(async ({ playwright }) => {
   await resetDb();
   await createUser({ email: "reporter@e2e.test" });
-  await createUser({ email: "target@e2e.test" });
   resident = await apiAs(playwright, "reporter@e2e.test");
 });
 
@@ -58,45 +56,4 @@ test("a resident can send 10 reports a day", async () => {
   expect((await refused.json()).message).toContain("10 reports a day");
   // Invalid submissions don't use the allowance (they are refused for their own reason).
   expect((await resident.post("/api/reports", { multipart: reportForm({ address: "" }) })).status()).toBe(400);
-});
-
-test("one network can create 5 accounts an hour", async ({ request }) => {
-  const signUp = (n: number, ip: string) =>
-    request.post("/api/auth/register", {
-      data: { fullName: "New Person", email: `new${n}-${ip}@e2e.test`, password: "Passw0rd!x" },
-      headers: { "x-forwarded-for": ip },
-    });
-  for (let i = 0; i < 5; i++) expect((await signUp(i, "10.7.0.1")).status()).toBe(201);
-  expect((await signUp(5, "10.7.0.1")).status()).toBe(429);
-  expect((await signUp(6, "10.7.0.2")).status()).toBe(201);
-});
-
-test("a stranger guessing passwords can't lock the owner out", async ({ playwright }) => {
-  const from = async (ip: string) =>
-    playwright.request.newContext({ baseURL: E2E.baseURL, extraHTTPHeaders: { "x-forwarded-for": ip } });
-  const stranger = await from("10.8.0.66");
-  const login = (api: APIRequestContext, password: string) =>
-    api.post("/api/auth/login", { data: { email: "target@e2e.test", password } });
-
-  for (let i = 0; i < 3; i++) expect((await login(stranger, "wrong-password")).status()).toBe(401);
-  expect((await login(stranger, PASSWORD)).status()).toBe(429);
-
-  const owner = await from("10.8.0.1");
-  expect((await login(owner, PASSWORD)).status()).toBe(200);
-  await Promise.all([stranger.dispose(), owner.dispose()]);
-});
-
-test("20 wrong passwords in an hour from many networks lock the email", async ({ playwright }) => {
-  await createUser({ email: "spread@e2e.test" });
-  for (let i = 0; i < 21; i++) {
-    const api = await playwright.request.newContext({ baseURL: E2E.baseURL, extraHTTPHeaders: { "x-forwarded-for": `10.9.0.${i}` } });
-    const response = await api.post("/api/auth/login", { data: { email: "spread@e2e.test", password: "wrong-password" } });
-    expect(response.status(), `attempt ${i + 1}`).toBe(i < 20 ? 401 : 429);
-    await api.dispose();
-  }
-  const owner = await playwright.request.newContext({ baseURL: E2E.baseURL, extraHTTPHeaders: { "x-forwarded-for": "10.9.1.1" } });
-  const blocked = await owner.post("/api/auth/login", { data: { email: "spread@e2e.test", password: PASSWORD } });
-  expect(blocked.status()).toBe(429);
-  expect((await blocked.json()).message).toBe("Try again in 15 minutes.");
-  await owner.dispose();
 });

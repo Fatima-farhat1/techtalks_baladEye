@@ -76,7 +76,7 @@ test("reflects changed report state on the following request", async () => {
 
 test("rejects guests, forged sessions, residents, and municipalities", async ({ request }) => {
   expect((await request.get(path)).status()).toBe(401);
-  expect((await request.get(path, { headers: { Cookie: "be_session=forged" } })).status()).toBe(401);
+  expect((await request.get(path, { headers: { Cookie: "authjs.session-token=forged" } })).status()).toBe(401);
   expect((await resident.get(`${path}?role=admin`, { headers: { "x-role": "admin" } })).status()).toBe(403);
   expect((await municipality.get(path)).status()).toBe(403);
 });

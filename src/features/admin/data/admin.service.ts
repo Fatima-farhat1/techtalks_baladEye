@@ -9,6 +9,8 @@ import type { Actor } from "@/server/models/report";
 import * as messages from "@/server/services/messages";
 import type { AdminMessage } from "@/server/services/messages";
 import * as moderation from "@/server/services/moderation";
+import * as staff from "@/server/services/staff";
+import type { StaffMember } from "@/server/services/staff";
 import {
   evidenceRejection,
   flagId as flagIdRule,
@@ -17,6 +19,8 @@ import {
   municipalityId as municipalityRule,
   reportCode,
   reportRejection,
+  staffInvite,
+  userId,
 } from "@/server/validation/admin";
 import type { ActionResult, AdminReport, Municipality, ReportFlag } from "../types";
 
@@ -58,6 +62,18 @@ export async function listMessages(status?: "open" | "handled"): Promise<AdminMe
 
 export async function markMessageHandled(id: string): Promise<ActionResult> {
   return adminChange((admin) => messages.markMessageHandled(messageId.parse(id), admin));
+}
+
+export async function listStaff(): Promise<StaffMember[]> {
+  return adminRead(() => staff.listStaff());
+}
+
+export async function addStaff(input: unknown): Promise<ActionResult> {
+  return adminChange((admin) => staff.addStaff(staffInvite.parse(input), admin));
+}
+
+export async function removeStaff(id: string): Promise<ActionResult> {
+  return adminChange((admin) => staff.removeStaff(userId.parse(id), admin));
 }
 
 export async function listAdminReports(statuses?: ReportStatus[]): Promise<AdminReport[]> {

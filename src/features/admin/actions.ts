@@ -59,6 +59,14 @@ export async function markMessageHandledAction(id: string): Promise<ActionResult
   return run(() => service.markMessageHandled(id));
 }
 
+export async function addStaffAction(input: { email: string; role: string; municipalityId?: string }): Promise<ActionResult> {
+  return run(() => service.addStaff(input));
+}
+
+export async function removeStaffAction(id: string): Promise<ActionResult> {
+  return run(() => service.removeStaff(id));
+}
+
 export async function dismissFlagAction(flagId: string, note: string): Promise<ActionResult> {
   return run(() => service.dismissFlag(flagId, note));
 }

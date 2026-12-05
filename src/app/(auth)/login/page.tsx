@@ -1,8 +1,33 @@
 import type { Metadata } from "next";
-import { LoginForm } from "@/components/auth/LoginForm";
+import { redirect } from "next/navigation";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
+import { signInError } from "@/components/auth/SignInErrors";
+import { ErrorMessage } from "@/components/ui";
+import { T } from "@/lib/i18n/T";
+import { safeNextPath } from "@/lib/navigation";
+import { getSignInState } from "@/server/auth/session";
 
 export const metadata: Metadata = { title: "Login" };
 
-export default function LoginPage() {
-  return <LoginForm />;
+/** Sign-in and sign-up are the same step: Google, then a username for newcomers. */
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
+  const params = await searchParams;
+  const next = safeNextPath(params.next);
+  // Already signed in (or halfway): carry on instead of offering Google again.
+  if ((await getSignInState()).kind !== "none") redirect(next ? `/continue?next=${encodeURIComponent(next)}` : "/continue");
+  const error = signInError(params.error);
+
+  return (
+    <div>
+      <h1 className="text-h1"><T>{"Log in to BaladEye"}</T></h1>
+      <p className="mt-2 text-body font-normal text-muted"><T>{"Track your reports and get updates when things change."}</T></p>
+      <div className="mt-6 space-y-5">
+        {error && <ErrorMessage title={error.title} message={error.message} />}
+        <GoogleSignInButton next={next} />
+        <p className="text-small font-normal text-muted">
+          <T>{"New to BaladEye? Continue with Google and choose a username. We only use your name and email address from Google."}</T>
+        </p>
+      </div>
+    </div>
+  );
 }

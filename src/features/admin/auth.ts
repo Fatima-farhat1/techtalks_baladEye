@@ -1,18 +1,14 @@
 /**
- * Session helpers for /admin/login. The session itself is the app-wide one in
- * server/auth/session (users in the database, signed httpOnly cookie).
+ * Session helpers for the admin console. The session itself is the app-wide Google sign-in
+ * (src/auth.ts, server/auth/session); the role is read from the database.
  */
-import { endSession, getSessionUser, startSession } from "@/server/auth/session";
+import { endSession, getSessionUser } from "@/server/auth/session";
 
 export interface AdminSession {
   email: string;
   name: string;
   role: string;
   initials: string;
-}
-
-export async function createSession(userId: string) {
-  await startSession(userId, false);
 }
 
 export async function destroySession() {
@@ -22,7 +18,7 @@ export async function destroySession() {
 export async function getAdminSession(): Promise<AdminSession | null> {
   const user = await getSessionUser();
   if (user?.role !== "admin") return null;
-  const initials = user.fullName
+  const initials = (user.fullName || user.username)
     .split(/\s+/)
     .map((word) => word[0])
     .join("")

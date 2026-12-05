@@ -1,6 +1,6 @@
 import { endSession } from "@/server/auth/session";
 
-// No database needed: only the cookie is removed.
+/** Ends the Auth.js session (clears its cookie). No database needed. */
 export async function POST() {
   await endSession();
   return Response.json({});

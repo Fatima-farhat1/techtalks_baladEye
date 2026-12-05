@@ -12,8 +12,7 @@ export const E2E = {
   deeplUrl: "http://127.0.0.1:3418",
   /** Small, so the per-visitor translation allowance is easy to test. */
   translateDailyChars: 400,
-  /** helpers/fake-mail.ts: SMTP for the app, HTTP for the tests to read what was sent. */
-  smtpPort: 2526,
-  mailUrl: "http://127.0.0.1:3419",
-  mailHttpPort: 3419,
+  /** helpers/fake-google.ts: the app's GOOGLE_ISSUER (sign-in) points here. */
+  googlePort: 3419,
+  googleUrl: "http://127.0.0.1:3419",
 } as const;

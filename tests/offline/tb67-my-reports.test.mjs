@@ -5,6 +5,7 @@ import path from 'node:path';
 import { beforeEach, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { loadSourceEntry } from './helpers/source-modules.mjs';
+import { sessionStubs } from './helpers/session-stub.mjs';
 
 // Actual list route, session/token handling, filters, service, serializer and browser
 // client. MongoDB, cookies, request caching and fetch transport are simulated.
@@ -47,6 +48,7 @@ const stubs = new Map([
   ['node:crypto', crypto], ['zod', zod], ['react', { cache: fn => fn }],
   ['mongoose', { isValidObjectId: value => typeof value === 'string' && /^[a-f0-9]{24}$/i.test(value) }],
   ['next/headers', { cookies: async () => ({ get: () => cookie ? { value: cookie } : undefined }) }],
+  ...sessionStubs(root, () => cookie),
   ['lucide-react', Object.fromEntries(['Construction', 'Droplet', 'Lightbulb', 'Route', 'Trash2', 'Wrench'].map(name => [name, () => null]))],
   [absolute('src/server/db.ts'), { dbConnect: async () => {} }],
   [absolute('src/server/models/user.ts'), { UserModel: { findById: id => ({ lean: async () => users.get(id) ?? null }) } }],

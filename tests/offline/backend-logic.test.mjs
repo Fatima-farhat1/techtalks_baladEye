@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import * as crypto from 'node:crypto';
 import { test } from 'node:test';
+import { sessionStubs } from './helpers/session-stub.mjs';
 
 // Executes the existing application source. Only infrastructure is replaced:
 // MongoDB, Next's cookie store, React's request cache, and photo byte storage.
@@ -67,6 +68,7 @@ const stubs = new Map([
   ['node:crypto', crypto],
   ['mongoose', { isValidObjectId: value => /^[a-f0-9]{24}$/.test(value) }],
   ['next/headers', { cookies: async () => ({ get: () => cookie ? { value: cookie } : undefined }) }],
+  ...sessionStubs(root, () => cookie),
   ['react', { cache: fn => fn }],
   ['zod', localZod],
   [absolute('src/server/db.ts'), { dbConnect: async () => {} }],

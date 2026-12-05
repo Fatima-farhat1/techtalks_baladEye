@@ -100,8 +100,10 @@ test("the header offers log in and sign up to visitors", async ({ page }) => {
   await header.getByRole("link", { name: /log ?in/i }).first().click();
   await expect(page).toHaveURL(/\/login/);
   await page.goto("/about", { waitUntil: "networkidle" });
+  // Sign-up is "Continue with Google" on the login page.
   await page.locator("header").first().getByRole("link", { name: /sign ?up/i }).first().click();
-  await expect(page).toHaveURL(/\/signup/);
+  await expect(page).toHaveURL(/\/login/);
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
 });
 
 test("footer links lead to the information pages", async ({ page }) => {
@@ -146,7 +148,7 @@ test("the design system page renders", async ({ page }) => {
 test("no page logs a client-side error", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(`${page.url()}: ${error.message}`));
-  for (const path of ["/", "/explore", ...INFO_PAGES.map((p) => p.path), "/login", "/signup", "/forgot-password", "/admin/login"]) {
+  for (const path of ["/", "/explore", ...INFO_PAGES.map((p) => p.path), "/login", "/signup", "/admin/login"]) {
     await page.goto(path, { waitUntil: "networkidle" });
   }
   expect(errors).toEqual([]);

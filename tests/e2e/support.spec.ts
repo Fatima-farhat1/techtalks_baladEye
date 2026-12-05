@@ -1,102 +1,26 @@
 /**
- * Item 7: password reset by email, contact and misuse forms stored for the admin "Messages"
- * page, and flags from the report page and the misuse form. Email goes to helpers/fake-mail.ts.
+ * Item 7: contact and misuse forms stored for the admin "Messages" page, and flags from the
+ * report page and the misuse form. (Password reset was removed: sign-in is Google only.)
  */
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { FlagModel } from "@/server/models/flag";
 import { MessageModel } from "@/server/models/message";
-import { PasswordResetModel } from "@/server/models/password-reset";
 import { RateLimitModel } from "@/server/models/rate-limit";
 import { E2E } from "./env";
-import { apiAs, loginAs, submitLogin } from "./helpers/auth";
+import { apiAs, loginAs } from "./helpers/auth";
 import { resetDb } from "./helpers/db";
-import { createReport, createUser, PASSWORD } from "./helpers/factories";
-
-const NEW_PASSWORD = "NewPassw0rd!";
-
-/** Every email the app sent, decoded from quoted-printable. */
-async function mails(request: APIRequestContext) {
-  const { messages } = (await (await request.get(`${E2E.mailUrl}/messages`)).json()) as { messages: { to: string[]; data: string }[] };
-  return messages.map((m) => ({ to: m.to, text: m.data.replace(/=\r\n/g, "").replace(/=3D/g, "=") }));
-}
-const resetLink = (text: string) => text.match(/https?:\/\/\S+\/reset-password\?token=[\w-]+/)?.[0];
+import { createReport, createUser } from "./helpers/factories";
 
 test.beforeAll(async () => {
   await resetDb();
   await createUser({ email: "rana@e2e.test", fullName: "Rana Resident" });
   await createUser({ email: "other@e2e.test" });
-  await createUser({ email: "flagger@e2e.test" }); // rana's password changes in the reset test
+  await createUser({ email: "flagger@e2e.test" });
   await createUser({ email: "admin@e2e.test", role: "admin" });
 });
 
-test.beforeEach(async ({ request }) => {
+test.beforeEach(async () => {
   await RateLimitModel.deleteMany({});
-  await request.post(`${E2E.mailUrl}/reset`);
-});
-
-test("password reset: email, new password, old sessions end", async ({ page, request, playwright }) => {
-  const oldSession = await apiAs(playwright, "rana@e2e.test");
-  expect((await oldSession.get("/api/auth/me")).status()).toBe(200);
-
-  await page.goto("/forgot-password", { waitUntil: "networkidle" });
-  await page.getByLabel("Email").fill("rana@e2e.test");
-  await page.getByRole("button", { name: "Send reset link" }).click();
-  await expect(page.getByText("Check your email")).toBeVisible();
-
-  await expect.poll(async () => (await mails(request)).length).toBe(1);
-  const [mail] = await mails(request);
-  expect(mail.to).toEqual(["rana@e2e.test"]);
-  expect(mail.text).toContain("Reset your BaladEye password");
-  const link = resetLink(mail.text)!;
-  expect(link).toContain(`${E2E.baseURL}/reset-password?token=`);
-  // Only a hash is stored, never the token itself.
-  expect(JSON.stringify(await PasswordResetModel.find().lean())).not.toContain(new URL(link).searchParams.get("token"));
-
-  await page.goto(link, { waitUntil: "networkidle" });
-  await page.getByLabel("New password", { exact: true }).fill(NEW_PASSWORD);
-  await page.getByLabel("Confirm new password").fill(NEW_PASSWORD);
-  await page.getByRole("button", { name: "Save new password" }).click();
-  await expect(page.getByText("Your password was changed")).toBeVisible();
-
-  // The session from before the reset is over; the old password no longer works.
-  expect((await oldSession.get("/api/auth/me")).status()).toBe(401);
-  expect((await request.post("/api/auth/login", { data: { email: "rana@e2e.test", password: PASSWORD } })).status()).toBe(401);
-  await submitLogin(page, "rana@e2e.test", NEW_PASSWORD);
-  await expect(page).toHaveURL("/dashboard");
-
-  // The link works once.
-  const token = new URL(link).searchParams.get("token");
-  const again = await request.post("/api/auth/reset-password", { data: { token, password: "Another1pass" } });
-  expect(again.status()).toBe(400);
-  await oldSession.dispose();
-});
-
-test("unknown emails get the same answer and no email; requests are limited", async ({ request }) => {
-  const ask = (email: string) => request.post("/api/auth/forgot-password", { data: { email } });
-  expect((await ask("nobody@e2e.test")).status()).toBe(200);
-  expect(await mails(request)).toHaveLength(0);
-
-  for (let i = 0; i < 3; i++) expect((await ask("other@e2e.test")).status()).toBe(200);
-  expect((await ask("other@e2e.test")).status()).toBe(429);
-});
-
-test("reset links expire and bad tokens are refused", async ({ request }) => {
-  await request.post("/api/auth/forgot-password", { data: { email: "other@e2e.test" } });
-  await expect.poll(async () => (await mails(request)).length).toBe(1);
-  const token = new URL(resetLink((await mails(request))[0].text)!).searchParams.get("token");
-  await PasswordResetModel.updateMany({}, { expiresAt: new Date(Date.now() - 1000) });
-  const expired = await request.post("/api/auth/reset-password", { data: { token, password: NEW_PASSWORD } });
-  expect(expired.status()).toBe(400);
-  expect((await expired.json()).message).toContain("invalid or has expired");
-
-  for (const data of [{ token: "x".repeat(43), password: NEW_PASSWORD }, { token, password: "short" }, {}]) {
-    expect((await request.post("/api/auth/reset-password", { data })).status()).toBe(400);
-  }
-});
-
-test("a reset page opened without a token says so", async ({ page }) => {
-  await page.goto("/reset-password", { waitUntil: "networkidle" });
-  await expect(page.getByText("This reset link is incomplete.")).toBeVisible();
 });
 
 test("the contact form is stored and handled on the admin Messages page", async ({ page }) => {

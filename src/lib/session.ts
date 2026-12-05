@@ -1,17 +1,9 @@
 import type { User } from "@/types";
 
-// The real session is the httpOnly cookie set by /api/auth. This browser copy only lets the
+// The real session is the Auth.js cookie (Google sign-in). This browser copy only lets the
 // UI show who is signed in and pick a route. It grants no access: the server checks the cookie.
 const KEY = "baladeye.mock-session";
 const LOGOUT_URL = `${process.env.NEXT_PUBLIC_API_URL || "/api"}/auth/logout`;
-
-export function saveSession(user: User, remember: boolean) {
-  try {
-    (remember ? localStorage : sessionStorage).setItem(KEY, JSON.stringify(user));
-  } catch {
-    /* storage unavailable: ignore */
-  }
-}
 
 export function getSession(): User | null {
   try {
@@ -52,8 +44,7 @@ export async function fetchCurrentUser(): Promise<User | null> {
   if (!res.ok) return getSession();
   const { user } = (await res.json()) as { user: User };
   try {
-    // Keep the copy where it was ("Keep me logged in" = localStorage).
-    (localStorage.getItem(KEY) !== null ? localStorage : sessionStorage).setItem(KEY, JSON.stringify(user));
+    localStorage.setItem(KEY, JSON.stringify(user));
   } catch {
     /* ignore */
   }

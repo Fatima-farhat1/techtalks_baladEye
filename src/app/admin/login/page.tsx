@@ -4,13 +4,16 @@ import { redirect } from "next/navigation";
 import { Logo } from "@/components/layout/SiteChrome";
 import { Icon } from "@/features/reports/components/Icon";
 import { getAdminSession } from "@/features/admin/auth";
-import { LoginForm } from "./LoginForm";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
+import { signInError } from "@/components/auth/SignInErrors";
+import { ErrorMessage } from "@/components/ui";
 import { T } from "@/lib/i18n/T";
 
 export const metadata: Metadata = { title: "Admin login | BaladEye" };
 
-export default async function AdminLoginPage() {
+export default async function AdminLoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   if (await getAdminSession()) redirect("/admin");
+  const error = signInError((await searchParams).error);
   return (
     <div className="grid min-h-screen bg-[color:var(--surface)] lg:grid-cols-2">
       <aside className="relative hidden flex-col justify-between overflow-hidden bg-[color:var(--ink)] p-12 text-white lg:flex">
@@ -44,7 +47,11 @@ export default async function AdminLoginPage() {
         <div className="m-auto w-full max-w-[420px] py-10">
           <h1 className="text-[30px] font-bold tracking-[-.01em]"><T>{"Admin login"}</T></h1>
           <p className="mt-1.5 text-[15.5px] text-[color:var(--muted)]"><T>{"Sign in to the BaladEye moderation console."}</T></p>
-          <LoginForm />
+          <div className="mt-7 grid gap-5">
+            {error && <ErrorMessage title={error.title} message={error.message} />}
+            <GoogleSignInButton next="/admin" />
+            <p className="text-[14px] text-[color:var(--muted)]"><T>{"Use the Google account an admin added as staff."}</T></p>
+          </div>
         </div>
       </main>
     </div>

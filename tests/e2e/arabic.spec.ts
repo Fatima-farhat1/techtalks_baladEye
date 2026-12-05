@@ -9,15 +9,15 @@ import { FlagModel } from "@/server/models/flag";
 import { MessageModel } from "@/server/models/message";
 import { ReportModel } from "@/server/models/report";
 import { E2E } from "./env";
-import { loginAs } from "./helpers/auth";
+import { googleSignIn, loginAs } from "./helpers/auth";
 import { resetDb } from "./helpers/db";
 import { createReport, createUser } from "./helpers/factories";
 
 /**
  * Words that may stay in Latin letters: the brand, report ids, file types, the "EN" language
- * button and email addresses. Dates must be in Arabic too.
+ * button, email addresses and @usernames (people choose their own). Dates must be in Arabic too.
  */
-const ALLOWED = /\b(BaladEye|BE-\d+|Google|JPG|PNG|EN|NEXT_PUBLIC_GOOGLE_MAPS_API_KEY)\b|[\w.+-]+@[\w.-]+/g;
+const ALLOWED = /\b(BaladEye|BE-\d+|Google|JPG|PNG|EN|NEXT_PUBLIC_GOOGLE_MAPS_API_KEY)\b|[\w.+-]+@[\w.-]+|@[a-z0-9_]+/g;
 
 /** Arabic report text, so the pages hold nothing English that people wrote. */
 const ARABIC_REPORT = {
@@ -30,8 +30,8 @@ const codes: Record<string, string> = {};
 
 test.beforeAll(async () => {
   await resetDb();
-  reporter = await createUser({ email: "rana@e2e.test", fullName: "رنا حداد" });
-  await createUser({ email: "admin@e2e.test", role: "admin", fullName: "سامي المشرف" });
+  reporter = await createUser({ email: "rana@e2e.test", fullName: "رنا حداد", usernameAr: "رنا_حداد" });
+  await createUser({ email: "admin@e2e.test", role: "admin", fullName: "سامي المشرف", usernameAr: "سامي" });
   const make = async (key: string, input: Parameters<typeof createReport>[0]) => {
     const { code } = await createReport({ title: "حفرة في الطريق", reporter, ...input });
     // People's own words are shown as written: make them Arabic so only interface text is checked.
@@ -97,9 +97,6 @@ test("public and sign-in pages are in Arabic", async ({ page }) => {
     "/report-misuse",
     "/login",
     "/signup",
-    "/forgot-password",
-    "/reset-password",
-    "/reset-password?token=abc",
     "/admin/login",
   ]);
 });
@@ -129,7 +126,14 @@ test("the admin console is in Arabic", async ({ page }) => {
     `/admin/evidence/${codes.evidence}`,
     "/admin/flagged",
     "/admin/messages",
+    "/admin/staff",
   ]);
+});
+
+test("the username step after the first Google sign-in is in Arabic", async ({ page }) => {
+  await googleSignIn(page.request, "newcomer@e2e.test", { name: "نادين خوري" });
+  await page.goto("/login", { waitUntil: "networkidle" });
+  await checkArabic(page, ["/welcome"]);
 });
 
 test("a list translates its reports' text with one request", async ({ page, request }) => {
@@ -183,7 +187,7 @@ test("the batch endpoint follows the report access rules", async ({ request, pla
   expect(guest[pub.code].title).toBe("عربي: Public one");
 
   const api = await playwright.request.newContext({ baseURL: E2E.baseURL });
-  await api.post("/api/auth/login", { data: { email: "owner@e2e.test", password: "Passw0rd!e2e" } });
+  await googleSignIn(api, "owner@e2e.test");
   const mine = await body(await api.post("/api/reports/translations", { data: { ids: [hidden.code.toLowerCase()] } }));
   expect(Object.keys(mine)).toEqual([hidden.code]);
   await api.dispose();

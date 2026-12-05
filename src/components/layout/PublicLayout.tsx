@@ -7,13 +7,13 @@ import { clearSession, fetchCurrentUser, getSession } from "@/lib/session";
 import type { User } from "@/types";
 import { SiteShell } from "./SiteShell";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { T } from "@/lib/i18n/T";
+import { T, displayName } from "@/lib/i18n/T";
 
 const ROLE_LABEL = { resident: "Resident", municipality: "Municipality", admin: "Admin" } as const;
 
 /** Navbar + footer for pages anyone can open. Shows the logged-in navbar when the server confirms a session. */
 export function PublicLayout({ children }: { children: ReactNode }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [confirmLogout, setConfirmLogout] = useState(false);
@@ -29,7 +29,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
     <>
       <SiteShell
         role={user?.role ?? "guest"}
-        user={user ? { name: user.fullName, subtitle: `${t(ROLE_LABEL[user.role])} · ${t(user.district ?? "Lebanon")}` } : null}
+        user={user ? { name: displayName(user, lang), subtitle: `${t(ROLE_LABEL[user.role])} · ${t(user.district ?? "Lebanon")}` } : null}
         onLogout={() => setConfirmLogout(true)}
       >
         {children}

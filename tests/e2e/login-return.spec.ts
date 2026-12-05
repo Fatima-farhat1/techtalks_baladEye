@@ -8,7 +8,8 @@
 import { expect, test } from "@playwright/test";
 import { loginAs } from "./helpers/auth";
 import { resetDb } from "./helpers/db";
-import { createReport, createUser, PASSWORD } from "./helpers/factories";
+import { createReport, createUser } from "./helpers/factories";
+import { E2E } from "./env";
 
 test.beforeAll(async () => {
   await resetDb();
@@ -19,10 +20,12 @@ test.beforeAll(async () => {
   await createReport({ title: "Second pending", reporter });
 });
 
+/** "Continue with Google" on the current login page, then the fake Google account chooser. */
 async function submitLoginHere(page: import("@playwright/test").Page, email: string) {
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
-  await page.getByRole("button", { name: "Login", exact: true }).click();
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await page.waitForURL(`${E2E.googleUrl}/**`);
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByRole("button", { name: "Sign in" }).click();
 }
 
 test("a visitor who picks 'Report an Issue' logs in and lands on the report form", async ({ page }) => {

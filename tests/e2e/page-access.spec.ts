@@ -1,13 +1,13 @@
 /** Item 2: pages are guarded by the server session, not by the browser copy of it. */
 import { expect, test, type Page } from "@playwright/test";
-import { loginAs } from "./helpers/auth";
+import { loginAs, googleSignIn } from "./helpers/auth";
 import { resetDb } from "./helpers/db";
-import { createUser, PASSWORD } from "./helpers/factories";
+import { createUser } from "./helpers/factories";
 import { E2E } from "./env";
 
 test.beforeAll(async () => {
   await resetDb();
-  await createUser({ email: "resident@e2e.test", fullName: "Rana Resident" });
+  await createUser({ email: "resident@e2e.test", fullName: "Rana Resident", username: "rana_resident" });
   await createUser({ email: "admin@e2e.test", role: "admin" });
   await createUser({ email: "crew@e2e.test", role: "municipality", municipalityId: "m-beirut" });
 });
@@ -34,7 +34,7 @@ test("resident and municipality pages are refused on the server: no page is sent
 
 test("a resident asking for a municipality page is sent home by the server", async ({ playwright }) => {
   const api = await playwright.request.newContext({ baseURL: E2E.baseURL });
-  await api.post("/api/auth/login", { data: { email: "resident@e2e.test", password: PASSWORD } });
+  await googleSignIn(api, "resident@e2e.test");
   const response = await api.get("/municipality", { maxRedirects: 0 });
   expect(response.status()).toBe(307);
   expect(response.headers().location).toBe("/dashboard");
@@ -77,12 +77,12 @@ test("public pages stop showing a signed-in user whose cookie is gone", async ({
   await page.context().clearCookies();
   await page.goto("/explore", { waitUntil: "networkidle" });
   await expect(page.getByRole("link", { name: "Login" }).first()).toBeVisible();
-  await expect(page.getByText("Rana Resident")).toHaveCount(0);
+  await expect(page.getByText("rana_resident")).toHaveCount(0);
 });
 
 test("a signed-in resident still gets their pages", async ({ page }) => {
   await loginAs(page, "resident@e2e.test", "resident");
   await page.goto("/my-reports", { waitUntil: "networkidle" });
   await expect(page).toHaveURL("/my-reports");
-  await expect(page.getByText("Rana Resident").first()).toBeVisible();
+  await expect(page.getByText("rana_resident").first()).toBeVisible();
 });

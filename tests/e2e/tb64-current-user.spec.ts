@@ -13,7 +13,7 @@ test.beforeAll(async () => {
   await createUser({ email: "crew@e2e.test", role: "municipality", municipalityId: "m-beirut" });
 });
 
-test("each role reads its own profile, without the password hash", async ({ playwright }) => {
+test("each role reads its own profile, and nothing private like its Google id", async ({ playwright }) => {
   for (const [email, role] of [
     ["resident@e2e.test", "resident"],
     ["admin@e2e.test", "admin"],
@@ -25,8 +25,8 @@ test("each role reads its own profile, without the password hash", async ({ play
     expect(response.headers()["cache-control"]).toContain("no-store");
     const body = await response.json();
     expect(body.user).toMatchObject({ email, role });
-    for (const key of Object.keys(body.user)) expect(["id", "fullName", "email", "role", "district"]).toContain(key);
-    expect(JSON.stringify(body)).not.toMatch(/passwordHash|scrypt/);
+    for (const key of Object.keys(body.user)) expect(["id", "fullName", "username", "usernameAr", "email", "role", "district"]).toContain(key);
+    expect(JSON.stringify(body)).not.toMatch(/passwordHash|scrypt|googleId|g-[0-9a-f]{20}/);
     await api.dispose();
   }
 });
@@ -36,7 +36,7 @@ test("signed out, forged or logged-out sessions get 401", async ({ playwright, r
 
   const forged = await playwright.request.newContext({
     baseURL: E2E.baseURL,
-    extraHTTPHeaders: { cookie: "be_session=eyJ1aWQiOiJ4In0.forged" },
+    extraHTTPHeaders: { cookie: "authjs.session-token=eyJhbGciOiJkaXIifQ..forged.token.x" },
   });
   expect((await forged.get("/api/auth/me")).status()).toBe(401);
   await forged.dispose();

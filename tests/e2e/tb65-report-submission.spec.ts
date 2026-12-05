@@ -19,7 +19,7 @@ async function client(playwright: PlaywrightWorkerArgs["playwright"], email = "r
 test.beforeEach(async () => {
   await resetDb();
   const user = await createUser({ email: "resident@tb65.test", fullName: "Actual Resident" });
-  reporter = { id: user.id, email: user.email, fullName: user.name, role: "resident" };
+  reporter = { id: user.id, email: user.email, fullName: user.name, username: "resident", usernameAr: "", role: "resident" };
   await createUser({ email: "other@tb65.test" });
   await createUser({ email: "admin@tb65.test", role: "admin" });
   await createUser({ email: "staff@tb65.test", role: "municipality", municipalityId: "m-beirut" });

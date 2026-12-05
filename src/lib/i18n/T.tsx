@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, type ReactNode } from "react";
-import { useLanguage } from "./LanguageProvider";
+import { useLanguage, type Lang } from "./LanguageProvider";
 
 /** t() for server components: <T>Some English text</T>. */
 export function T({ children }: { children: string }) {
@@ -52,6 +52,21 @@ export function Note({ children }: { children: string }) {
     if (part) return <Trans text={text} parts={{ x: translatePart ? <T>{part}</T> : part }} />;
   }
   return <T>{children}</T>;
+}
+
+/** Who someone is to others: their username in the chosen language, else their Google name. */
+export interface Named {
+  username?: string;
+  usernameAr?: string;
+  fullName?: string;
+}
+export const displayName = (user: Named, lang: Lang) =>
+  (lang === "ar" && user.usernameAr) || user.username || user.fullName || "";
+
+/** <UserName user={user} />: the username in the chosen language. */
+export function UserName({ user }: { user: Named }) {
+  const { lang } = useLanguage();
+  return <>{displayName(user, lang)}</>;
 }
 
 const DATE_FORMATS = {
