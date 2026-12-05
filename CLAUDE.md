@@ -32,7 +32,7 @@ MongoDB (Mongoose 9, photos in GridFS), deployed on Vercel. No SQL, no Docker.
 | `src/app/api/**/route.ts` | Thin HTTP adapters: auth check, zod parse, call a service |
 | `src/features/admin/` | Console. `actions.ts` -> `data/admin.service.ts` -> `moderation.ts` |
 | `src/features/reports/` | Public explore. `data/reports.service.ts` |
-| `src/lib/api/` | Browser calls for auth, resident screens, notifications, ratings, support; municipality is mock |
+| `src/lib/api/` | Browser calls for auth, resident screens, notifications, ratings, support; municipality uses real APIs by default, with an optional development mock |
 | `src/lib/i18n/` | Arabic: `dictionary.ts` (hand-written, wins), `t()`, `<T>`, `<Trans text="... {x}">`, `<Tx>`, `<Note>`; gaps come from `/api/translate`. New text needs an entry: `npx tsx scripts/check-i18n.ts` (`--unwrapped` finds unwrapped text) |
 | `tests/e2e/helpers/` | `resetDb`, `createUser`, `createReport`, `apiAs`, `loginAs`, test files |
 

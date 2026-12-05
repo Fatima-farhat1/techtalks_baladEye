@@ -5,10 +5,12 @@ Next.js (App Router) · React · TypeScript · Tailwind CSS · React Hook Form �
 ## Run
 ```bash
 npm install
-cp .env.example .env.local   # never commit .env.local; set MONGODB_URI
+cp .env.example .env.local   # configure MongoDB and Geoapify; never commit this file
 npm run seed -- --demo       # accounts and demo reports
 npm run dev
 ```
+Use a MongoDB replica set for transaction-backed operations, including flag unpublishing. Set `NEXT_PUBLIC_GEOAPIFY_KEY` for maps and address search, and keep `NEXT_PUBLIC_MUNICIPALITY_MOCKS=false` for real municipality data. `DEEPL_API_KEY` enables cached Arabic translation; Gmail credentials enable password-reset email. Restart the server after changing environment settings.
+
 Open http://localhost:3000 and http://localhost:3000/design-system to preview all shared components.
 Demo accounts on a local database (password `password1`): `taken@admin.com`,
 `resident@baladeye.test`, `municipality@baladeye.test`.
@@ -41,3 +43,5 @@ Set `NEXT_PUBLIC_GEOAPIFY_KEY` in `.env.local` and restart the dev server. Maps 
 ## API
 The API lives in `src/app/api`. See the tables in `docs/backend-report.md` and
 `docs/admin-api-contract.md`.
+
+Project handoff and integration summary: [docs/backend-summary.md](docs/backend-summary.md).

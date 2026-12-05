@@ -3,6 +3,8 @@
 Branch `Abbas-BackendSprint3`. Written 29 November 2026. Merged into `main` on 4 December 2026, together
 with main's notifications, Arabic and rating-panel work (see [Merge with main](#merge-with-main-4-december-2026)).
 
+The sections below include historical implementation notes. For current setup and integration status, use [backend-summary.md](backend-summary.md) and [testing-guide.md](testing-guide.md).
+
 ## Instructions for Claude
 **Never change any frontend design or feature unless the backend necessitates it.** Record every
 necessary change in [Frontend changes](#frontend-changes-and-why) with its reason. Project context is
@@ -160,7 +162,7 @@ Paths are under `src/`. None of these changes the design.
 | `lib/api/client.ts` | Default API URL `/api`; a 401 outside `/auth/*` logs the browser out | Same-origin API, real sessions expire |
 | `lib/session.ts` | `clearSession()` also calls logout | Only the server can delete the cookie |
 | `lib/api/reports.ts` | Calls the API; sample `store` kept for municipality screens | Database wiring |
-| `lib/api/municipality.ts` | Own switch `NEXT_PUBLIC_MUNICIPALITY_MOCKS`; `getAssignedReport` | Stays on sample data |
+| `lib/api/municipality.ts` | Own switch `NEXT_PUBLIC_MUNICIPALITY_MOCKS`; `getAssignedReport` | Real APIs by default; sample data when explicitly enabled |
 | `app/(municipality)/municipality/reports/[id]/page.tsx` | Uses `getAssignedReport` | Sample ids are not in the database |
 | `lib/constants.ts`, `components/info/FaqList.tsx`, `app/design-system/page.tsx` | Photo limit 10 MB -> **4 MB** | Vercel refuses requests over 4.5 MB |
 | `features/reports/data/reports.service.ts` | Reads the database | Database wiring |
@@ -248,30 +250,11 @@ Each item has a spec in `tests/e2e/`.
 - **Code:** ESLint 9 with `eslint-config-next` (`npm run lint`, 0 errors; stylistic React rules are
   warnings). The unused `app/(public)/Layout.tsx` and the `@ts-ignore` above CSS imports were removed.
 
-## Handoff to teammate D
-Municipality Arabic now works with sample reports through `TranslatedText sample`. When replacing sample data with TB-77, use the normal database-backed `TranslatedText` path, and keep the dictionary entries and language switch. `tests/e2e/municipality-arabic.spec.ts` covers the current sample-data flow.
+## Municipality integration handoff
 
-Share these commits before starting, to avoid conflicts in `server/models/report.ts`, `lib/api/*` and
-`package.json`.
+TB-70, TB-77, TB-78 and TB-82 are integrated. Assigned reports, progress and repair evidence use the real backend by default. The municipality account must be linked to the municipality assigned to the report. Set `NEXT_PUBLIC_MUNICIPALITY_MOCKS=true` only when intentionally testing sample data.
 
-| Task | Where to plug in |
-|---|---|
-| TB-70 status history | History is embedded in the report and created only by `server/domain/history.ts` |
-| TB-77 municipality reports | `assignment.municipalityId` (indexed), `user.municipalityId`, extend `domain/access.ts` |
-| TB-78 progress updates | Event `progress`; `PATCH /api/reports/[id]/status`. **Decide first:** assigning already sets in progress, so "Mark as In Progress" never appears for real reports |
-| TB-82 evidence upload | `POST /api/reports/[id]/repair-evidence`; reuse `storage/upload.ts` and `savePhoto`; require status in progress, the assigned municipality and no pending evidence; never store `waiting_confirmation` |
-
-- **Photos:** `savePhoto` now resizes and strips metadata for every upload, evidence included; it
-  always stores JPEG.
-- **Notifications:** `GET /api/notifications` already serves municipality accounts (reports assigned to
-  them, rejected evidence); reuse `components/layout/NotificationsMenu.tsx` with `role="municipality"`.
-  When TB-82 pushes an `evidence_submitted` history entry through `transition()`, admins are notified
-  automatically.
-- **Arabic:** wrap new municipality text in `t()`/`<T>` and run `npx tsx scripts/check-i18n.ts`; add the
-  municipality folders to its `SCOPE` list.
-
-Use the folder name `[id]` for new report routes. Set `NEXT_PUBLIC_MUNICIPALITY_MOCKS=false` only when
-list, detail, progress and evidence all exist.
+Municipality report text uses the cached translation service when Arabic is selected. Keep handwritten interface translations and the language switch, and run the i18n checks when adding visible text. Photos are resized and stripped of metadata on upload.
 
 ## Limitations
 - Municipality accounts must be linked to a municipality to access their assigned reports.
