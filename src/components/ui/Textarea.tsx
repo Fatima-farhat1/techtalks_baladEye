@@ -3,6 +3,7 @@
 import { forwardRef, useId, type TextareaHTMLAttributes } from "react";
 import { AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Tx } from "@/lib/i18n/T";
 
 interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
@@ -18,7 +19,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   const textId = id ?? autoId;
   return (
     <div className={className}>
-      {label && <label htmlFor={textId} className="mb-1.5 block text-sm font-semibold">{label}</label>}
+      {label && <label htmlFor={textId} className="mb-1.5 block text-sm font-semibold"><Tx>{label}</Tx></label>}
       <textarea
         ref={ref} id={textId} rows={rows} aria-invalid={!!error}
         aria-describedby={error ? `${textId}-error` : undefined}
@@ -32,9 +33,9 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
       <div className="mt-1.5 flex items-start justify-between gap-3 text-small font-normal text-muted">
         {error ? (
           <p id={`${textId}-error`} role="alert" className="flex items-center gap-1.5 text-status-rejected">
-            <AlertTriangle className="size-3.5 shrink-0" aria-hidden /> {error}
+            <AlertTriangle className="size-3.5 shrink-0" aria-hidden /> <Tx>{error}</Tx>
           </p>
-        ) : <p>{hint}</p>}
+        ) : <p><Tx>{hint}</Tx></p>}
         {counter && <p className="shrink-0">{counter.current} / {counter.max}</p>}
       </div>
     </div>

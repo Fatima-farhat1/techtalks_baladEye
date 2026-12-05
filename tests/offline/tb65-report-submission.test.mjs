@@ -63,6 +63,10 @@ const model = {
   },
 };
 const stubs = new Map([
+  // Notification delivery, abuse limits and inbox counts are infrastructure; browser/API specs cover them.
+  [path.resolve(root, 'src/server/services/notifications.ts'), { notifyNewReport: async () => {}, notifyReporter: async () => {}, notifyStaff: async () => {} }],
+  [path.resolve(root, 'src/server/services/rate-limit.ts'), { enforceLimit: async () => {}, consume: async () => true, DAY: 86400000 }],
+  [path.resolve(root, 'src/server/services/messages.ts'), { countOpenMessages: async () => 0 }],
   ['node:crypto', crypto], ['zod', zod],
   ['mongoose', { isValidObjectId: value => typeof value === 'string' && /^[a-f0-9]{24}$/i.test(value) }],
   ['react', { cache: fn => fn }],

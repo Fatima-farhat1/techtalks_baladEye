@@ -4,7 +4,6 @@ import {
   SiteHeader,
   SiteTabBar,
 } from "@/components/layout/SiteChrome";
-// @ts-ignore Next.js handles CSS imports at build time.
 import "@/app/baladeye.css";
 
 export const metadata: Metadata = {

@@ -55,7 +55,7 @@ test("returns one report, its photo and the counts", async () => {
 
   expect(await (await admin.get("/api/admin/overview")).json()).toEqual({
     total: 5, pending: 2, underReview: 1, approved: 1, inProgress: 1, resolved: 0, rejected: 0,
-    awaitingReview: 3, openFlags: 1, pendingEvidence: 1,
+    awaitingReview: 3, openFlags: 1, pendingEvidence: 1, openMessages: 0,
   });
 });
 

@@ -36,7 +36,7 @@ On Windows PowerShell, run the seed as `npm.cmd run seed -- --demo` (plain `npm`
 - Access to data is enforced on the server; role redirects in the UI are only routing.
 
 ## Map integration
-`src/components/maps/MapPickerSurface.tsx` is a placeholder. Swap its body for Developer 2's Google Maps component and keep the props (`value`, `onChange({lat, lng, address})`).
+Set `NEXT_PUBLIC_GEOAPIFY_KEY` in `.env.local` and restart the dev server. Maps use Geoapify tiles with Leaflet; report location search and reverse geocoding use Geoapify. Set the same public variable in Vercel before building. Use `NEXT_PUBLIC_MUNICIPALITY_MOCKS=false` for real municipality reports.
 
 ## API
 The API lives in `src/app/api`. See the tables in `docs/backend-report.md` and

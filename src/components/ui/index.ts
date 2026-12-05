@@ -8,3 +8,4 @@ export * from "./Feedback";
 export * from "./Checkbox";
 export * from "./Textarea";
 export * from "./Select";
+export * from "./BackButton";

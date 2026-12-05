@@ -1,4 +1,5 @@
 import type { EvidenceStatus } from "../types";
+import { T } from "@/lib/i18n/T";
 
 const EV_PILL: Record<EvidenceStatus, { label: string; cls: string }> = {
   pending: { label: "Waiting for review", cls: "bg-[color:var(--terra-soft)] text-[color:var(--terra-ink)]" },
@@ -8,5 +9,5 @@ const EV_PILL: Record<EvidenceStatus, { label: string; cls: string }> = {
 
 export function EvidencePill({ status }: { status: EvidenceStatus }) {
   const m = EV_PILL[status];
-  return <span className={`inline-flex rounded-full px-2.5 py-1 text-[12.5px] font-semibold ${m.cls}`}>{m.label}</span>;
+  return <span className={`inline-flex rounded-full px-2.5 py-1 text-[12.5px] font-semibold ${m.cls}`}><T>{m.label}</T></span>;
 }

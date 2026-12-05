@@ -3,32 +3,41 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Modal } from "@/components/ui";
-import { clearSession, getSession } from "@/lib/session";
+import { clearSession, fetchCurrentUser, getSession } from "@/lib/session";
 import type { User } from "@/types";
 import { SiteShell } from "./SiteShell";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { T } from "@/lib/i18n/T";
 
 const ROLE_LABEL = { resident: "Resident", municipality: "Municipality", admin: "Admin" } as const;
 
-/** Navbar + footer for pages anyone can open. Shows the logged-in navbar when a (mock) session exists. */
+/** Navbar + footer for pages anyone can open. Shows the logged-in navbar when the server confirms a session. */
 export function PublicLayout({ children }: { children: ReactNode }) {
+  const { t } = useLanguage();
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [confirmLogout, setConfirmLogout] = useState(false);
-  useEffect(() => setUser(getSession()), []);
+  useEffect(() => {
+    // Show the browser copy at once, then confirm it with the server (it may have expired).
+    setUser(getSession());
+    let active = true;
+    fetchCurrentUser().then((u) => active && setUser(u));
+    return () => { active = false; };
+  }, []);
 
   return (
     <>
       <SiteShell
         role={user?.role ?? "guest"}
-        user={user ? { name: user.fullName, subtitle: `${ROLE_LABEL[user.role]} · ${user.district ?? "Lebanon"}` } : null}
+        user={user ? { name: user.fullName, subtitle: `${t(ROLE_LABEL[user.role])} · ${t(user.district ?? "Lebanon")}` } : null}
         onLogout={() => setConfirmLogout(true)}
       >
         {children}
       </SiteShell>
       <Modal
         open={confirmLogout} onClose={() => setConfirmLogout(false)} size="sm"
-        title="Log out of BaladEye?" description="You'll need to log in again to submit or track reports."
-        footer={<><Button variant="outline" onClick={() => setConfirmLogout(false)}>Cancel</Button><Button variant="secondary" onClick={() => { clearSession(); setUser(null); setConfirmLogout(false); router.push("/login"); }}>Logout</Button></>}
+        title={t("Log out of BaladEye?")} description={t("You'll need to log in again to submit or track reports.")}
+        footer={<><Button variant="outline" onClick={() => setConfirmLogout(false)}><T>{"Cancel"}</T></Button><Button variant="secondary" onClick={() => { clearSession(); setUser(null); setConfirmLogout(false); router.push("/login"); }}><T>{"Logout"}</T></Button></>}
       />
     </>
   );

@@ -6,11 +6,9 @@ import { findMunicipality } from "../domain/municipalities";
 function rejection<T extends readonly [string, ...string[]]>(reasons: T) {
   return z
     .object({
-      reason: z.enum(reasons as unknown as [T[number], ...T[number][]], {
-        errorMap: () => ({ message: "Choose a rejection reason." }),
-      }),
+      reason: z.enum(reasons as unknown as [T[number], ...T[number][]], { error: "Choose a rejection reason." }),
       message: z
-        .string({ invalid_type_error: "The message must be text." })
+        .string({ error: "The message must be text." })
         .trim()
         .max(500, "Keep the message under 500 characters.")
         .default(""),
@@ -30,21 +28,25 @@ export type EvidenceRejectionInput = z.infer<typeof evidenceRejection>;
 const CHOOSE_MUNICIPALITY = "Choose a municipality first.";
 
 export const municipalityId = z
-  .string({ invalid_type_error: CHOOSE_MUNICIPALITY, required_error: CHOOSE_MUNICIPALITY })
+  .string({ error: CHOOSE_MUNICIPALITY })
   .refine((id) => !!findMunicipality(id), CHOOSE_MUNICIPALITY);
 
 export const assignmentBody = z.object({ municipalityId });
 
 export const reportCode = z
-  .string({ invalid_type_error: "This report no longer exists." })
+  .string({ error: "This report no longer exists." })
   .regex(/^BE-\d+$/, "This report no longer exists.");
 
 export const flagId = z
-  .string({ invalid_type_error: "This flag no longer exists." })
+  .string({ error: "This flag no longer exists." })
   .regex(/^[a-f0-9]{24}$/i, "This flag no longer exists.");
 
+export const messageId = z
+  .string({ error: "This message no longer exists." })
+  .regex(/^[a-f0-9]{24}$/i, "This message no longer exists.");
+
 export const flagNote = z
-  .string({ invalid_type_error: "The note must be text." })
+  .string({ error: "The note must be text." })
   .trim()
   .max(500, "Keep the note under 500 characters.")
   .default("");

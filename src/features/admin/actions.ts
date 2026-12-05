@@ -55,6 +55,10 @@ export async function rejectEvidenceAction(
   return run(() => service.rejectEvidence(id, { reason, message }));
 }
 
+export async function markMessageHandledAction(id: string): Promise<ActionResult> {
+  return run(() => service.markMessageHandled(id));
+}
+
 export async function dismissFlagAction(flagId: string, note: string): Promise<ActionResult> {
   return run(() => service.dismissFlag(flagId, note));
 }

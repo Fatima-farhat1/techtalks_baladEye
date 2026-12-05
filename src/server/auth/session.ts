@@ -52,11 +52,14 @@ export async function endSession() {
 /** The signed-in user, or null. Looked up once per server render. */
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  const uid = token ? readToken(token) : null;
-  if (!uid || !isValidObjectId(uid)) return null;
+  const session = token ? readToken(token) : null;
+  if (!session || !isValidObjectId(session.uid)) return null;
   await dbConnect();
-  const user = await UserModel.findById(uid).lean<UserDoc>();
-  return user ? toSessionUser(user) : null;
+  const user = await UserModel.findById(session.uid).lean<UserDoc>();
+  if (!user) return null;
+  // A password change (reset) ends every session that started before it.
+  if (user.passwordChangedAt && session.iat < user.passwordChangedAt.getTime()) return null;
+  return toSessionUser(user);
 });
 
 /** For API routes: 401 when signed out, 403 for the wrong role. */

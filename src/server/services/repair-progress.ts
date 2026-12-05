@@ -5,6 +5,7 @@ import { planProgressUpdate, requireProgressUser, type ProgressUpdatePlan } from
 import { HttpError } from "../http";
 import { ReportModel, type ReportDoc } from "../models/report";
 import type { ProgressInput } from "../validation/progress";
+import { notifyReporter, notifyStaff } from "./notifications";
 
 /** A persistence boundary lets the service rules be tested without a running database. */
 export interface RepairProgressStore {
@@ -24,12 +25,16 @@ export async function updateRepairProgress(
   input: ProgressInput,
   user: SessionUser | null,
   store: RepairProgressStore = reportStore,
+  notify: (report: ReportDoc) => Promise<void> = async (report) => { await Promise.all([notifyReporter(report, report.history.at(-1)), notifyStaff(report, report.history.at(-1))]); },
 ): Promise<ReportDoc> {
   requireProgressUser(user);
   const report = await store.findAssigned(code, user.municipalityId);
   const plan = planProgressUpdate(report, user, input);
   const updated = await store.applyProgress(plan);
-  if (updated) return updated;
+  if (updated) {
+    await notify(updated);
+    return updated;
+  }
 
   // An admin or another request may have changed the assignment or state since the read.
   const latest = await store.findAssigned(code, user.municipalityId);

@@ -1,3 +1,4 @@
+import { TranslatedText } from "@/components/reports/TranslatedText";
 import Link from "next/link";
 import { CATEGORY_META } from "@/features/reports/constants";
 import { CategoryIcon, Icon } from "@/features/reports/components/Icon";
@@ -6,8 +7,9 @@ import { btn } from "@/features/admin/components/ActionButtons";
 import { AdminStatusPill } from "@/features/admin/components/AdminStatusPill";
 import { FlagActions } from "@/features/admin/components/FlagActions";
 import { ReportThumb } from "@/features/admin/components/ReportThumb";
-import { EmptyState, PageHeading, Tabs, card, formatDateTime } from "@/features/admin/components/ui";
+import { EmptyState, PageHeading, Tabs, card } from "@/features/admin/components/ui";
 import { getAdminReport, listFlags } from "@/features/admin/data/admin.service";
+import { T, Trans, LocalDate } from "@/lib/i18n/T";
 
 /** TB-37: reports flagged by residents + moderation controls. */
 export default async function FlaggedPage({ searchParams }: PageProps<"/admin/flagged">) {
@@ -44,10 +46,10 @@ export default async function FlaggedPage({ searchParams }: PageProps<"/admin/fl
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-semibold">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[color:var(--red-soft)] px-2.5 py-1 text-[color:var(--red)]">
                       <Icon name="flag" size={13} />
-                      {f.reason}
+                      <T>{f.reason}</T>
                     </span>
                     <span className="text-[color:var(--muted)]">
-                      {f.count} flag{f.count === 1 ? "" : "s"} · {formatDateTime(f.flaggedAt)}
+                      <Trans text={f.count === 1 ? "{n} flag" : "{n} flags"} parts={{ n: f.count }} /> · <LocalDate iso={f.flaggedAt} kind="datetime" />
                     </span>
                   </p>
                   {r ? (
@@ -56,20 +58,20 @@ export default async function FlaggedPage({ searchParams }: PageProps<"/admin/fl
                       <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[color:var(--muted)]">
                         <span className="flex items-center gap-1.5">
                           <CategoryIcon category={r.category} size={14} />
-                          {CATEGORY_META[r.category].label}
+                          <T>{CATEGORY_META[r.category].label}</T>
                         </span>
                         <span className="font-mono">#{r.id.toUpperCase()}</span>
                         <span>
-                          {r.locationName}, {r.city}
+                          <TranslatedText reportId={r.id} field="address">{r.locationName}</TranslatedText>, <T>{r.city}</T>
                         </span>
                         <AdminStatusPill status={r.status} />
                       </p>
                     </>
                   ) : (
-                    <p className="mt-2 text-[14px] text-[color:var(--muted)]">The flagged report no longer exists.</p>
+                    <p className="mt-2 text-[14px] text-[color:var(--muted)]"><T>{"The flagged report no longer exists."}</T></p>
                   )}
                   <p className="mt-3 rounded-[var(--r-sm)] bg-[color:var(--bg)] px-3 py-2.5 text-[14px] text-[color:var(--neutral-ink)]">
-                    <b className="font-semibold">What residents said:</b> {f.details}
+                    <b className="font-semibold"><T>{"What residents said:"}</T></b> {f.details}
                   </p>
                 </div>
               </div>
@@ -77,15 +79,15 @@ export default async function FlaggedPage({ searchParams }: PageProps<"/admin/fl
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[color:var(--line)] pt-4">
                 {r && (
                   <Link href={`/admin/reviews/${r.id}`} className={btn.primary}>
-                    Open report
+                    <T>{"Open report"}</T>
                   </Link>
                 )}
                 {f.status === "open" && r ? (
                   <FlagActions flagId={f.id} reportTitle={reportTitle(r)} />
                 ) : f.resolution ? (
                   <p className="text-[13px] text-[color:var(--muted)]">
-                    {f.status === "dismissed" ? "Dismissed" : "Report unpublished"} by {f.resolution.by} ·{" "}
-                    {formatDateTime(f.resolution.at)} — {f.resolution.note}
+                    {f.status === "dismissed" ? <T>{"Dismissed"}</T> : <T>{"Report unpublished"}</T>} by {f.resolution.by} ·{" "}
+                    <LocalDate iso={f.resolution.at} kind="datetime" /> — {f.resolution.note}
                   </p>
                 ) : null}
               </div>

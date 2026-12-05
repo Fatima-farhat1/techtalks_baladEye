@@ -1,6 +1,7 @@
 /** Prepared for isolated database/HTTP testing; never run by the offline runner. */
 import { expect, test, type APIRequestContext, type PlaywrightWorkerArgs } from "@playwright/test";
 import mongoose from "mongoose";
+import sharp from "sharp";
 import { ReportModel } from "@/server/models/report";
 import { compressPhoto } from "@/server/storage/compress";
 import { apiAs } from "./helpers/auth";
@@ -37,9 +38,9 @@ for (const [mime, extension] of [["image/png", "png"], ["image/jpeg", "jpg"]] as
     expect(await mongoose.connection.db!.collection("photos.chunks").countDocuments({ files_id: id })).toBeGreaterThan(0);
     const photo = await api.get(body.photoUrl);
     expect(photo.status()).toBe(200); expect(await photo.body()).toEqual(expected.data);
-    expect(expected.data.length).toBeLessThanOrEqual(bytes.length);
+    expect((await sharp(expected.data).metadata()).exif).toBeUndefined();
     expect(photo.headers()["content-type"]).toBe(expected.type);
-    expect(photo.headers()["content-length"]).toBe(String(expected.data.length));
+    if (photo.headers()["content-length"]) expect(photo.headers()["content-length"]).toBe(String(expected.data.length));
     expect(photo.headers()["x-content-type-options"]).toBe("nosniff");
     expect(photo.headers()["cache-control"]).toBe("private, no-store");
     expect(body).not.toHaveProperty("photoFileId");

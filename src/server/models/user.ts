@@ -12,6 +12,8 @@ export interface UserDoc {
   district?: string;
   /** Set for municipality accounts (id from server/domain/municipalities). */
   municipalityId?: string;
+  /** Set by a password reset: sessions issued before it are no longer valid. */
+  passwordChangedAt?: Date;
 }
 
 const userSchema = new Schema<UserDoc>(
@@ -22,6 +24,7 @@ const userSchema = new Schema<UserDoc>(
     role: { type: String, enum: USER_ROLES, required: true, default: "resident" },
     district: String,
     municipalityId: String,
+    passwordChangedAt: Date,
   },
   { timestamps: true },
 );

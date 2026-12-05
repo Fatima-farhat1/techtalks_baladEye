@@ -12,7 +12,7 @@ let municipality: APIRequestContext;
 const path = "/api/admin/overview";
 const zero = {
   total: 0, pending: 0, underReview: 0, approved: 0, inProgress: 0,
-  resolved: 0, rejected: 0, awaitingReview: 0, openFlags: 0, pendingEvidence: 0,
+  resolved: 0, rejected: 0, awaitingReview: 0, openFlags: 0, pendingEvidence: 0, openMessages: 0,
 };
 
 test.beforeAll(async ({ playwright }) => {

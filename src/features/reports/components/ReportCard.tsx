@@ -1,11 +1,15 @@
+"use client";
+
 import Link from "next/link";
 import { CATEGORY_META } from "../constants";
-import { formatDate, reportTitle } from "../lib/format";
+import { reportTitle } from "../lib/format";
 import type { PublicReport } from "../types";
 import { CategoryIcon, Icon } from "./Icon";
 import { ReportImage } from "./ReportImage";
-import { reportHref } from "./ReportPreview";
+import { useReportHref } from "./ReportPreview";
 import { StatusPill } from "./StatusPill";
+import { T, LocalDate } from "@/lib/i18n/T";
+import { TranslatedText } from "@/components/reports/TranslatedText";
 
 /**
  * Report card (design system "Report card"): photo with the status badge on
@@ -13,11 +17,12 @@ import { StatusPill } from "./StatusPill";
  * "View Details" button. The whole card links to the details page.
  */
 export function ReportCard({ report }: { report: PublicReport }) {
+  const hrefFor = useReportHref();
   return (
     <li className="min-w-0">
       <article className="flex h-full flex-col overflow-hidden rounded-[var(--r)] border border-[color:var(--line)] bg-[color:var(--surface)] transition-shadow duration-150 hover:[box-shadow:var(--shadow)]">
         <Link
-          href={reportHref(report.id)}
+          href={hrefFor(report.id)}
           aria-label={reportTitle(report)}
           className="relative block aspect-[16/9] w-full overflow-hidden bg-[color:var(--sage)]"
         >
@@ -34,26 +39,28 @@ export function ReportCard({ report }: { report: PublicReport }) {
           <p className="flex items-center justify-between gap-2 text-[13px] font-semibold">
             <span className="flex items-center gap-1.5">
               <CategoryIcon category={report.category} size={15} />
-              {CATEGORY_META[report.category].label}
+              <T>{CATEGORY_META[report.category].label}</T>
             </span>
             <span className="font-mono text-[12.5px] font-normal text-[color:var(--muted)]">
               #{report.id.toUpperCase()}
             </span>
           </p>
-          <h3 className="text-[16.5px] font-bold leading-snug">{reportTitle(report)}</h3>
+          <h3 className="text-[16.5px] font-bold leading-snug">
+            <TranslatedText reportId={report.id} field="title">{reportTitle(report)}</TranslatedText>
+          </h3>
           <p className="flex items-start gap-1.5 text-[13.5px] text-[color:var(--muted)]">
             <Icon name="pin" size={15} className="mt-[3px] shrink-0" />
             <span className="min-w-0">
-              {report.locationName}, {report.city}
+              <TranslatedText reportId={report.id} field="location">{report.locationName}</TranslatedText>, <T>{report.city}</T>
             </span>
           </p>
           <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-[13px] text-[color:var(--muted)]">
-            <span>{formatDate(report.submittedAt)}</span>
+            <span><LocalDate iso={report.submittedAt} /></span>
             <Link
-              href={reportHref(report.id)}
+              href={hrefFor(report.id)}
               className="rounded-[var(--r-sm)] border border-[color:var(--line)] bg-[color:var(--surface)] px-3.5 py-1.5 text-[13.5px] font-semibold text-[color:var(--ink)] hover:border-[color:var(--ink)]"
             >
-              View Details
+              <T>{"View Details"}</T>
             </Link>
           </div>
         </div>

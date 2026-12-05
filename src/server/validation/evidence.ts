@@ -3,7 +3,7 @@ import { z } from "zod";
 import { HttpError } from "../http";
 
 export const repairEvidenceBody = z.object({
-  comment: z.string({ invalid_type_error: "The comment must be text." })
+  comment: z.string({ error: "The comment must be text." })
     .trim().max(300, "Keep the comment under 300 characters.").default(""),
 }).strict();
 

@@ -11,6 +11,8 @@ import { HttpError } from "../http";
 import { FlagModel, type FlagDoc } from "../models/flag";
 import { ReportModel, type Actor, type ReportDoc, type ReportEvidence } from "../models/report";
 import { toAdminReport, toReportFlag } from "../serializers/admin";
+import { countOpenMessages } from "./messages";
+import { notifyReporter, notifyStaff } from "./notifications";
 import { deletePhoto } from "../storage/photos";
 import type { EvidenceRejectionInput, RejectionInput } from "../validation/admin";
 
@@ -43,10 +45,11 @@ export async function getAdminReport(code: string) {
 }
 
 export async function getAdminOverview() {
-  const [byStatus, openFlags, pendingEvidence] = await Promise.all([
+  const [byStatus, openFlags, pendingEvidence, openMessages] = await Promise.all([
     ReportModel.aggregate<{ _id: ReportStatus; n: number }>([{ $group: { _id: "$status", n: { $sum: 1 } } }]),
     FlagModel.countDocuments({ status: "open" }),
     ReportModel.countDocuments({ status: "in_progress", "evidence.status": "pending" }),
+    countOpenMessages(),
   ]);
   const count = (status: ReportStatus) => byStatus.find((r) => r._id === status)?.n ?? 0;
   return {
@@ -60,6 +63,7 @@ export async function getAdminOverview() {
     awaitingReview: count("pending") + count("under_review"),
     openFlags,
     pendingEvidence,
+    openMessages,
   };
 }
 
@@ -105,7 +109,13 @@ async function transition(
     returnDocument: "after",
     ...(session && { session }),
   }).lean<ReportDoc>();
-  if (updated) return updated;
+  if (updated) {
+    // Every transition pushes exactly one history entry: tell the reporter (and the staff
+    // who must act on it) about it.
+    const entry = updated.history.at(-1);
+    if (!session) await Promise.all([notifyReporter(updated, entry), notifyStaff(updated, entry)]);
+    return updated;
+  }
   const exists = ReportModel.exists({ code });
   if (!(await (session ? exists.session(session) : exists))) throw new HttpError(404, "This report no longer exists.");
   throw new HttpError(409, conflict);
@@ -236,9 +246,9 @@ export async function dismissFlag(id: string, note: string, admin: Actor) {
 /** TB-80: flag decision and report withdrawal commit together or both abort. */
 export async function unpublishFlaggedReport(id: string, note: string, admin: Actor) {
   if (!isValidObjectId(id)) throw new HttpError(404, "This flag no longer exists.");
-  await ReportModel.db.transaction(async (session) => {
+  const updated = await ReportModel.db.transaction(async (session) => {
     const flag = await closeFlag(id, "actioned", note, admin, session);
-    await transition(
+    return transition(
       flag.reportCode,
       { status: { $in: PUBLIC_REPORT_STATUSES } },
       {
@@ -254,5 +264,7 @@ export async function unpublishFlaggedReport(id: string, note: string, admin: Ac
       session,
     );
   }, { readConcern: { level: "snapshot" }, writeConcern: { w: "majority" } });
+  // Transaction callbacks may retry; notify only after the final commit.
+  if (updated) await Promise.all([notifyReporter(updated, updated.history.at(-1)), notifyStaff(updated, updated.history.at(-1))]);
   return { message: "Report unpublished and moved back to Under review." };
 }

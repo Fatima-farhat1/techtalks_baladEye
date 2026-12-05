@@ -1,13 +1,15 @@
+import { TranslatedText } from "@/components/reports/TranslatedText";
 import Link from "next/link";
 import { CATEGORY_META } from "@/features/reports/constants";
 import { CategoryIcon, Icon } from "@/features/reports/components/Icon";
 import { ReportImage } from "@/features/reports/components/ReportImage";
-import { formatDate, reportTitle } from "@/features/reports/lib/format";
+import { reportTitle } from "@/features/reports/lib/format";
 import { ReportDecisionButtons, btn } from "@/features/admin/components/ActionButtons";
 import { AdminStatusPill } from "@/features/admin/components/AdminStatusPill";
-import { EmptyState, PageHeading, RejectionNote, Tabs, card, formatDateTime } from "@/features/admin/components/ui";
+import { EmptyState, PageHeading, RejectionNote, Tabs, card, } from "@/features/admin/components/ui";
 import { listAdminReports } from "@/features/admin/data/admin.service";
 import type { AdminReport } from "@/features/admin/types";
+import { T, Trans, LocalDate } from "@/lib/i18n/T";
 
 /** TB-33: pending reports review page (+ rejected tab showing rejection reasons). */
 export default async function ReviewQueuePage({ searchParams }: PageProps<"/admin/reviews">) {
@@ -66,7 +68,7 @@ function ReviewCard({ report: r }: { report: AdminReport }) {
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] font-semibold">
             <span className="flex items-center gap-1.5">
               <CategoryIcon category={r.category} size={15} />
-              {CATEGORY_META[r.category].label}
+              <T>{CATEGORY_META[r.category].label}</T>
             </span>
             <span className="font-mono font-normal text-[color:var(--muted)]">#{r.id.toUpperCase()}</span>
             <AdminStatusPill status={r.status} />
@@ -76,11 +78,11 @@ function ReviewCard({ report: r }: { report: AdminReport }) {
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-[color:var(--muted)]">
             <span className="inline-flex items-center gap-1.5">
               <Icon name="pin" size={14} />
-              {r.locationName}, {r.city}
+              <TranslatedText reportId={r.id} field="address">{r.locationName}</TranslatedText>, <T>{r.city}</T>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Icon name="calendar" size={14} />
-              {formatDate(r.submittedAt)}
+              <LocalDate iso={r.submittedAt} />
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Icon name="user" size={14} />
@@ -93,12 +95,12 @@ function ReviewCard({ report: r }: { report: AdminReport }) {
               <RejectionNote
                 title="Rejected"
                 reason={r.rejection.reason}
-                message={r.rejection.message}
-                meta={`By ${r.rejection.by} · ${formatDateTime(r.rejection.at)}`}
+                message={r.rejection.message && <TranslatedText reportId={r.id} field="rejection">{r.rejection.message}</TranslatedText>}
+                meta={<Trans text="By {name} · {date}" parts={{ name: r.rejection.by, date: <LocalDate iso={r.rejection.at} kind="datetime" /> }} />}
               />
               <div>
                 <Link href={`/admin/reviews/${r.id}`} className={btn.outline}>
-                  Open details
+                  <T>{"Open details"}</T>
                 </Link>
               </div>
             </>

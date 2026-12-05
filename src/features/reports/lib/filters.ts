@@ -39,6 +39,7 @@ export function filterReports(
     if (f.city !== "all" && r.city !== f.city) return false;
     if (q) {
       const haystack = [
+        r.id,
         r.title,
         r.description,
         r.locationName,

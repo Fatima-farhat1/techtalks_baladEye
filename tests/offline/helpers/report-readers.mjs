@@ -49,6 +49,10 @@ export async function reportReaders() {
     create: unexpectedWrite, findOneAndUpdate: unexpectedWrite, deleteOne: unexpectedWrite,
   };
   const stubs = new Map([
+  // Notification delivery, abuse limits and inbox counts are infrastructure; browser/API specs cover them.
+  [path.resolve(root, 'src/server/services/notifications.ts'), { notifyNewReport: async () => {}, notifyReporter: async () => {}, notifyStaff: async () => {} }],
+  [path.resolve(root, 'src/server/services/rate-limit.ts'), { enforceLimit: async () => {}, consume: async () => true, DAY: 86400000 }],
+  [path.resolve(root, 'src/server/services/messages.ts'), { countOpenMessages: async () => 0 }],
     ['node:crypto', crypto], ['zod', zod], ['react', { cache: fn => fn }],
     ['mongoose', { isValidObjectId: value => typeof value === 'string' && /^[a-f0-9]{24}$/i.test(value) }],
     ['next/headers', { cookies: async () => ({ get: () => state.cookie ? { value: state.cookie } : undefined }) }],

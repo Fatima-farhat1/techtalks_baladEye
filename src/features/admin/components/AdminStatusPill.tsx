@@ -1,4 +1,5 @@
 import type { ReportStatus } from "@/features/reports/types";
+import { T } from "@/lib/i18n/T";
 
 const META: Record<ReportStatus, { label: string; cls: string }> = {
   pending: { label: "Pending", cls: "bg-[color:var(--neutral-soft)] text-[color:var(--neutral-ink)]" },
@@ -25,7 +26,7 @@ export function AdminStatusPill({
       className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[12.5px] font-semibold ${m.cls} ${className}`}
     >
       <span aria-hidden="true" className="size-[7px] rounded-full bg-current" />
-      {m.label}
+      <T>{m.label}</T>
     </span>
   );
 }

@@ -1,13 +1,16 @@
+import { TranslatedText } from "@/components/reports/TranslatedText";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { RatingPanel } from "@/components/reports/RatingPanel";
 import { CATEGORY_META } from "@/features/reports/constants";
 import { CategoryIcon, Icon } from "@/features/reports/components/Icon";
 import { ReportImage } from "@/features/reports/components/ReportImage";
-import { formatDate, reportTitle } from "@/features/reports/lib/format";
+import { reportTitle } from "@/features/reports/lib/format";
 import { ReportDecisionButtons, btn } from "@/features/admin/components/ActionButtons";
 import { AdminStatusPill } from "@/features/admin/components/AdminStatusPill";
-import { RejectionNote, Timeline, card, formatDateTime } from "@/features/admin/components/ui";
+import { RejectionNote, Timeline, card, } from "@/features/admin/components/ui";
 import { getAdminReport, listAdminReports, listMunicipalities } from "@/features/admin/data/admin.service";
+import { T, Trans, LocalDate } from "@/lib/i18n/T";
 
 /** Report details for moderators (TB-33): photo, category, description, location, history, decision. */
 export default async function AdminReportDetailPage({ params }: PageProps<"/admin/reviews/[id]">) {
@@ -30,19 +33,19 @@ export default async function AdminReportDetailPage({ params }: PageProps<"/admi
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <Link href="/admin/reviews" className="inline-flex items-center gap-1.5 text-[14px] font-semibold hover:text-[color:var(--terra-ink)]">
           <Icon name="back" size={16} />
-          Back to review queue
+          <T>{"Back to review queue"}</T>
         </Link>
         {canDecide && (
           <div className="flex gap-2">
             {prev ? (
               <Link href={`/admin/reviews/${prev.id}`} className={btn.outline}>
                 <Icon name="back" size={14} />
-                Previous
+                <T>{"Previous"}</T>
               </Link>
             ) : null}
             {next ? (
               <Link href={`/admin/reviews/${next.id}`} className={btn.outline}>
-                Next in queue
+                <T>{"Next in queue"}</T>
                 <Icon name="arrow" size={14} />
               </Link>
             ) : null}
@@ -53,14 +56,14 @@ export default async function AdminReportDetailPage({ params }: PageProps<"/admi
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] font-semibold">
         <span className="flex items-center gap-1.5">
           <CategoryIcon category={r.category} size={15} />
-          {CATEGORY_META[r.category].label}
+          <T>{CATEGORY_META[r.category].label}</T>
         </span>
         <span className="font-mono font-normal text-[color:var(--muted)]">#{r.id.toUpperCase()}</span>
         <AdminStatusPill status={r.status} />
       </p>
       <h2 className="mt-2 text-[clamp(24px,3vw,30px)] font-bold leading-tight tracking-[-.01em]">{title}</h2>
       <p className="mt-1 text-[13.5px] text-[color:var(--muted)]">
-        Submitted {formatDateTime(r.submittedAt)} by {r.reporter.name}
+        <Trans text="Submitted {date} by {name}" parts={{ date: <LocalDate iso={r.submittedAt} kind="datetime" />, name: r.reporter.name }} />
       </p>
 
       <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
@@ -69,35 +72,35 @@ export default async function AdminReportDetailPage({ params }: PageProps<"/admi
             <div className="relative aspect-[16/10] overflow-hidden rounded-[8px] bg-[color:var(--sage)]">
               <ReportImage report={r} sizes="(min-width:1024px) 700px, 100vw" priority />
             </div>
-            {!r.imageUrl && <p className="px-1 pt-2 text-[13px] text-[color:var(--muted)]">The reporter did not attach a photo.</p>}
+            {!r.imageUrl && <p className="px-1 pt-2 text-[13px] text-[color:var(--muted)]"><T>{"The reporter did not attach a photo."}</T></p>}
           </div>
 
           <section className={`${card} p-5`}>
-            <h3 className="text-[17px] font-bold">Description</h3>
+            <h3 className="text-[17px] font-bold"><T>{"Description"}</T></h3>
             <p className="mt-2 max-w-[65ch] text-[15px] leading-[1.65] text-[color:var(--neutral-ink)]">{r.description}</p>
           </section>
 
           <section className={`${card} p-5`}>
-            <h3 className="text-[17px] font-bold">Location</h3>
+            <h3 className="text-[17px] font-bold"><T>{"Location"}</T></h3>
             <p className="mt-2 text-[14.5px] font-semibold">
-              {r.locationName}, {r.city}
+              <TranslatedText reportId={r.id} field="address">{r.locationName}</TranslatedText>, <T>{r.city}</T>
             </p>
             <p className="mt-0.5 font-mono text-[12.5px] text-[color:var(--muted)]">
               {r.latitude.toFixed(5)}° N, {r.longitude.toFixed(5)}° E
             </p>
             <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className={`${btn.outline} mt-3`}>
               <Icon name="map" size={15} />
-              Open in Google Maps
+              <T>{"Open in Google Maps"}</T>
             </a>
           </section>
         </div>
 
         <aside className="grid gap-5">
           <section className={`${card} p-5`}>
-            <h3 className="text-[17px] font-bold">Decision</h3>
+            <h3 className="text-[17px] font-bold"><T>{"Decision"}</T></h3>
             {canDecide ? (
               <>
-                <p className="mb-4 mt-1 text-[13.5px] text-[color:var(--muted)]">Approving publishes the report on the public map.</p>
+                <p className="mb-4 mt-1 text-[13.5px] text-[color:var(--muted)]"><T>{"Approving publishes the report on the public map."}</T></p>
                 <ReportDecisionButtons reportId={r.id} reportTitle={title} />
               </>
             ) : r.status === "rejected" && r.rejection ? (
@@ -105,30 +108,32 @@ export default async function AdminReportDetailPage({ params }: PageProps<"/admi
                 <RejectionNote
                   title="Rejected"
                   reason={r.rejection.reason}
-                  message={r.rejection.message}
-                  meta={`By ${r.rejection.by} · ${formatDateTime(r.rejection.at)}`}
+                  message={r.rejection.message && <TranslatedText reportId={r.id} field="rejection">{r.rejection.message}</TranslatedText>}
+                  meta={<Trans text="By {name} · {date}" parts={{ name: r.rejection.by, date: <LocalDate iso={r.rejection.at} kind="datetime" /> }} />}
                 />
               </div>
             ) : (
               <p className="mt-2 text-[14px] text-[color:var(--muted)]">
-                This report was already approved
+                <T>{"This report was already approved"}</T>
                 {muni ? ` and assigned to ${muni.name}` : ""}.
               </p>
             )}
           </section>
 
+          {r.status === "resolved" && <RatingPanel reportId={r.id} />}
+
           <section className={`${card} p-5`}>
-            <h3 className="text-[17px] font-bold">Issue details</h3>
+            <h3 className="text-[17px] font-bold"><T>{"Issue details"}</T></h3>
             <dl className="mt-3">
               {[
-                ["Category", CATEGORY_META[r.category].label],
+                ["Category", <T key="c">{CATEGORY_META[r.category].label}</T>],
                 ["Reporter", r.reporter.name],
-                ["Submitted", formatDate(r.submittedAt)],
-                ["City", r.city],
-                ...(muni ? [["Assigned to", muni.name]] : []),
+                ["Submitted", <LocalDate key="submitted" iso={r.submittedAt} />],
+                ["City", <T key="city">{r.city}</T>],
+                ...(muni ? [["Assigned to", <T key="m">{muni.name}</T>]] : []),
               ].map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-3 border-t border-[color:var(--line)] py-2.5 text-[14px]">
-                  <dt className="text-[color:var(--muted)]">{k}</dt>
+                <div key={k as string} className="flex justify-between gap-3 border-t border-[color:var(--line)] py-2.5 text-[14px]">
+                  <dt className="text-[color:var(--muted)]"><T>{k as string}</T></dt>
                   <dd className="m-0 text-right font-semibold">{v}</dd>
                 </div>
               ))}
@@ -136,7 +141,7 @@ export default async function AdminReportDetailPage({ params }: PageProps<"/admi
           </section>
 
           <section className={`${card} p-5`}>
-            <h3 className="mb-3 text-[17px] font-bold">Report history</h3>
+            <h3 className="mb-3 text-[17px] font-bold"><T>{"Report history"}</T></h3>
             <Timeline items={r.history} />
           </section>
         </aside>
@@ -144,8 +149,7 @@ export default async function AdminReportDetailPage({ params }: PageProps<"/admi
 
       <p className="mt-5 flex items-start gap-2.5 rounded-[var(--r-sm)] bg-[color:var(--sage)] px-4 py-3 text-[13px] text-[color:var(--neutral-ink)]">
         <Icon name="info" size={16} className="mt-0.5 shrink-0" />
-        BaladEye moderators review reports and evidence. Their decisions are not official municipality verification and do not
-        guarantee that a repair will take place.
+        <T>{"BaladEye moderators review reports and evidence. Their decisions are not official municipality verification and do not guarantee that a repair will take place."}</T>
       </p>
     </>
   );

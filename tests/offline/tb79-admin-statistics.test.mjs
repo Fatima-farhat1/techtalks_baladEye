@@ -61,6 +61,10 @@ const flagModel = {
   },
 };
 const stubs = new Map([
+  // Notification delivery, abuse limits and inbox counts are infrastructure; browser/API specs cover them.
+  [path.resolve(root, 'src/server/services/notifications.ts'), { notifyNewReport: async () => {}, notifyReporter: async () => {}, notifyStaff: async () => {} }],
+  [path.resolve(root, 'src/server/services/rate-limit.ts'), { enforceLimit: async () => {}, consume: async () => true, DAY: 86400000 }],
+  [path.resolve(root, 'src/server/services/messages.ts'), { countOpenMessages: async () => 0 }],
   ['node:crypto', crypto],
   ['mongoose', { isValidObjectId: value => /^[a-f0-9]{24}$/i.test(value) }],
   ['zod', zod],
@@ -119,7 +123,7 @@ async function statistics(search = '') {
 }
 const zero = {
   total: 0, pending: 0, underReview: 0, approved: 0, inProgress: 0,
-  resolved: 0, rejected: 0, awaitingReview: 0, openFlags: 0, pendingEvidence: 0,
+  resolved: 0, rejected: 0, awaitingReview: 0, openFlags: 0, pendingEvidence: 0, openMessages: 0,
 };
 beforeEach(() => {
   reports = [];

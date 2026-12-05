@@ -3,13 +3,16 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, ChevronRight, Globe, Menu, Plus, X } from "lucide-react";
+import { ChevronRight, Globe, Menu, Plus, X } from "lucide-react";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { NAV_ITEMS } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import type { Role } from "@/types";
 import { buttonStyles } from "@/components/ui/Button";
 import { Logo } from "./Logo";
 import { AccountMenu } from "./AccountMenu";
+import { LanguageSwitch } from "./LanguageSwitch";
+import { NotificationsMenu } from "./NotificationsMenu";
 
 interface NavbarProps {
   /** Mock role until backend auth is ready. "guest" = logged out. */
@@ -18,19 +21,9 @@ interface NavbarProps {
   onLogout?: () => void;
 }
 
-function LanguageSwitch({ className }: { className?: string }) {
-  // Visual only for now; i18n/RTL wiring comes later.
-  return (
-    <div className={cn("flex items-center gap-1.5 text-sm text-muted", className)}>
-      <span className="font-semibold text-ink">EN</span>
-      <span aria-hidden>|</span>
-      <span lang="ar" className="font-arabic">عربي</span>
-    </div>
-  );
-}
-
 export function Navbar({ role = "guest", user = null, onLogout }: NavbarProps) {
   const pathname = usePathname();
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const items = NAV_ITEMS[role];
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
@@ -55,7 +48,7 @@ export function Navbar({ role = "guest", user = null, onLogout }: NavbarProps) {
         <Logo />
 
         {/* Desktop links */}
-        <nav aria-label="Main" className="hidden h-full items-stretch gap-8 lg:flex">
+        <nav aria-label={t("Main")} className="hidden h-full items-stretch gap-8 lg:flex">
           {items.map((item) => (
             <Link
               key={item.href}
@@ -66,7 +59,7 @@ export function Navbar({ role = "guest", user = null, onLogout }: NavbarProps) {
                 isActive(item.href) && "font-semibold text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-cone",
               )}
             >
-              {item.label}
+              {t(item.label)}
             </Link>
           ))}
         </nav>
@@ -81,26 +74,24 @@ export function Navbar({ role = "guest", user = null, onLogout }: NavbarProps) {
             <>
               {role === "resident" && (
                 <Link href="/report/new" className={buttonStyles({ variant: "primary" })}>
-                <Plus className="size-4" aria-hidden /> Report an Issue
-              </Link>
+                  <Plus className="size-4" aria-hidden /> {t("Report an Issue")}
+                </Link>
               )}
-              <button type="button" aria-label="Notifications" className="relative flex size-10 items-center justify-center rounded-lg border border-line hover:bg-paper">
-                <Bell className="size-[18px]" aria-hidden />
-                <span className="absolute right-2 top-2 size-2 rounded-full bg-cone" aria-hidden />
-              </button>
+              <NotificationsMenu role={role} />
               <AccountMenu user={user} onLogout={onLogout} />
             </>
           ) : (
             <>
-              <Link href="/login" className="text-sm font-semibold hover:underline">Login</Link>
-              <Link href="/signup" className={buttonStyles({ variant: "outline" })}>Sign Up</Link>
+              <Link href="/login" className="text-sm font-semibold hover:underline">{t("Login")}</Link>
+              <Link href="/signup" className={buttonStyles({ variant: "outline" })}>{t("Sign Up")}</Link>
             </>
           )}
         </div>
 
         {/* Mobile controls */}
         <div className="ml-auto flex items-center gap-3 lg:hidden">
-          {!user && <Link href="/login" className="text-sm font-semibold">Login</Link>}
+          {!user && <Link href="/login" className="text-sm font-semibold">{t("Login")}</Link>}
+          {user && <NotificationsMenu role={role} />}
           <button
             type="button"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -117,7 +108,7 @@ export function Navbar({ role = "guest", user = null, onLogout }: NavbarProps) {
       {/* Mobile menu */}
       {open && (
         <div id="mobile-menu" className="fixed inset-x-0 bottom-0 top-[68px] z-40 flex flex-col overflow-y-auto bg-white lg:hidden">
-          <nav aria-label="Mobile" className="px-4 pt-3">
+          <nav aria-label={t("Mobile")} className="px-4 pt-3">
             {items.map((item) => (
               <Link
                 key={item.href}
@@ -126,31 +117,31 @@ export function Navbar({ role = "guest", user = null, onLogout }: NavbarProps) {
                 className={cn("flex items-center gap-4 rounded-xl px-4 py-4 text-lg font-medium", isActive(item.href) && "bg-paper font-semibold")}
               >
                 <item.icon className="size-5" aria-hidden />
-                <span className="flex-1">{item.label}</span>
-                <ChevronRight className="size-5 text-muted" aria-hidden />
+                <span className="flex-1">{t(item.label)}</span>
+                <ChevronRight className="size-5 text-muted rtl:rotate-180" aria-hidden />
               </Link>
             ))}
           </nav>
           {!user && (
             <div className="mt-4 space-y-3 border-t border-line px-5 pt-6">
-              <Link href="/login" className={buttonStyles({ variant: "outline", size: "lg", fullWidth: true })}>Login</Link>
-              <Link href="/signup" className={buttonStyles({ variant: "secondary", size: "lg", fullWidth: true })}>Sign Up</Link>
+              <Link href="/login" className={buttonStyles({ variant: "outline", size: "lg", fullWidth: true })}>{t("Login")}</Link>
+              <Link href="/signup" className={buttonStyles({ variant: "secondary", size: "lg", fullWidth: true })}>{t("Sign Up")}</Link>
             </div>
           )}
           {user && onLogout && (
             <div className="mt-4 border-t border-line px-5 pt-6">
-              <button type="button" onClick={onLogout} className={buttonStyles({ variant: "outline", size: "lg", fullWidth: true })}>Log out</button>
+              <button type="button" onClick={onLogout} className={buttonStyles({ variant: "outline", size: "lg", fullWidth: true })}>{t("Log out")}</button>
             </div>
           )}
           <div className="mt-auto border-t border-line px-5 py-5">
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-sm text-muted"><Globe className="size-4" aria-hidden /> Language</span>
+              <span className="flex items-center gap-2 text-sm text-muted"><Globe className="size-4" aria-hidden /> {t("Language")}</span>
               <LanguageSwitch />
             </div>
             <div className="mt-5 flex gap-5 text-sm text-muted">
-              <Link href="/about">About</Link>
-              <Link href="/contact">Contact</Link>
-              <Link href="/privacy">Privacy Policy</Link>
+              <Link href="/about">{t("About")}</Link>
+              <Link href="/contact">{t("Contact")}</Link>
+              <Link href="/privacy">{t("Privacy Policy")}</Link>
             </div>
           </div>
         </div>

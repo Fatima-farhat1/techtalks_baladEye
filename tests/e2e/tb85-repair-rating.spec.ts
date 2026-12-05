@@ -33,7 +33,7 @@ test("the reporter rates a repair and reads it back", async ({ request }) => {
 
   const status = await (await owner.get(`/api/reports/${code}/rating`)).json();
   expect(status).toMatchObject({ eligible: false, rating: { stars: 5 } });
-  // Ratings are not part of the public data.
+  // Not part of the public report data (the anonymous summary is GET /ratings, see ratings-summary.spec).
   expect(await (await request.get(`/api/public/reports/${code}`)).text()).not.toContain("Fixed quickly");
 });
 

@@ -11,8 +11,12 @@ import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { MongoMemoryReplSet } from "mongodb-memory-server-core";
 import { E2E } from "./env";
+import { loadEnvConfig } from "@next/env";
+import { startFakeDeepl } from "./helpers/fake-deepl";
+import { startFakeMail } from "./helpers/fake-mail";
 
 const nextBin = require.resolve("next/dist/bin/next");
+if (process.env.E2E_MAPS_LIVE === "1") loadEnvConfig(process.cwd());
 
 // Process env wins over .env.local, so these override any developer settings.
 const env: NodeJS.ProcessEnv = {
@@ -24,13 +28,19 @@ const env: NodeJS.ProcessEnv = {
   SESSION_COOKIE_INSECURE: "1",
   NEXT_PUBLIC_API_URL: "",
   NEXT_PUBLIC_USE_MOCKS: "true",
-  NEXT_PUBLIC_MUNICIPALITY_MOCKS: "true",
-  NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: "",
+  NEXT_PUBLIC_MUNICIPALITY_MOCKS: process.env.E2E_MUNICIPALITY_REAL === "1" ? "false" : "true",
+  NEXT_PUBLIC_GEOAPIFY_KEY: process.env.E2E_MAPS_LIVE === "1" ? process.env.NEXT_PUBLIC_GEOAPIFY_KEY : "",
   NEXT_TELEMETRY_DISABLED: "1",
+  DEEPL_API_KEY: "e2e-fake-key:fx",
+  DEEPL_API_URL: `${E2E.deeplUrl}/v2/translate`,
+  TRANSLATE_DAILY_CHARS: String(E2E.translateDailyChars),
+  SMTP_HOST: "127.0.0.1",
+  SMTP_PORT: String(E2E.smtpPort),
+  APP_URL: E2E.baseURL,
 };
 
 /** `process.execPath` instead of npx.cmd, which Node refuses to spawn without a shell on Windows. */
-const next = (...args: string[]) => spawn(process.execPath, [nextBin, ...args], { env, stdio: "inherit" });
+const next = (...args: string[]) => spawn(process.execPath, [nextBin, ...args, ...(args[0] === "build" && process.env.E2E_WEBPACK === "1" ? ["--webpack"] : [])], { env, stdio: "inherit" });
 
 /**
  * Prefer a mongod already installed on this computer (the download is several hundred MB).
@@ -63,6 +73,9 @@ async function main() {
     throw new Error(`Port ${E2E.mongoPort} is busy. Stop the process using it and run the tests again.`);
   }
 
+  const deepl = await startFakeDeepl(E2E.deeplPort);
+  const mail = await startFakeMail(E2E.smtpPort, E2E.mailHttpPort);
+
   if (process.env.E2E_SKIP_BUILD !== "1") {
     const code = await exited(next("build"));
     if (code !== 0) {
@@ -74,6 +87,8 @@ async function main() {
   const server = next("start", "-p", String(E2E.appPort));
   const stop = async () => {
     server.kill();
+    deepl.close();
+    mail.close();
     await mongo.stop();
     process.exit(0);
   };

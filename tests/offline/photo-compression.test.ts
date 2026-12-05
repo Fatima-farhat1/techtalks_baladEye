@@ -38,19 +38,19 @@ test("opaque PNG photos can be stored as a smaller JPEG with the correct MIME", 
   assert.equal(result.type, "image/jpeg"); assert.ok(result.data.length < input.length);
   assert.equal((await sharp(result.data).metadata()).format, "jpeg");
 });
-test("transparent PNGs retain their alpha channel", async () => {
+test("transparent PNGs are flattened onto white and re-encoded as JPEG", async () => {
   const input = await create(2400, 1800, 4).png({ compressionLevel: 0 }).toBuffer();
   const result = await compressPhoto(input, "image/png");
-  assert.equal(result.type, "image/png"); assert.ok(result.data.length < input.length);
+  assert.equal(result.type, "image/jpeg"); assert.ok(result.data.length < input.length);
   const { data, info } = await sharp(result.data).raw().toBuffer({ resolveWithObject: true });
-  assert.equal(info.width, 1600); assert.equal(info.height, 1200); assert.equal(info.channels, 4);
-  assert.ok(data[3] > 0 && data[3] < 255);
+  assert.equal(info.width, 1600); assert.equal(info.height, 1200); assert.equal(info.channels, 3);
+  assert.ok(data[0] > 120);
 });
-test("an already efficient tiny PNG never gets a larger stored file", async () => {
+test("even tiny PNGs are re-encoded to strip metadata", async () => {
   const input = await create(1, 1).png({ compressionLevel: 9 }).toBuffer();
   const result = await compressPhoto(input, "image/png");
-  assert.ok(result.data.length <= input.length);
-  if (result.type === "image/png") assert.deepEqual(result.data, input);
+  assert.equal(result.type, "image/jpeg");
+  assert.equal((await sharp(result.data).metadata()).exif, undefined);
 });
 test("EXIF rotation is applied before metadata is removed from re-encoded photos", async () => {
   const input = await create(3200, 2400).jpeg({ quality: 100 }).withMetadata({ orientation: 6 }).toBuffer();

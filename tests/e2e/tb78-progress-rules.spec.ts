@@ -4,7 +4,9 @@ import { Types } from "mongoose";
 import type { SessionUser } from "@/server/auth/session";
 import { planProgressUpdate, type ProgressUpdatePlan } from "@/server/domain/repair-progress";
 import type { ReportDoc } from "@/server/models/report";
-import { updateRepairProgress, type RepairProgressStore } from "@/server/services/repair-progress";
+import { updateRepairProgress as updateWithNotifications, type RepairProgressStore } from "@/server/services/repair-progress";
+
+const updateRepairProgress = (...args: Parameters<typeof updateWithNotifications>) => updateWithNotifications(args[0], args[1], args[2], args[3], async () => {});
 
 const at = new Date("2026-12-01T12:00:00Z");
 const user: SessionUser = { id: "staff-1", fullName: "Municipality Staff", email: "staff@test.invalid", role: "municipality", municipalityId: "m-beirut" };

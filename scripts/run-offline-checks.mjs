@@ -4,7 +4,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const result = spawnSync(process.execPath, ['--import', 'tsx', '--experimental-vm-modules', '--test', '--test-isolation=none',
+const isolation = Number(process.versions.node.split('.')[0]) >= 24 ? '--test-isolation=none' : '--experimental-test-isolation=none';
+const result = spawnSync(process.execPath, ['--import', 'tsx', '--experimental-vm-modules', '--test', isolation,
   'tests/offline/tb65-report-submission.test.mjs',
   'tests/offline/tb66-original-photo.test.mjs',
   'tests/offline/tb67-my-reports.test.mjs',

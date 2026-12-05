@@ -3,12 +3,13 @@ import { notFound } from "next/navigation";
 import { CATEGORY_META } from "@/features/reports/constants";
 import { CategoryIcon, Icon } from "@/features/reports/components/Icon";
 import { ReportImage } from "@/features/reports/components/ReportImage";
-import { formatDate, reportTitle } from "@/features/reports/lib/format";
+import { reportTitle } from "@/features/reports/lib/format";
 import { EvidenceDecisionButtons, btn } from "@/features/admin/components/ActionButtons";
 import { AdminStatusPill } from "@/features/admin/components/AdminStatusPill";
-import { RejectionNote, card, formatDateTime } from "@/features/admin/components/ui";
+import { RejectionNote, card, } from "@/features/admin/components/ui";
 import { getAdminReport } from "@/features/admin/data/admin.service";
 import { EvidencePill } from "@/features/admin/components/EvidencePill";
+import { T, Trans, LocalDate } from "@/lib/i18n/T";
 
 /** TB-35: original vs after-repair photos, municipality comment, verify actions and result. */
 export default async function EvidenceDetailPage({ params }: PageProps<"/admin/evidence/[id]">) {
@@ -18,11 +19,11 @@ export default async function EvidenceDetailPage({ params }: PageProps<"/admin/e
   const ev = r.evidence;
   const title = reportTitle(r);
 
-  const checks: { ok: boolean; text: string }[] = [
+  const checks: { ok: boolean; text: string; m?: number }[] = [
     // Municipal uploads may not include a location, so this check only shows when it is known.
     ...(ev.distanceFromPinM === undefined
       ? []
-      : [{ ok: ev.distanceFromPinM <= 25, text: `After-photo taken ${ev.distanceFromPinM} m from the report pin` }]),
+      : [{ ok: ev.distanceFromPinM <= 25, text: "After-photo taken {m} m from the report pin", m: ev.distanceFromPinM }]),
     { ok: new Date(ev.submittedAt) > new Date(r.submittedAt), text: "Photo sent after the report was submitted" },
     { ok: Boolean(r.assignment), text: "Sent by the assigned municipality" },
     { ok: ev.comment.trim().length > 20, text: "Municipality left a repair comment" },
@@ -32,7 +33,7 @@ export default async function EvidenceDetailPage({ params }: PageProps<"/admin/e
     <>
       <Link href="/admin/evidence" className="mb-4 inline-flex items-center gap-1.5 text-[14px] font-semibold hover:text-[color:var(--terra-ink)]">
         <Icon name="back" size={16} />
-        Back to completion requests
+        <T>{"Back to completion requests"}</T>
       </Link>
 
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -40,7 +41,7 @@ export default async function EvidenceDetailPage({ params }: PageProps<"/admin/e
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] font-semibold">
             <span className="flex items-center gap-1.5">
               <CategoryIcon category={r.category} size={15} />
-              {CATEGORY_META[r.category].label}
+              <T>{CATEGORY_META[r.category].label}</T>
             </span>
             <span className="font-mono font-normal text-[color:var(--muted)]">#{r.id.toUpperCase()}</span>
             <AdminStatusPill status={r.status} />
@@ -48,34 +49,34 @@ export default async function EvidenceDetailPage({ params }: PageProps<"/admin/e
           </p>
           <h2 className="mt-2 text-[clamp(24px,3vw,30px)] font-bold leading-tight tracking-[-.01em]">{title}</h2>
           <p className="mt-1 text-[13.5px] text-[color:var(--muted)]">
-            Completion request sent {formatDateTime(ev.submittedAt)} by {ev.submittedBy}
+            <Trans text="Completion request sent {date} by {name}" parts={{ date: <LocalDate iso={ev.submittedAt} kind="datetime" />, name: <T>{ev.submittedBy}</T> }} />
           </p>
         </div>
         <Link href={`/admin/reviews/${r.id}`} className={btn.outline}>
           <Icon name="list" size={15} />
-          Open report
+          <T>{"Open report"}</T>
         </Link>
       </div>
 
       <section className={`${card} mt-5 p-5`}>
-        <h3 className="text-[17px] font-bold">Evidence comparison</h3>
+        <h3 className="text-[17px] font-bold"><T>{"Evidence comparison"}</T></h3>
         <div className="mt-4 grid gap-4 min-[700px]:grid-cols-2">
           <figure className="m-0">
             <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--r-sm)] bg-[color:var(--sage)]">
               <ReportImage report={r} sizes="(min-width:700px) 50vw, 100vw" />
-              <span className="absolute left-3 top-3 rounded bg-black/65 px-2 py-1 text-[11.5px] font-bold tracking-wide text-white">BEFORE</span>
+              <span className="absolute left-3 top-3 rounded bg-black/65 px-2 py-1 text-[11.5px] font-bold tracking-wide text-white"><T>{"BEFORE"}</T></span>
             </div>
             <figcaption className="mt-2 text-[12.5px] text-[color:var(--muted)]">
-              {formatDate(r.submittedAt)} · original report photo
+              <LocalDate iso={r.submittedAt} /> · <T>{"original report photo"}</T>
             </figcaption>
           </figure>
           <figure className="m-0">
             <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--r-sm)] bg-[color:var(--sage)]">
               <ReportImage report={{ ...r, imageUrl: ev.afterPhotoUrl }} sizes="(min-width:700px) 50vw, 100vw" />
-              <span className="absolute left-3 top-3 rounded bg-[color:var(--green)] px-2 py-1 text-[11.5px] font-bold tracking-wide text-white">AFTER</span>
+              <span className="absolute left-3 top-3 rounded bg-[color:var(--green)] px-2 py-1 text-[11.5px] font-bold tracking-wide text-white"><T>{"AFTER"}</T></span>
             </div>
             <figcaption className="mt-2 text-[12.5px] text-[color:var(--muted)]">
-              {formatDateTime(ev.submittedAt)}
+              <LocalDate iso={ev.submittedAt} kind="datetime" />
               {ev.distanceFromPinM !== undefined && ` · ${ev.distanceFromPinM} m from report pin`}
             </figcaption>
           </figure>
@@ -83,15 +84,15 @@ export default async function EvidenceDetailPage({ params }: PageProps<"/admin/e
 
         <div className="mt-5 grid gap-5 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
           <div>
-            <h4 className="text-[14px] font-bold">Municipality repair comment</h4>
+            <h4 className="text-[14px] font-bold"><T>{"Municipality repair comment"}</T></h4>
             <p className="mt-2 rounded-[var(--r-sm)] bg-[color:var(--bg)] px-4 py-3 text-[14.5px] leading-relaxed text-[color:var(--neutral-ink)]">“{ev.comment}”</p>
-            <p className="mt-1.5 text-[12.5px] text-[color:var(--muted)]">— {ev.submittedBy}</p>
+            <p className="mt-1.5 text-[12.5px] text-[color:var(--muted)]">— <T>{ev.submittedBy}</T></p>
           </div>
           <ul className="grid content-start gap-2.5 text-[14px]">
             {checks.map((c) => (
               <li key={c.text} className="flex items-start gap-2.5">
                 <Icon name={c.ok ? "circlecheck" : "alert"} size={17} className={`mt-0.5 shrink-0 ${c.ok ? "text-[color:var(--green)]" : "text-[color:var(--amber)]"}`} />
-                {c.text}
+                <Trans text={c.text} parts={{ m: c.m }} />
               </li>
             ))}
           </ul>
@@ -100,19 +101,24 @@ export default async function EvidenceDetailPage({ params }: PageProps<"/admin/e
 
       <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <section className={`${card} p-5`}>
-          <h3 className="text-[17px] font-bold">{ev.status === "pending" ? "Decision" : "Verification result"}</h3>
+          <h3 className="text-[17px] font-bold">{ev.status === "pending" ? <T>{"Decision"}</T> : <T>{"Verification result"}</T>}</h3>
           {ev.status === "pending" ? (
             <>
               <p className="mb-4 mt-1 text-[13.5px] text-[color:var(--muted)]">
-                Approving marks the report <b>Resolved</b> and opens it for repair ratings. Rejecting needs a reason.
+                <Trans text="Approving marks the report {resolved} and opens it for repair ratings. Rejecting needs a reason." parts={{ resolved: <b><T>{"Resolved"}</T></b> }} />
               </p>
               <EvidenceDecisionButtons reportId={r.id} reportTitle={title} />
             </>
           ) : ev.status === "approved" ? (
             <p className="mt-3 flex items-start gap-2 rounded-[var(--r-sm)] bg-[color:var(--green-soft)] px-4 py-3 text-[14px] font-semibold text-[color:var(--green-ink)]">
               <Icon name="circlecheck" size={17} className="mt-0.5 shrink-0" />
-              Evidence approved
-              {ev.decision ? ` by ${ev.decision.by} on ${formatDateTime(ev.decision.at)}` : ""}. The report is Resolved.
+              <span>
+                {ev.decision ? (
+                  <Trans text="Evidence approved by {name} on {date}. The report is Resolved." parts={{ name: ev.decision.by, date: <LocalDate iso={ev.decision.at} kind="datetime" /> }} />
+                ) : (
+                  <T>{"Evidence approved. The report is Resolved."}</T>
+                )}
+              </span>
             </p>
           ) : (
             <div className="mt-3">
@@ -120,16 +126,15 @@ export default async function EvidenceDetailPage({ params }: PageProps<"/admin/e
                 title="Evidence rejected"
                 reason={ev.decision?.reason ?? "No reason recorded"}
                 message={ev.decision?.message}
-                meta={ev.decision ? `By ${ev.decision.by} · ${formatDateTime(ev.decision.at)}` : undefined}
+                meta={ev.decision ? <Trans text="By {name} · {date}" parts={{ name: ev.decision.by, date: <LocalDate iso={ev.decision.at} kind="datetime" /> }} /> : undefined}
               />
-              <p className="mt-2 text-[13px] text-[color:var(--muted)]">The report stays In Progress until new evidence is approved.</p>
+              <p className="mt-2 text-[13px] text-[color:var(--muted)]"><T>{"The report stays In Progress until new evidence is approved."}</T></p>
             </div>
           )}
         </section>
         <p className="flex items-start gap-2.5 rounded-[var(--r-sm)] bg-[color:var(--sage)] px-4 py-3 text-[13px] text-[color:var(--neutral-ink)]">
           <Icon name="info" size={16} className="mt-0.5 shrink-0" />
-          BaladEye moderators review reports and evidence. Their decisions are not official municipality verification and do not
-          guarantee that a repair will take place.
+          <T>{"BaladEye moderators review reports and evidence. Their decisions are not official municipality verification and do not guarantee that a repair will take place."}</T>
         </p>
       </div>
     </>

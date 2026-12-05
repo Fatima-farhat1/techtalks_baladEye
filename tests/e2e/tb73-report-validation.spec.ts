@@ -101,7 +101,8 @@ test("a pending report and its photo are private to the reporter and admins", as
 
   const photo = await reporter.get(photoUrl);
   expect(photo.status()).toBe(200);
-  expect(photo.headers()["content-type"]).toBe("image/png");
+  // Every stored photo is re-saved as JPEG without metadata (photo-processing spec).
+  expect(photo.headers()["content-type"]).toBe("image/jpeg");
   expect(photo.headers()["cache-control"]).toContain("private");
 
   const other = await apiAs(playwright, "other@e2e.test");

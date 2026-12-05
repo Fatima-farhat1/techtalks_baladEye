@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
-import { APIProvider, useApiLoadingStatus } from "@vis.gl/react-google-maps";
+import { GEOAPIFY_KEY } from "@/components/maps/MapCanvas";
 import {
   DEFAULT_FILTERS,
   filterReports,
@@ -17,55 +17,46 @@ import { Icon } from "./Icon";
 import { MapUnavailable, type MapUnavailableReason } from "./MapStates";
 import { ReportCard } from "./ReportCard";
 import { ReportFilters, type ViewMode } from "./ReportFilters";
+import { ReportLinkContext } from "./ReportPreview";
 import { ReportList } from "./ReportList";
 import { ReportsMap, type MapSelection } from "./ReportsMap";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { T } from "@/lib/i18n/T";
 
 type MapStatus = "loading" | "ready" | MapUnavailableReason;
 
 /**
  * Public "Explore Reports" experience.
  * Owns the filter + selection state so the map and the list stay in sync.
+ * `detailsBase` is where "View Details" links go (public: /explore,
+ * admin console: /admin/reviews).
  */
 export function ExploreReports({
   reports,
   initialSelectedId,
+  detailsBase = "/explore",
 }: {
   reports: PublicReport[];
   initialSelectedId?: string;
+  detailsBase?: string;
 }) {
-  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
-
-  if (!apiKey) {
-    return (
-      <ExploreReportsView
-        reports={reports}
-        initialSelectedId={initialSelectedId}
-        mapStatus="missing-key"
-      />
-    );
-  }
-  return (
-    <APIProvider apiKey={apiKey} language="en" region="LB">
-      <WithMapStatus reports={reports} initialSelectedId={initialSelectedId} />
-    </APIProvider>
+  const apiKey = GEOAPIFY_KEY;
+  const hrefFor = useMemo(
+    () => (id: string) => `${detailsBase}/${encodeURIComponent(id)}`,
+    [detailsBase],
   );
-}
 
-/** Translates the Maps script status into our MapStatus. Must be under <APIProvider>. */
-function WithMapStatus(props: {
-  reports: PublicReport[];
-  initialSelectedId?: string;
-}) {
-  const status = useApiLoadingStatus();
-  const mapStatus: MapStatus =
-    status === "LOADED"
-      ? "ready"
-      : status === "FAILED"
-        ? "load-failed"
-        : status === "AUTH_FAILURE"
-          ? "auth-failed"
-          : "loading";
-  return <ExploreReportsView {...props} mapStatus={mapStatus} />;
+  const content = !apiKey ? (
+    <ExploreReportsView
+      reports={reports}
+      initialSelectedId={initialSelectedId}
+      mapStatus="missing-key"
+    />
+  ) : (
+    <ExploreReportsView reports={reports} initialSelectedId={initialSelectedId} mapStatus="ready" />
+  );
+
+  return <ReportLinkContext.Provider value={hrefFor}>{content}</ReportLinkContext.Provider>;
 }
 
 const PAGE_SIZE = 9;
@@ -79,6 +70,7 @@ function ExploreReportsView({
   initialSelectedId?: string;
   mapStatus: MapStatus;
 }) {
+  const { t } = useLanguage();
   const [filters, setFiltersState] = useState<Filters>(DEFAULT_FILTERS);
   const [view, setView] = useState<ViewMode>("map");
   const [sort, setSort] = useState<SortOrder>("newest");
@@ -134,13 +126,13 @@ function ExploreReportsView({
   // Active-filter chips (list view)
   const chips: { label: string; clear: () => void }[] = [];
   if (filters.q.trim())
-    chips.push({ label: `Search: ${filters.q.trim()}`, clear: () => setFilters({ ...filters, q: "" }) });
+    chips.push({ label: `${t("Search:")} ${filters.q.trim()}`, clear: () => setFilters({ ...filters, q: "" }) });
   if (filters.category !== "all")
-    chips.push({ label: `Category: ${CATEGORY_META[filters.category].label}`, clear: () => setFilters({ ...filters, category: "all" }) });
+    chips.push({ label: `${t("Category:")} ${t(CATEGORY_META[filters.category].label)}`, clear: () => setFilters({ ...filters, category: "all" }) });
   if (filters.status !== "all")
-    chips.push({ label: `Status: ${STATUS_META[filters.status].label}`, clear: () => setFilters({ ...filters, status: "all" }) });
+    chips.push({ label: `${t("Status:")} ${t(STATUS_META[filters.status].label)}`, clear: () => setFilters({ ...filters, status: "all" }) });
   if (filters.city !== "all")
-    chips.push({ label: `Location: ${filters.city}`, clear: () => setFilters({ ...filters, city: "all" }) });
+    chips.push({ label: `${t("Location:")} ${t(filters.city)}`, clear: () => setFilters({ ...filters, city: "all" }) });
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -148,7 +140,7 @@ function ExploreReportsView({
 
   return (
     <>
-      <h1 className="sr-only">Explore Reports</h1>
+      <h1 className="sr-only"><T>{"Explore Reports"}</T></h1>
       <ReportFilters
         filters={filters}
         onChange={setFilters}
@@ -197,13 +189,13 @@ function ExploreReportsView({
         <div className="mx-auto w-full max-w-[1100px] px-4 pb-16 pt-6 sm:px-6">
           {chips.length > 0 && (
             <div className="mb-5 flex flex-wrap items-center gap-2 text-[13px] text-[color:var(--muted)]">
-              <span>Active filters:</span>
+              <span><T>{"Active filters:"}</T></span>
               {chips.map((c) => (
                 <button
                   key={c.label}
                   type="button"
                   onClick={c.clear}
-                  aria-label={`Remove filter ${c.label}`}
+                  aria-label={`${t("Remove filter")} ${c.label}`}
                   className="inline-flex items-center gap-1.5 rounded-full border border-[color:var(--line)] bg-[color:var(--surface)] px-3 py-1 font-medium text-[color:var(--ink)] hover:border-[color:var(--ink)]"
                 >
                   {c.label}
@@ -215,7 +207,7 @@ function ExploreReportsView({
                 onClick={clearFilters}
                 className="ml-1 font-semibold text-[color:var(--info)] hover:underline"
               >
-                Clear Filters
+                <T>{"Clear Filters"}</T>
               </button>
             </div>
           )}
@@ -226,14 +218,14 @@ function ExploreReportsView({
               {isFiltered ? " match" : ""}
             </h2>
             <label className="flex items-center gap-2 rounded-[var(--r-sm)] border border-[color:var(--line)] bg-[color:var(--surface)] px-3 py-1.5 text-[14px] font-semibold">
-              <span>Sort:</span>
+              <span><T>{"Sort:"}</T></span>
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value as SortOrder)}
                 className="cursor-pointer bg-transparent outline-0"
               >
-                <option value="newest">Newest first</option>
-                <option value="oldest">Oldest first</option>
+                <option value="newest"><T>{"Newest first"}</T></option>
+                <option value="oldest"><T>{"Oldest first"}</T></option>
               </select>
             </label>
           </div>
@@ -242,11 +234,11 @@ function ExploreReportsView({
             <div className="grid place-items-center rounded-[var(--r)] border border-dashed border-[color:var(--line)] bg-[color:var(--surface)] px-5 py-16 text-center text-[color:var(--muted)]">
               <div>
                 <b className="mb-1.5 block text-[17px] text-[color:var(--ink)]">
-                  {reports.length === 0 ? "No public reports yet" : "No reports match"}
+                  {reports.length === 0 ? t("No public reports yet") : t("No reports match")}
                 </b>
                 {reports.length === 0
-                  ? "Reports appear here once they have been approved."
-                  : "Try another category, status or location."}
+                  ? t("Reports appear here once they have been approved.")
+                  : t("Try another category, status or location.")}
                 {isFiltered && (
                   <div className="mt-4">
                     <button
@@ -254,7 +246,7 @@ function ExploreReportsView({
                       onClick={clearFilters}
                       className="rounded-[var(--r-sm)] border border-[color:var(--line)] px-4 py-2 text-[14px] font-semibold text-[color:var(--ink)] hover:border-[color:var(--ink)]"
                     >
-                      Clear Filters
+                      <T>{"Clear Filters"}</T>
                     </button>
                   </div>
                 )}
@@ -269,10 +261,10 @@ function ExploreReportsView({
           )}
 
           {totalPages > 1 && (
-            <nav aria-label="Pagination" className="mt-8 flex items-center justify-center gap-2">
+            <nav aria-label={t("Pagination")} className="mt-8 flex items-center justify-center gap-2">
               <button
                 type="button"
-                aria-label="Previous page"
+                aria-label={t("Previous page")}
                 disabled={currentPage === 1}
                 onClick={() => setPage(currentPage - 1)}
                 className="grid size-9 place-items-center rounded-[var(--r-sm)] border border-[color:var(--line)] bg-[color:var(--surface)] disabled:opacity-40"
@@ -296,7 +288,7 @@ function ExploreReportsView({
               ))}
               <button
                 type="button"
-                aria-label="Next page"
+                aria-label={t("Next page")}
                 disabled={currentPage === totalPages}
                 onClick={() => setPage(currentPage + 1)}
                 className="grid size-9 place-items-center rounded-[var(--r-sm)] border border-[color:var(--line)] bg-[color:var(--surface)] disabled:opacity-40"

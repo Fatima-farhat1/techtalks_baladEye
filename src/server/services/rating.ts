@@ -1,3 +1,5 @@
+import type { SessionUser } from "../auth/session";
+import { isPublicReport } from "../domain/access";
 import { checkRatingEligibility } from "../domain/rating-eligibility";
 import { HttpError } from "../http";
 import { ReportModel, type ReportRating } from "../models/report";
@@ -43,4 +45,21 @@ export async function rateRepair(code: string, userId: string, input: RatingInpu
     throw new HttpError(409, eligibility.eligible ? "Please try again." : eligibility.reason);
   }
   return { rating: toClientRating(rating) };
+}
+
+/**
+ * The public summary main's RatingPanel shows on a resolved report. Only the reporter can
+ * rate, so there is at most one rating; it is shown without who wrote it.
+ */
+export async function getRatingSummary(code: string, viewer: SessionUser | null) {
+  const report = await findReport(code);
+  if (!report || !isPublicReport(report)) throw new HttpError(404, "We couldn't find this report.");
+  const rating = report.rating;
+  const shown = rating && { stars: rating.stars, comment: rating.comment, at: rating.at.toISOString() };
+  return {
+    average: rating?.stars ?? 0,
+    count: rating ? 1 : 0,
+    mine: shown && viewer?.id === report.reporter.id ? shown : null,
+    recent: shown?.comment ? [shown] : [],
+  };
 }

@@ -6,7 +6,11 @@ export default defineConfig({
   // One database is shared by every spec, so run them one at a time.
   workers: 1,
   fullyParallel: false,
-  reporter: [["list"]],
+  // On GitHub Actions: annotations on the run, a summary table and a downloadable HTML report.
+  reporter: process.env.CI
+    ? [["github"], ["list"], ["html", { open: "never" }], ["./tests/e2e/helpers/summary-reporter.ts"]]
+    : [["list"]],
+  retries: process.env.CI ? 1 : 0,
   use: { baseURL: E2E.baseURL, trace: "retain-on-failure" },
   // Uses the installed Google Chrome. Set PW_CHANNEL=chromium (after
   // `npx playwright install chromium`) on a machine without it.

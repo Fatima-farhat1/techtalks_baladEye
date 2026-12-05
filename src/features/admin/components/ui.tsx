@@ -1,19 +1,9 @@
 import Link from "next/link";
 import { Icon } from "@/features/reports/components/Icon";
+import { LocalDate, Note, T, Trans } from "@/lib/i18n/T";
 
 export const card = "rounded-[var(--r)] border border-[color:var(--line)] bg-[color:var(--surface)]";
 
-/** Beirut-time date + time, same on server and client. */
-export function formatDateTime(iso: string) {
-  return new Date(iso).toLocaleString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Asia/Beirut",
-  });
-}
 
 export function PageHeading({
   title,
@@ -21,14 +11,15 @@ export function PageHeading({
   right,
 }: {
   title: string;
-  description?: string;
+  /** A string is translated here; pass <Trans> for text with numbers in it. */
+  description?: React.ReactNode;
   right?: React.ReactNode;
 }) {
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h2 className="text-[26px] font-bold leading-tight tracking-[-.01em]">{title}</h2>
-        {description && <p className="mt-1 max-w-[60ch] text-[14.5px] text-[color:var(--muted)]">{description}</p>}
+        <h2 className="text-[26px] font-bold leading-tight tracking-[-.01em]"><T>{title}</T></h2>
+        {description && <p className="mt-1 max-w-[60ch] text-[14.5px] text-[color:var(--muted)]">{typeof description === "string" ? <T>{description}</T> : description}</p>}
       </div>
       {right}
     </div>
@@ -59,7 +50,7 @@ export function Tabs({
               on ? "border-[color:var(--terra)] text-[color:var(--ink)]" : "border-transparent text-[color:var(--muted)] hover:text-[color:var(--ink)]"
             }`}
           >
-            {t.label}
+            <T>{t.label}</T>
             <span className="rounded-full bg-[color:var(--sage)] px-2 py-0.5 text-[12px] font-bold text-[color:var(--neutral-ink)]">
               {t.count}
             </span>
@@ -77,8 +68,8 @@ export function EmptyState({ title, text }: { title: string; text: string }) {
         <span className="mx-auto mb-3 grid size-12 place-items-center rounded-full bg-[color:var(--green-soft)] text-[color:var(--green)]">
           <Icon name="circlecheck" size={24} />
         </span>
-        <b className="block text-[17px]">{title}</b>
-        <p className="mt-1 text-[14px] text-[color:var(--muted)]">{text}</p>
+        <b className="block text-[17px]"><T>{title}</T></b>
+        <p className="mt-1 text-[14px] text-[color:var(--muted)]"><T>{text}</T></p>
       </div>
     </div>
   );
@@ -110,9 +101,9 @@ export function Timeline({
           </span>
           <div className="min-w-0 text-[13.5px]">
             <p>
-              <b>{h.label}</b> <span className="text-[color:var(--muted)]">{formatDateTime(h.at)}</span>
+              <b><T>{h.label}</T></b> <span className="text-[color:var(--muted)]"><LocalDate iso={h.at} kind="datetime" /></span>
             </p>
-            {h.note && <p className="text-[color:var(--muted)]">{h.note}</p>}
+            {h.note && <p className="text-[color:var(--muted)]"><Note>{h.note}</Note></p>}
           </div>
         </li>
       ))}
@@ -128,14 +119,14 @@ export function RejectionNote({
 }: {
   title: string;
   reason: string;
-  message?: string;
-  meta?: string;
+  message?: React.ReactNode;
+  meta?: React.ReactNode;
 }) {
   return (
     <div className="rounded-[var(--r-sm)] border border-[#EFC3BF] bg-[color:var(--red-soft)] px-4 py-3 text-[14px]">
       <p className="flex items-center gap-2 font-bold text-[color:var(--red)]">
         <Icon name="x" size={15} />
-        {title}: {reason}
+        <T>{title}</T>: <T>{reason}</T>
       </p>
       {message && <p className="mt-1 text-[color:var(--neutral-ink)]">{message}</p>}
       {meta && <p className="mt-1 text-[12.5px] text-[color:var(--muted)]">{meta}</p>}

@@ -48,3 +48,13 @@ export async function readJson(request: Request): Promise<unknown> {
     throw new HttpError(400, "Invalid request body.");
   }
 }
+
+/**
+ * The caller's IP, for rate limits only: the first x-forwarded-for hop, which Vercel sets.
+ * Takes a request, or the headers() of a server action.
+ */
+export function clientIp(source: Request | Pick<Headers, "get">): string {
+  // Next's headers() object is a proxy that answers `in` checks oddly, so test for Request itself.
+  const headers = source instanceof Request ? source.headers : source;
+  return headers.get("x-forwarded-for")?.split(",")[0]?.trim() || headers.get("x-real-ip") || "unknown";
+}

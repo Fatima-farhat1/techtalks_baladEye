@@ -6,6 +6,8 @@ import { assignMunicipalityAction } from "../actions";
 import type { Municipality } from "../types";
 import { btn } from "./ActionButtons";
 import { useToast } from "./Toast";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { T, Tx } from "@/lib/i18n/T";
 
 /** Municipality picker + Assign button for one approved report (TB-34). */
 export function AssignControl({
@@ -17,6 +19,7 @@ export function AssignControl({
   municipalities: Municipality[];
   suggestedId: string;
 }) {
+  const { t } = useLanguage();
   const toast = useToast();
   const [value, setValue] = useState(suggestedId);
   const [touched, setTouched] = useState(false);
@@ -42,7 +45,7 @@ export function AssignControl({
     <div>
       <div className="flex flex-wrap items-center gap-2.5">
         <label className="relative">
-          <span className="sr-only">Municipality</span>
+          <span className="sr-only"><T>{"Municipality"}</T></span>
           <select
             value={value}
             onChange={(e) => setValue(e.target.value)}
@@ -52,10 +55,10 @@ export function AssignControl({
               missing ? "border-[color:var(--red)]" : "border-[color:var(--line)]"
             }`}
           >
-            <option value="">Select municipality</option>
+            <option value=""><T>{"Select municipality"}</T></option>
             {municipalities.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.name}
+                {t(m.name)}
               </option>
             ))}
           </select>
@@ -67,13 +70,13 @@ export function AssignControl({
           ) : (
             <Icon name="building" size={15} />
           )}
-          {pending ? "Assigning…" : "Assign"}
+          {pending ? t("Assigning…") : t("Assign")}
         </button>
       </div>
-      {missing && <p className="mt-1.5 text-[13px] font-medium text-[color:var(--red)]">Choose a municipality first.</p>}
+      {missing && <p className="mt-1.5 text-[13px] font-medium text-[color:var(--red)]"><T>{"Choose a municipality first."}</T></p>}
       {error && !missing && (
         <p role="alert" className="mt-1.5 text-[13px] font-medium text-[color:var(--red)]">
-          {error}
+          <Tx>{error}</Tx>
         </p>
       )}
     </div>

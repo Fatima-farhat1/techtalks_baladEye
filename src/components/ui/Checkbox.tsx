@@ -3,6 +3,7 @@
 import { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Tx } from "@/lib/i18n/T";
 
 interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type"> {
   label: ReactNode;
@@ -27,12 +28,12 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
           className={cn("size-[18px] shrink-0 cursor-pointer rounded accent-ink", error && "outline outline-2 outline-status-rejected")}
           {...props}
         />
-        <span>{label}</span>
+        <span><Tx>{label}</Tx></span>
       </label>
       {error && (
         <p id={`${inputId}-error`} role="alert" className="mt-1.5 flex items-center gap-1.5 text-small text-status-rejected">
           <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
-          {error}
+          <Tx>{error}</Tx>
         </p>
       )}
     </div>

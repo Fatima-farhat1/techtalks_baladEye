@@ -2,6 +2,7 @@
 export default function Loading() {
   const bar = "animate-pulse rounded-[var(--r-sm)] bg-[color:var(--sage)] motion-reduce:animate-none";
   return (
+    // i18n-ignore: shown for a moment while the server renders; an aria-label must be a plain string here.
     <div role="status" aria-label="Loading reports">
       <div className="border-b border-[color:var(--line)] bg-[color:var(--surface)]">
         <div className="mx-auto flex max-w-[1280px] gap-3 px-4 py-3 sm:px-6">

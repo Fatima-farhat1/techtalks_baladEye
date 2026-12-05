@@ -1,6 +1,7 @@
 import { dbConnect } from "@/server/db";
 import type { ReportDoc } from "@/server/models/report";
 import { findReport, listPublicReports } from "@/server/services/reports";
+import { withoutCity } from "@/server/domain/address";
 import {
   PUBLIC_REPORT_STATUSES,
   type PublicReport,
@@ -14,12 +15,6 @@ import {
  *
  * The visibility filter + the field allow-list below stay as defence in depth.
  */
-
-/** "Bliss Street, Hamra, Beirut" -> "Bliss Street, Hamra" (the city is shown next to it). */
-function withoutCity(address: string, city: string) {
-  const suffix = `, ${city}`;
-  return address.endsWith(suffix) ? address.slice(0, -suffix.length) : address;
-}
 
 function toRecord(report: ReportDoc): ReportRecord {
   return {

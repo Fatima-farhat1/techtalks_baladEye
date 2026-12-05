@@ -1,14 +1,17 @@
 "use client";
 
+import { TranslatedText } from "@/components/reports/TranslatedText";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import Link from "next/link";
 import { LocateFixed, MapPin, Minus, Plus, X } from "lucide-react";
 import { ReportThumb } from "@/components/reports/ReportThumb";
 import { buttonStyles, StatusBadge } from "@/components/ui";
 import { CATEGORY_META, PUBLIC_STATUSES, STATUS_META } from "@/lib/constants";
-import { formatDate } from "@/lib/format";
+import { } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Report } from "@/types";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { T, LocalDate } from "@/lib/i18n/T";
 
 /**
  * PLACEHOLDER map that plots every report at its latitude/longitude (drag to pan, +/- to zoom).
@@ -39,6 +42,7 @@ function fit(reports: Report[], aspect: number): View {
 }
 
 export function ReportsMap({ reports, selectedId = null, onSelect, compact = false, className }: ReportsMapProps) {
+  const { t } = useLanguage();
   const ref = useRef<HTMLDivElement>(null);
   const justDragged = useRef(false);
   const [size, setSize] = useState({ w: 800, h: 520 });
@@ -107,7 +111,7 @@ export function ReportsMap({ reports, selectedId = null, onSelect, compact = fal
 
   return (
     <div
-      ref={ref} role="group" aria-label="Map of public reports"
+      ref={ref} role="group" aria-label={t("Map of public reports")}
       onPointerDown={onPointerDown}
       onClick={() => { if (justDragged.current) return; onSelect?.(null); }}
       className={cn("relative select-none overflow-hidden rounded-xl bg-[#EDEAE3]", !compact && "cursor-grab touch-none", className)}
@@ -150,11 +154,11 @@ export function ReportsMap({ reports, selectedId = null, onSelect, compact = fal
             ))}
           </div>
           <div className="absolute bottom-3 right-3 flex flex-col overflow-hidden rounded-lg bg-white shadow" onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
-            <button type="button" aria-label="Show all reports" onClick={() => setView(fit(reports, aspect))} className="p-2.5 hover:bg-paper"><LocateFixed className="size-4" aria-hidden /></button>
-            <button type="button" aria-label="Zoom in" onClick={() => zoom(0.5)} className="border-t border-line p-2.5 hover:bg-paper"><Plus className="size-4" aria-hidden /></button>
-            <button type="button" aria-label="Zoom out" onClick={() => zoom(2)} className="border-t border-line p-2.5 hover:bg-paper"><Minus className="size-4" aria-hidden /></button>
+            <button type="button" aria-label={t("Show all reports")} onClick={() => setView(fit(reports, aspect))} className="p-2.5 hover:bg-paper"><LocateFixed className="size-4" aria-hidden /></button>
+            <button type="button" aria-label={t("Zoom in")} onClick={() => zoom(0.5)} className="border-t border-line p-2.5 hover:bg-paper"><Plus className="size-4" aria-hidden /></button>
+            <button type="button" aria-label={t("Zoom out")} onClick={() => zoom(2)} className="border-t border-line p-2.5 hover:bg-paper"><Minus className="size-4" aria-hidden /></button>
           </div>
-          <span className="absolute right-3 top-3 rounded bg-white/80 px-2 py-0.5 text-[11px] text-muted">Map preview</span>
+          <span className="absolute right-3 top-3 rounded bg-white/80 px-2 py-0.5 text-[11px] text-muted"><T>{"Map preview"}</T></span>
         </>
       )}
 
@@ -164,16 +168,16 @@ export function ReportsMap({ reports, selectedId = null, onSelect, compact = fal
           onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}
         >
           <ReportThumb report={selected} className="h-32 w-full rounded-none" />
-          <button type="button" aria-label="Close preview" onClick={() => onSelect?.(null)} className="absolute right-2 top-2 rounded-full bg-white p-1.5 shadow"><X className="size-4" aria-hidden /></button>
+          <button type="button" aria-label={t("Close preview")} onClick={() => onSelect?.(null)} className="absolute right-2 top-2 rounded-full bg-white p-1.5 shadow"><X className="size-4" aria-hidden /></button>
           <div className="p-4">
             <div className="flex items-center justify-between gap-2 text-small">
-              <span className="font-semibold">{CATEGORY_META[selected.category].label}</span>
+              <span className="font-semibold">{t(CATEGORY_META[selected.category].label)}</span>
               <StatusBadge status={selected.status} />
             </div>
             <p className="mt-1.5 font-bold">{selected.title}</p>
-            <p className="mt-1 flex items-center gap-1 text-small font-normal text-muted"><MapPin className="size-3.5 shrink-0" aria-hidden />{selected.address} · {formatDate(selected.submittedAt)}</p>
+            <p className="mt-1 flex items-center gap-1 text-small font-normal text-muted"><MapPin className="size-3.5 shrink-0" aria-hidden /><TranslatedText reportId={selected.id} field="address">{selected.address}</TranslatedText> · <LocalDate iso={selected.submittedAt} /></p>
             <p className="mt-2 line-clamp-2 text-sm font-normal text-muted">{selected.description}</p>
-            <Link href={`/explore/${selected.id}`} className={buttonStyles({ variant: "secondary", fullWidth: true, className: "mt-3" })}>View Details</Link>
+            <Link href={`/explore/${selected.id}`} className={buttonStyles({ variant: "secondary", fullWidth: true, className: "mt-3" })}><T>{"View Details"}</T></Link>
           </div>
         </div>
       )}

@@ -14,7 +14,7 @@ const H = 50;
 const TIP = { x: 18, y: 46 };
 const SELECTED_SCALE = 1.3;
 
-function pinSvg(
+export function pinSvg(
   category: ReportCategory,
   status: PublicReportStatus,
   selected: boolean,

@@ -5,6 +5,7 @@ import { nextReportCode } from "../domain/codes";
 import { cityFromCoordinates } from "../domain/geo";
 import { historyEntry } from "../domain/history";
 import { ReportModel, type ReportDoc } from "../models/report";
+import { notifyNewReport } from "./notifications";
 import { deletePhoto, savePhoto, type PhotoType } from "../storage/photos";
 import type { ReportFields } from "../validation/report";
 
@@ -36,7 +37,9 @@ export async function createReport(
         }),
       ],
     });
-    return report.toObject();
+    const saved = report.toObject();
+    await notifyNewReport(saved);
+    return saved;
   } catch (error) {
     // A failed acknowledgement may follow a committed report write.
     try {
@@ -49,6 +52,7 @@ export async function createReport(
 }
 
 export const findReport = (code: string) => ReportModel.findOne({ code }).lean<ReportDoc>();
+export const findReports = (codes: string[]) => ReportModel.find({ code: { $in: codes } }).lean<ReportDoc[]>();
 
 export interface ReportFilter {
   /** Resident-facing statuses: `waiting_confirmation` is "in progress with evidence pending". */

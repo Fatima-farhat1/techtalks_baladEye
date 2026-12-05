@@ -22,6 +22,10 @@ const context = vm.createContext({ Response, FormData, File, Buffer,
   },
 });
 const stubs = new Map([
+  // Notification delivery, abuse limits and inbox counts are infrastructure; browser/API specs cover them.
+  [path.resolve(root, 'src/server/services/notifications.ts'), { notifyNewReport: async () => {}, notifyReporter: async () => {}, notifyStaff: async () => {} }],
+  [path.resolve(root, 'src/server/services/rate-limit.ts'), { enforceLimit: async () => {}, consume: async () => true, DAY: 86400000 }],
+  [path.resolve(root, 'src/server/services/messages.ts'), { countOpenMessages: async () => 0 }],
   [absolute('src/lib/session.ts'), { clearSession: () => { loggedOut++; } }],
   [absolute('src/lib/api/reports.ts'), { store: [], find: () => { throw new Error('Sample lookup must not run.'); }, byNewest: () => 0 }],
 ]);

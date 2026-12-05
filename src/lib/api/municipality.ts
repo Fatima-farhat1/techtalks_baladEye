@@ -12,7 +12,7 @@ import { byNewest, find, store } from "./reports";
  */
 
 // Sample data until the municipality APIs exist (TB-77, TB-78, TB-82). Then set this to "false".
-const USE_SAMPLE_DATA = process.env.NEXT_PUBLIC_MUNICIPALITY_MOCKS !== "false";
+export const USE_SAMPLE_DATA = process.env.NEXT_PUBLIC_MUNICIPALITY_MOCKS === "true";
 
 export async function getAssignedReport(id: string): Promise<Report> {
   if (!USE_SAMPLE_DATA) return apiFetch(`/reports/${id}`);

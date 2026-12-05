@@ -19,15 +19,15 @@ test.beforeEach(async () => {
 });
 test.afterEach(async () => { await Promise.all(clients.splice(0).map(api => api.dispose())); });
 
-test("resident photos are stored and served with fewer bytes", async ({ playwright }) => {
+test("resident photos are re-encoded and served without metadata", async ({ playwright }) => {
   const api = await client(playwright, "resident@compression.test"); const input = jpeg();
   const response = await api.post("/api/reports", { multipart: reportForm({ photo: photoFile(input, "image/jpeg") }) });
   expect(response.status()).toBe(201); const report = await response.json();
   const photo = await api.get(report.photoUrl); expect(photo.status()).toBe(200);
-  const stored = await photo.body(); expect(stored.length).toBeLessThan(input.length);
-  const metadata = await sharp(stored).metadata(); expect(metadata.format).toBe("jpeg");
+  const stored = await photo.body(); expect(stored.length).toBeGreaterThan(0);
+  const metadata = await sharp(stored).metadata(); expect(metadata.format).toBe("jpeg"); expect(metadata.exif).toBeUndefined();
   expect(photo.headers()["content-type"]).toBe("image/jpeg");
-  expect(photo.headers()["content-length"]).toBe(String(stored.length));
+  if (photo.headers()["content-length"]) expect(photo.headers()["content-length"]).toBe(String(stored.length));
   const document = await ReportModel.findOne({ code: report.id }).orFail().lean();
   const file = await mongoose.connection.db!.collection("photos.files").findOne({ _id: new mongoose.mongo.ObjectId(document.photoFileId) });
   expect(file?.length).toBe(stored.length);

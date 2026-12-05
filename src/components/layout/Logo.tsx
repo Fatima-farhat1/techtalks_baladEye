@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 export function LogoMark({ className, onDark }: { className?: string; onDark?: boolean }) {
   return (
@@ -21,16 +24,18 @@ interface LogoProps {
 }
 
 export function Logo({ href = "/", onDark, showSubtitle = true, className }: LogoProps) {
+  const { t } = useLanguage();
   return (
-    <Link href={href} className={cn("inline-flex items-center gap-2.5", className)} aria-label="BaladEye home">
+    <Link href={href} className={cn("inline-flex items-center gap-2.5", className)} aria-label={t("BaladEye home")}>
       <LogoMark onDark={onDark} />
       <span className="flex flex-col leading-none">
         <span className={cn("text-xl font-bold", onDark ? "text-white" : "text-ink")}>
+          {/* i18n-ignore: the brand name stays as it is */}
           Balad<span className="text-cone">Eye</span>
         </span>
         {showSubtitle && (
           <span className={cn("mt-1 text-[11px] font-medium", onDark ? "text-white/60" : "text-muted")}>
-            <span lang="ar" className="font-arabic">عين البلد</span> · Lebanon
+            <span lang="ar" className="font-arabic">عين البلد</span> · {t("Lebanon")}
           </span>
         )}
       </span>

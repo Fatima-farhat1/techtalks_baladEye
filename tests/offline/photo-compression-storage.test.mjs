@@ -71,11 +71,11 @@ test('opaque PNG conversion stores a matching JPEG filename and MIME', async () 
   assert.equal(files.get(id).filename, 'photo.jpg'); assert.equal(files.get(id).metadata.contentType, 'image/jpeg');
   assert.equal((await sharp(chunks.get(id)).metadata()).format, 'jpeg');
 });
-test('transparent photos retain PNG storage metadata and alpha', async () => {
+test('transparent photos are flattened and stored without metadata', async () => {
   const input = await sharp({ create: { width: 200, height: 200, channels: 4, background: '#ff000066' } }).png({ compressionLevel: 0 }).toBuffer();
   const id = await app.savePhoto(input, 'image/png');
-  assert.equal(files.get(id).filename, 'photo.png'); assert.equal(files.get(id).metadata.contentType, 'image/png');
-  assert.equal((await sharp(chunks.get(id)).metadata()).hasAlpha, true);
+  assert.equal(files.get(id).filename, 'photo.jpg'); assert.equal(files.get(id).metadata.contentType, 'image/jpeg');
+  assert.equal((await sharp(chunks.get(id)).metadata()).hasAlpha, false);
 });
 test('stored compressed bytes can be streamed back without a second transformation', async () => {
   const id = await app.savePhoto(jpeg, 'image/jpeg'); const photo = await app.openPhoto(id);

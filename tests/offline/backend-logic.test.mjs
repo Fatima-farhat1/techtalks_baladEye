@@ -60,6 +60,10 @@ const model = {
 };
 const absolute = relative => path.resolve(root, relative);
 const stubs = new Map([
+  // Notification delivery, abuse limits and inbox counts are infrastructure; browser/API specs cover them.
+  [path.resolve(root, 'src/server/services/notifications.ts'), { notifyNewReport: async () => {}, notifyReporter: async () => {}, notifyStaff: async () => {} }],
+  [path.resolve(root, 'src/server/services/rate-limit.ts'), { enforceLimit: async () => {}, consume: async () => true, DAY: 86400000 }],
+  [path.resolve(root, 'src/server/services/messages.ts'), { countOpenMessages: async () => 0 }],
   ['node:crypto', crypto],
   ['mongoose', { isValidObjectId: value => /^[a-f0-9]{24}$/.test(value) }],
   ['next/headers', { cookies: async () => ({ get: () => cookie ? { value: cookie } : undefined }) }],

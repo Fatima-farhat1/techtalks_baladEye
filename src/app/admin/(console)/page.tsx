@@ -1,7 +1,8 @@
+import { TranslatedText } from "@/components/reports/TranslatedText";
 import Link from "next/link";
 import { CATEGORY_META } from "@/features/reports/constants";
 import { Icon } from "@/features/reports/components/Icon";
-import { formatDate, reportTitle } from "@/features/reports/lib/format";
+import { reportTitle } from "@/features/reports/lib/format";
 import { ReportDecisionButtons, btn } from "@/features/admin/components/ActionButtons";
 import { AdminStatusPill } from "@/features/admin/components/AdminStatusPill";
 import { ReportThumb } from "@/features/admin/components/ReportThumb";
@@ -13,6 +14,7 @@ import {
   listEvidenceRequests,
   listFlags,
 } from "@/features/admin/data/admin.service";
+import { T, Trans, LocalDate } from "@/lib/i18n/T";
 
 export default async function AdminOverviewPage() {
   const [o, awaiting, evidence, flags] = await Promise.all([
@@ -37,11 +39,17 @@ export default async function AdminOverviewPage() {
     <>
       <PageHeading
         title="Good day, Admin"
-        description={`${o.awaitingReview} report${o.awaitingReview === 1 ? " is" : "s are"} waiting for review · ${o.pendingEvidence} repair evidence request${o.pendingEvidence === 1 ? "" : "s"} to verify.`}
+        description={
+          <>
+            <Trans text={o.awaitingReview === 1 ? "{n} report is waiting for review" : "{n} reports are waiting for review"} parts={{ n: o.awaitingReview }} />
+            {" · "}
+            <Trans text={o.pendingEvidence === 1 ? "{n} repair evidence request to verify." : "{n} repair evidence requests to verify."} parts={{ n: o.pendingEvidence }} />
+          </>
+        }
         right={
           <Link href="/admin/reviews" className={btn.primary}>
             <Icon name="shield" size={16} />
-            Open Review Queue
+            <T>{"Open Review Queue"}</T>
           </Link>
         }
       />
@@ -51,7 +59,7 @@ export default async function AdminOverviewPage() {
           <li key={label} className={`${card} p-4`}>
             <p className="flex items-center gap-2 text-[13px] text-[color:var(--muted)]">
               <span aria-hidden="true" className={`size-2 rounded-full ${dot}`} />
-              {label}
+              <T>{label}</T>
             </p>
             <p className="mt-1 text-[28px] font-bold leading-tight">{n}</p>
           </li>
@@ -61,10 +69,10 @@ export default async function AdminOverviewPage() {
       <section className={`${card} mt-6`}>
         <div className="flex items-center justify-between px-5 py-4">
           <h3 className="text-[17px] font-bold">
-            Waiting for review <span className="ml-1 text-[color:var(--muted)]">{awaiting.length}</span>
+            <T>{"Waiting for review"}</T> <span className="ml-1 text-[color:var(--muted)]">{awaiting.length}</span>
           </h3>
           <Link href="/admin/reviews" className="text-[14px] font-semibold text-[color:var(--info)] hover:underline">
-            View all
+            <T>{"View all"}</T>
           </Link>
         </div>
         {awaiting.length === 0 ? (
@@ -79,7 +87,7 @@ export default async function AdminOverviewPage() {
                 <div className="min-w-[200px] flex-1">
                   <p className="font-bold leading-snug">{reportTitle(r)}</p>
                   <p className="text-[13px] text-[color:var(--muted)]">
-                    #{r.id.toUpperCase()} · {CATEGORY_META[r.category].label} · {r.locationName}, {r.city} · {formatDate(r.submittedAt)}
+                    #{r.id.toUpperCase()} · <T>{CATEGORY_META[r.category].label}</T> · <TranslatedText reportId={r.id} field="address">{r.locationName}</TranslatedText>, <T>{r.city}</T> · <LocalDate iso={r.submittedAt} />
                   </p>
                 </div>
                 <AdminStatusPill status={r.status} />
@@ -95,27 +103,27 @@ export default async function AdminOverviewPage() {
           <div className="flex items-center justify-between px-5 py-4">
             <h3 className="flex items-center gap-2 text-[17px] font-bold">
               <Icon name="flag" size={17} className="text-[color:var(--red)]" />
-              Flagged reports <span className="text-[color:var(--muted)]">{o.openFlags}</span>
+              <T>{"Flagged reports"}</T> <span className="text-[color:var(--muted)]">{o.openFlags}</span>
             </h3>
             <Link href="/admin/flagged" className="text-[14px] font-semibold text-[color:var(--info)] hover:underline">
-              View all
+              <T>{"View all"}</T>
             </Link>
           </div>
           {flagged.length === 0 ? (
-            <p className="border-t border-[color:var(--line)] px-5 py-8 text-center text-[14px] text-[color:var(--muted)]">No open flags.</p>
+            <p className="border-t border-[color:var(--line)] px-5 py-8 text-center text-[14px] text-[color:var(--muted)]"><T>{"No open flags."}</T></p>
           ) : (
             <ul>
               {flagged.map(({ f, r }) => (
                 <li key={f.id} className="flex items-center justify-between gap-3 border-t border-[color:var(--line)] px-5 py-3">
                   <div className="min-w-0">
-                    <p className="truncate text-[14.5px] font-bold">{f.reason}</p>
+                    <p className="truncate text-[14.5px] font-bold"><T>{f.reason}</T></p>
                     <p className="truncate text-[12.5px] text-[color:var(--muted)]">
-                      #{f.reportId.toUpperCase()} · {f.count} flag{f.count === 1 ? "" : "s"}
+                      #{f.reportId.toUpperCase()} · <Trans text={f.count === 1 ? "{n} flag" : "{n} flags"} parts={{ n: f.count }} />
                       {r ? ` · ${reportTitle(r)}` : ""}
                     </p>
                   </div>
                   <Link href="/admin/flagged" className={`${btn.outline} !px-3 !py-1.5 !text-[13px]`}>
-                    Review
+                    <T>{"Review"}</T>
                   </Link>
                 </li>
               ))}
@@ -127,14 +135,14 @@ export default async function AdminOverviewPage() {
           <div className="flex items-center justify-between px-5 py-4">
             <h3 className="flex items-center gap-2 text-[17px] font-bold">
               <Icon name="circlecheck" size={17} />
-              Completion requests <span className="text-[color:var(--muted)]">{o.pendingEvidence}</span>
+              <T>{"Completion requests"}</T> <span className="text-[color:var(--muted)]">{o.pendingEvidence}</span>
             </h3>
             <Link href="/admin/evidence" className="text-[14px] font-semibold text-[color:var(--info)] hover:underline">
-              View all
+              <T>{"View all"}</T>
             </Link>
           </div>
           {evidence.length === 0 ? (
-            <p className="border-t border-[color:var(--line)] px-5 py-8 text-center text-[14px] text-[color:var(--muted)]">No evidence to verify.</p>
+            <p className="border-t border-[color:var(--line)] px-5 py-8 text-center text-[14px] text-[color:var(--muted)]"><T>{"No evidence to verify."}</T></p>
           ) : (
             <ul>
               {evidence.slice(0, 3).map((r) => (
@@ -143,11 +151,11 @@ export default async function AdminOverviewPage() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[14.5px] font-bold">{reportTitle(r)}</p>
                     <p className="truncate text-[12.5px] text-[color:var(--muted)]">
-                      #{r.id.toUpperCase()} · sent by {r.evidence!.submittedBy}
+                      #{r.id.toUpperCase()} · <Trans text="sent by {name}" parts={{ name: <T>{r.evidence!.submittedBy}</T> }} />
                     </p>
                   </div>
                   <Link href={`/admin/evidence/${r.id}`} className={`${btn.cta} !px-3 !py-1.5 !text-[13px]`}>
-                    Review
+                    <T>{"Review"}</T>
                   </Link>
                 </li>
               ))}

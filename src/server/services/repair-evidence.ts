@@ -8,6 +8,7 @@ import { HttpError } from "../http";
 import { ReportModel, type ReportDoc } from "../models/report";
 import { deletePhoto, savePhoto, type PhotoType } from "../storage/photos";
 import type { RepairEvidenceInput } from "../validation/evidence";
+import { notifyReporter, notifyStaff } from "./notifications";
 
 export interface RepairEvidenceStore {
   findAssigned(code: string, municipalityId: string): Promise<ReportDoc | null>;
@@ -70,5 +71,6 @@ export async function submitRepairEvidence(
   if (report.evidence && report.evidence.photoFileId !== photoFileId) {
     await removeUnreferencedPhoto(report.evidence.photoFileId, store, photos);
   }
+  await Promise.all([notifyReporter(updated, updated.history.at(-1)), notifyStaff(updated, updated.history.at(-1))]);
   return updated;
 }

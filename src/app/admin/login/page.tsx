@@ -5,6 +5,7 @@ import { Logo } from "@/components/layout/SiteChrome";
 import { Icon } from "@/features/reports/components/Icon";
 import { getAdminSession } from "@/features/admin/auth";
 import { LoginForm } from "./LoginForm";
+import { T } from "@/lib/i18n/T";
 
 export const metadata: Metadata = { title: "Admin login | BaladEye" };
 
@@ -25,12 +26,12 @@ export default async function AdminLoginPage() {
           <Logo onDark />
         </div>
         <div className="relative max-w-[26em]">
-          <p className="mb-3 text-[12px] font-bold uppercase tracking-[.1em] text-white/60">Admin console</p>
+          <p className="mb-3 text-[12px] font-bold uppercase tracking-[.1em] text-white/60"><T>{"Admin console"}</T></p>
           <p className="text-[32px] font-semibold leading-[1.25]">
-            Review reports, assign them to municipalities and verify repairs.
+            <T>{"Review reports, assign them to municipalities and verify repairs."}</T>
           </p>
           <p className="mt-4 text-[15px] text-white/70">
-            Only moderators can sign in here. Residents log in from the public site.
+            <T>{"Only moderators can sign in here. Residents log in from the public site."}</T>
           </p>
         </div>
       </aside>
@@ -38,11 +39,11 @@ export default async function AdminLoginPage() {
       <main className="flex flex-col px-6 py-6 sm:px-12">
         <Link href="/" className="inline-flex w-fit items-center gap-2 text-[14px] text-[color:var(--muted)] hover:text-[color:var(--ink)]">
           <Icon name="back" size={15} />
-          Back to Home
+          <T>{"Back to Home"}</T>
         </Link>
         <div className="m-auto w-full max-w-[420px] py-10">
-          <h1 className="text-[30px] font-bold tracking-[-.01em]">Admin login</h1>
-          <p className="mt-1.5 text-[15.5px] text-[color:var(--muted)]">Sign in to the BaladEye moderation console.</p>
+          <h1 className="text-[30px] font-bold tracking-[-.01em]"><T>{"Admin login"}</T></h1>
+          <p className="mt-1.5 text-[15.5px] text-[color:var(--muted)]"><T>{"Sign in to the BaladEye moderation console."}</T></p>
           <LoginForm />
         </div>
       </main>
