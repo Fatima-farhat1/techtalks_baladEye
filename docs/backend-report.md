@@ -291,6 +291,11 @@ Email and password sign-in is gone; everyone signs in with Google through **Auth
   once (roles are read from the database on every request): someone who never signed in is deleted,
   anyone else becomes a resident. An admin can't remove themselves or the last admin. The first admin
   comes from `npm run seed -- --admin you@gmail.com`.
+- **Making an admin** (`addStaff`, `staff-admin-role.spec.ts`): the role is written to the `users`
+  collection for a resident or for **municipality staff** (who before got "already staff"); the
+  `municipalityId` is removed. The update only applies to the role just read and is checked, so the
+  page never says "Made an admin." when MongoDB was not changed. An existing session gets the role at
+  once.
 - **Session:** Auth.js JWT strategy, encrypted httpOnly `SameSite=Lax` cookie, 30 days, holding only
   the user id. No Auth.js database adapter: our `users` collection stays the only user table.
 - **Removed:** password hashes, login lock, sign-up limit, password reset and its emails

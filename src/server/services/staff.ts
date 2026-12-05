@@ -39,15 +39,26 @@ export async function listStaff(): Promise<StaffMember[]> {
   }));
 }
 
-/** Gives an email a staff role: a new invite, or an existing resident promoted. */
+/**
+ * Gives an email a staff role in the users collection: a new invite, an existing resident
+ * promoted, or municipality staff made an admin. Roles are read from MongoDB on every request,
+ * so the change takes effect at once.
+ */
 export async function addStaff(input: z.infer<typeof staffInvite>, _by: Actor): Promise<{ message: string }> {
-  const role = { role: input.role, ...(input.role === "municipality" && { municipalityId: input.municipalityId }) };
+  const update =
+    input.role === "admin"
+      ? { $set: { role: "admin" }, $unset: { municipalityId: "" } }
+      : { $set: { role: "municipality", municipalityId: input.municipalityId } };
   const existing = await UserModel.findOne({ email: input.email }).lean<UserDoc>();
-  if (existing && existing.role !== "resident") throw new HttpError(409, "This email is already staff.");
   if (existing) {
-    await UserModel.updateOne({ _id: existing._id, role: "resident" }, { $set: role });
-    return { message: "Added as staff." };
+    const promotable = existing.role === "resident" || (existing.role === "municipality" && input.role === "admin");
+    if (!promotable) throw new HttpError(409, existing.role === "admin" ? "This email is already an admin." : "This email is already staff.");
+    // Only from the role just read, so a concurrent change isn't overwritten.
+    const done = await UserModel.updateOne({ _id: existing._id, role: existing.role }, update);
+    if (!done.modifiedCount) throw new HttpError(409, "This account changed meanwhile. Reload and try again.");
+    return { message: input.role === "admin" ? "Made an admin." : "Added as staff." };
   }
+  const role = { role: input.role, ...(input.role === "municipality" && { municipalityId: input.municipalityId }) };
   try {
     await UserModel.create({ email: input.email, ...role });
   } catch (error) {

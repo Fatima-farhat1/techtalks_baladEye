@@ -906,4 +906,7 @@ export const AR: Record<string, string> = {
   "Added as staff.": "أُضيف كموظف.",
   "Added. They can now sign in with Google as staff.": "تمت الإضافة. يمكنه الآن تسجيل الدخول باستخدام Google كموظف.",
   "Removed from staff.": "أُزيل من الموظفين.",
+  "This email is already an admin.": "هذا البريد الإلكتروني لمشرف بالفعل.",
+  "This account changed meanwhile. Reload and try again.": "تغيّر هذا الحساب في هذه الأثناء. أعد تحميل الصفحة وحاول مجددًا.",
+  "Made an admin.": "أصبح مشرفًا.",
 };
