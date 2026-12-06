@@ -1,0 +1,1952 @@
+TAP version 13
+(node:18096) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18096) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+# Subtest: signed-out callers receive 401
+ok 1 - signed-out callers receive 401
+  ---
+  duration_ms: 15.0422
+  ...
+# Subtest: resident callers receive 403
+ok 2 - resident callers receive 403
+  ---
+  duration_ms: 2.16
+  ...
+# Subtest: admin callers cannot use the municipality-only list
+ok 3 - admin callers cannot use the municipality-only list
+  ---
+  duration_ms: 1.8791
+  ...
+# Subtest: municipality accounts without a municipality receive 403
+ok 4 - municipality accounts without a municipality receive 403
+  ---
+  duration_ms: 1.2139
+  ...
+# Subtest: expired and tampered session tokens are rejected
+ok 5 - expired and tampered session tokens are rejected
+  ---
+  duration_ms: 3.0909
+  ...
+# Subtest: only own public-status assignments are listed, newest first
+ok 6 - only own public-status assignments are listed, newest first
+  ---
+  duration_ms: 8.2414
+  ...
+# Subtest: second municipality receives only its own assignment
+ok 7 - second municipality receives only its own assignment
+  ---
+  duration_ms: 2.1461
+  ...
+# Subtest: a forged municipality query parameter cannot change the account scope
+ok 8 - a forged municipality query parameter cannot change the account scope
+  ---
+  duration_ms: 2.6931
+  ...
+# Subtest: an empty municipality list returns an empty array
+ok 9 - an empty municipality list returns an empty array
+  ---
+  duration_ms: 2.6108
+  ...
+# Subtest: report detail is available to the assigned municipality without reporter identity
+ok 10 - report detail is available to the assigned municipality without reporter identity
+  ---
+  duration_ms: 2.8445
+  ...
+# Subtest: other and unlinked municipalities get 404 for report details and pending evidence
+ok 11 - other and unlinked municipalities get 404 for report details and pending evidence
+  ---
+  duration_ms: 2.0354
+  ...
+# Subtest: anonymous users cannot retrieve private detail or pending evidence
+ok 12 - anonymous users cannot retrieve private detail or pending evidence
+  ---
+  duration_ms: 3.084
+  ...
+# Subtest: assigned municipality can access pending evidence through the route
+ok 13 - assigned municipality can access pending evidence through the route
+  ---
+  duration_ms: 1.8175
+  ...
+# Subtest: private status hides detail and evidence despite an old assignment
+ok 14 - private status hides detail and evidence despite an old assignment
+  ---
+  duration_ms: 2.0182
+  ...
+# Subtest: reporters and administrators retain access to private reports
+ok 15 - reporters and administrators retain access to private reports
+  ---
+  duration_ms: 1.3257
+  ...
+# Subtest: missing reports return 404
+ok 16 - missing reports return 404
+  ---
+  duration_ms: 0.9452
+  ...
+# Subtest: access matrix enforces municipality and status for all stored statuses
+ok 17 - access matrix enforces municipality and status for all stored statuses
+  ---
+  duration_ms: 0.8426
+  ...
+# Subtest: TB-78 real validator trims notes and accepts the existing 200-character limit
+ok 18 - TB-78 real validator trims notes and accepts the existing 200-character limit
+  ---
+  duration_ms: 4.5464
+  ...
+# Subtest: TB-78 real validator rejects invalid statuses, oversized notes, and forged ownership
+ok 19 - TB-78 real validator rejects invalid statuses, oversized notes, and forged ownership
+  ---
+  duration_ms: 3.2241
+  ...
+# Subtest: TB-78 only linked municipality staff can reach the persistence boundary
+ok 20 - TB-78 only linked municipality staff can reach the persistence boundary
+  ---
+  duration_ms: 1.9218
+  ...
+# Subtest: TB-78 hides missing, unassigned, foreign and private reports without writing
+ok 21 - TB-78 hides missing, unassigned, foreign and private reports without writing
+  ---
+  duration_ms: 1.7628
+  ...
+# Subtest: TB-78 records ongoing work while preserving status and municipality assignment
+ok 22 - TB-78 records ongoing work while preserving status and municipality assignment
+  ---
+  duration_ms: 1.2078
+  ...
+# Subtest: TB-78 rejects empty status-only updates once work is in progress
+ok 23 - TB-78 rejects empty status-only updates once work is in progress
+  ---
+  duration_ms: 1.0796
+  ...
+# Subtest: TB-78 keeps the approved-report start contract compatible with the existing screen
+ok 24 - TB-78 keeps the approved-report start contract compatible with the existing screen
+  ---
+  duration_ms: 1.7225
+  ...
+# Subtest: TB-78 blocks progress after resolution or during evidence review
+ok 25 - TB-78 blocks progress after resolution or during evidence review
+  ---
+  duration_ms: 1.4875
+  ...
+# Subtest: TB-78 retains consecutive meaningful notes without resolving the report
+ok 26 - TB-78 retains consecutive meaningful notes without resolving the report
+  ---
+  duration_ms: 1.6301
+  ...
+# Subtest: TB-78 conflicting writes do not retry or expose withdrawn/reassigned reports
+ok 27 - TB-78 conflicting writes do not retry or expose withdrawn/reassigned reports
+  ---
+  duration_ms: 2.2912
+  ...
+# Subtest: TB-78 actual PATCH adapter enforces login, role and linked municipality
+ok 28 - TB-78 actual PATCH adapter enforces login, role and linked municipality
+  ---
+  duration_ms: 3.2
+  ...
+# Subtest: TB-78 actual PATCH adapter validates, records history and serializes safely
+ok 29 - TB-78 actual PATCH adapter validates, records history and serializes safely
+  ---
+  duration_ms: 3.5413
+  ...
+# Subtest: TB-78 actual PATCH adapter rejects foreign access and pending verification
+ok 30 - TB-78 actual PATCH adapter rejects foreign access and pending verification
+  ---
+  duration_ms: 2.7665
+  ...
+# Subtest: TB-78 actual PATCH adapter rejects forged fields, bad IDs and invalid JSON
+ok 31 - TB-78 actual PATCH adapter rejects forged fields, bad IDs and invalid JSON
+  ---
+  duration_ms: 7.9179
+  ...
+# Subtest: TB-78 actual PATCH adapter preserves successive notes and blocks resolved updates
+ok 32 - TB-78 actual PATCH adapter preserves successive notes and blocks resolved updates
+  ---
+  duration_ms: 2.3581
+  ...
+# Subtest: municipality client real mode reads assigned reports with the session cookie
+ok 33 - municipality client real mode reads assigned reports with the session cookie
+  ---
+  duration_ms: 1.3495
+  ...
+# Subtest: municipality client real mode reads assigned report details
+ok 34 - municipality client real mode reads assigned report details
+  ---
+  duration_ms: 1.105
+  ...
+# Subtest: municipality client sends progress as PATCH JSON to the existing API
+ok 35 - municipality client sends progress as PATCH JSON to the existing API
+  ---
+  duration_ms: 1.2923
+  ...
+# Subtest: municipality client sends after-repair photos as multipart with credentials
+ok 36 - municipality client sends after-repair photos as multipart with credentials
+  ---
+  duration_ms: 4.035
+  ...
+# Subtest: municipality client omits an absent optional repair comment
+ok 37 - municipality client omits an absent optional repair comment
+  ---
+  duration_ms: 1.8121
+  ...
+# Subtest: municipality client surfaces validation and access errors from the API
+ok 38 - municipality client surfaces validation and access errors from the API
+  ---
+  duration_ms: 5.4526
+  ...
+# Subtest: municipality client expires its browser session after a 401 response
+ok 39 - municipality client expires its browser session after a 401 response
+  ---
+  duration_ms: 1.6045
+  ...
+# Subtest: municipality client reports network errors without pretending a submission succeeded
+ok 40 - municipality client reports network errors without pretending a submission succeeded
+  ---
+  duration_ms: 1.3609
+  ...
+# Subtest: shared saver stores the smaller JPEG bytes and correct metadata
+ok 41 - shared saver stores the smaller JPEG bytes and correct metadata
+  ---
+  duration_ms: 234.5429
+  ...
+# Subtest: opaque PNG conversion stores a matching JPEG filename and MIME
+ok 42 - opaque PNG conversion stores a matching JPEG filename and MIME
+  ---
+  duration_ms: 238.9863
+  ...
+# Subtest: transparent photos are flattened and stored without metadata
+ok 43 - transparent photos are flattened and stored without metadata
+  ---
+  duration_ms: 16.5319
+  ...
+# Subtest: stored compressed bytes can be streamed back without a second transformation
+ok 44 - stored compressed bytes can be streamed back without a second transformation
+  ---
+  duration_ms: 241.5703
+  ...
+# Subtest: unreadable input is rejected before an upload stream or stored ID is created
+ok 45 - unreadable input is rejected before an upload stream or stored ID is created
+  ---
+  duration_ms: 6.6854
+  ...
+# Subtest: a failed compressed upload retains the approved partial-data cleanup behavior
+ok 46 - a failed compressed upload retains the approved partial-data cleanup behavior
+  ---
+  duration_ms: 241.4984
+  ...
+# Subtest: a failed second upload preserves the earlier compressed photo
+ok 47 - a failed second upload preserves the earlier compressed photo
+  ---
+  duration_ms: 420.5465
+  ...
+# Subtest: compression reduces the real project JPEG and keeps it decodable
+ok 48 - compression reduces the real project JPEG and keeps it decodable
+  ---
+  duration_ms: 154.9272
+  ...
+# Subtest: large landscape photos keep their full aspect ratio without cropping
+ok 49 - large landscape photos keep their full aspect ratio without cropping
+  ---
+  duration_ms: 220.957
+  ...
+# Subtest: large portrait photos keep their aspect ratio
+ok 50 - large portrait photos keep their aspect ratio
+  ---
+  duration_ms: 276.4734
+  ...
+# Subtest: small photos are not enlarged in pixel dimensions
+ok 51 - small photos are not enlarged in pixel dimensions
+  ---
+  duration_ms: 11.5351
+  ...
+# Subtest: opaque PNG photos can be stored as a smaller JPEG with the correct MIME
+ok 52 - opaque PNG photos can be stored as a smaller JPEG with the correct MIME
+  ---
+  duration_ms: 134.6474
+  ...
+# Subtest: transparent PNGs are flattened onto white and re-encoded as JPEG
+ok 53 - transparent PNGs are flattened onto white and re-encoded as JPEG
+  ---
+  duration_ms: 245.3152
+  ...
+# Subtest: even tiny PNGs are re-encoded to strip metadata
+ok 54 - even tiny PNGs are re-encoded to strip metadata
+  ---
+  duration_ms: 8.1094
+  ...
+# Subtest: EXIF rotation is applied before metadata is removed from re-encoded photos
+ok 55 - EXIF rotation is applied before metadata is removed from re-encoded photos
+  ---
+  duration_ms: 392.1897
+  ...
+# Subtest: compression rejects empty data with a safe error
+ok 56 - compression rejects empty data with a safe error
+  ---
+  duration_ms: 0.951
+  ...
+# Subtest: compression rejects forged JPEG signature with a safe error
+ok 57 - compression rejects forged JPEG signature with a safe error
+  ---
+  duration_ms: 1.6712
+  ...
+# Subtest: compression rejects forged PNG signature with a safe error
+ok 58 - compression rejects forged PNG signature with a safe error
+  ---
+  duration_ms: 2.1928
+  ...
+# Subtest: compression rejects truncated JPEG with a safe error
+ok 59 - compression rejects truncated JPEG with a safe error
+  ---
+  duration_ms: 9.7451
+  ...
+# Subtest: compression rejects a JPEG claimed to be PNG with a safe error
+ok 60 - compression rejects a JPEG claimed to be PNG with a safe error
+  ---
+  duration_ms: 1.3849
+  ...
+# Subtest: valid JPEG bytes declared as an unsupported MIME are rejected
+ok 61 - valid JPEG bytes declared as an unsupported MIME are rejected
+  ---
+  duration_ms: 1.3992
+  ...
+# Subtest: non-photo SVG input cannot use the image library's other format support
+ok 62 - non-photo SVG input cannot use the image library's other format support
+  ---
+  duration_ms: 21.5857
+  ...
+# Subtest: an image above the decoded pixel limit is rejected
+ok 63 - an image above the decoded pixel limit is rejected
+  ---
+  duration_ms: 318.5763
+  ...
+# Subtest: repeated and concurrent compression calls keep their input/output separate
+ok 64 - repeated and concurrent compression calls keep their input/output separate
+  ---
+  duration_ms: 161.5028
+  ...
+# Subtest: TB-65 valid resident submission returns 201 and stores a private pending report
+ok 65 - TB-65 valid resident submission returns 201 and stores a private pending report
+  ---
+  duration_ms: 13.5963
+  ...
+# Subtest: TB-65 initial history and timestamp are generated by the server
+ok 66 - TB-65 initial history and timestamp are generated by the server
+  ---
+  duration_ms: 2.9936
+  ...
+# Subtest: TB-65 successful responses do not expose internal ownership or storage fields
+ok 67 - TB-65 successful responses do not expose internal ownership or storage fields
+  ---
+  duration_ms: 2.8568
+  ...
+# Subtest: TB-65 category names from both the UI and database remain supported
+ok 68 - TB-65 category names from both the UI and database remain supported
+  ---
+  duration_ms: 17.0683
+  ...
+# Subtest: TB-65 description boundaries and line-break normalization match the current contract
+ok 69 - TB-65 description boundaries and line-break normalization match the current contract
+  ---
+  duration_ms: 3.7821
+  ...
+# Subtest: TB-65 title comes from the first sentence or line and is limited to 70 characters
+ok 70 - TB-65 title comes from the first sentence or line and is limited to 70 characters
+  ---
+  duration_ms: 3.9169
+  ...
+# Subtest: TB-65 title fallback handles punctuation-leading descriptions
+ok 71 - TB-65 title fallback handles punctuation-leading descriptions
+  ---
+  duration_ms: 2.2021
+  ...
+# Subtest: TB-65 both supported original photo types reach storage unchanged
+ok 72 - TB-65 both supported original photo types reach storage unchanged
+  ---
+  duration_ms: 11.8128
+  ...
+# Subtest: TB-65 a signed-out caller cannot submit or create photo/counter records
+ok 73 - TB-65 a signed-out caller cannot submit or create photo/counter records
+  ---
+  duration_ms: 1.7244
+  ...
+# Subtest: TB-65 admin and municipality accounts cannot use the resident submission API
+not ok 74 - TB-65 admin and municipality accounts cannot use the resident submission API
+  ---
+  duration_ms: 3.9891
+  location: 'C:\\Users\\Lenovo\\Downloads\\baladeye\\techtalks_baladEye\\tests\\offline\\tb65-report-submission.test.mjs:224:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    201 !== 403
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 403
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/Users/Lenovo/Downloads/baladeye/techtalks_baladEye/tests/offline/tb65-report-submission.test.mjs:225:64)
+    async Test.run (node:internal/test_runner/test:980:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+# Subtest: TB-65 expired and tampered session tokens cannot create reports
+ok 75 - TB-65 expired and tampered session tokens cannot create reports
+  ---
+  duration_ms: 1.9012
+  ...
+# Subtest: TB-65 deleted accounts and changed roles invalidate submission access
+not ok 76 - TB-65 deleted accounts and changed roles invalidate submission access
+  ---
+  duration_ms: 2.0657
+  location: 'C:\\Users\\Lenovo\\Downloads\\baladeye\\techtalks_baladEye\\tests\\offline\\tb65-report-submission.test.mjs:234:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    201 !== 403
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 403
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/Users/Lenovo/Downloads/baladeye/techtalks_baladEye/tests/offline/tb65-report-submission.test.mjs:235:50)
+    async Test.run (node:internal/test_runner/test:980:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+# Subtest: TB-65 authentication takes priority over malformed multipart
+ok 77 - TB-65 authentication takes priority over malformed multipart
+  ---
+  duration_ms: 0.7235
+  ...
+# Subtest: TB-65 forged status, owner, code, assignment, history, and photo ID cannot override server values
+ok 78 - TB-65 forged status, owner, code, assignment, history, and photo ID cannot override server values
+  ---
+  duration_ms: 3.3721
+  ...
+# Subtest: TB-65 a second resident is recorded using their own signed-in identity
+ok 79 - TB-65 a second resident is recorded using their own signed-in identity
+  ---
+  duration_ms: 2.1977
+  ...
+# Subtest: TB-65 rejects missing category without saving a photo, consuming a code, or creating a report
+ok 80 - TB-65 rejects missing category without saving a photo, consuming a code, or creating a report
+  ---
+  duration_ms: 1.7918
+  ...
+# Subtest: TB-65 rejects unknown category without saving a photo, consuming a code, or creating a report
+ok 81 - TB-65 rejects unknown category without saving a photo, consuming a code, or creating a report
+  ---
+  duration_ms: 2.1713
+  ...
+# Subtest: TB-65 rejects missing description without saving a photo, consuming a code, or creating a report
+ok 82 - TB-65 rejects missing description without saving a photo, consuming a code, or creating a report
+  ---
+  duration_ms: 2.1578
+  ...
+# Subtest: TB-65 rejects short description without saving a photo, consuming a code, or creating a report
+ok 83 - TB-65 rejects short description without saving a photo, consuming a code, or creating a report
+  ---
+  duration_ms: 2.0066
+  ...
+# Subtest: TB-65 rejects long description without saving a photo, consuming a code, or creating a report
+ok 84 - TB-65 rejects long description without saving a photo, consuming a code, or creating a report
+  ---
+  duration_ms: 2.0883
+  ...
+# Subtest: TB-65 rejects blank address without saving a photo, consuming a code, or creating a report
+ok 85 - TB-65 rejects blank address without saving a photo, consuming a code, or creating a report
+  ---
+  duration_ms: 1.8783
+  ...
+# Subtest: TB-65 rejects long address without saving a photo, consuming a code, or creating a report
+ok 86 - TB-65 rejects long address without saving a photo, consuming a code, or creating a report
+  ---
+  duration_ms: 1.8906
+  ...
+# Subtest: TB-65 rejects missing latitude without saving a photo, consuming a code, or creating a report
+ok 87 - TB-65 rejects missing latitude without saving a photo, consuming a code, or creating a report
+  ---
+  duration_ms: 2.0904
+  ...
+# Subtest: TB-65 rejects missing longitude without saving a photo, consuming a code, or creating a report
+ok 88 - TB-65 rejects missing longitude without saving a photo, consuming a code, or creating a report
+  ---
+  duration_ms: 1.972
+  ...
+# Subtest: TB-65 rejects blank coordinate without saving a photo, consuming a code, or creating a report
+ok 89 - TB-65 rejects blank coordinate without saving a photo, consuming a code, or creating a report
+  ---
+  duration_ms: 2.1099
+  ...
+# Subtest: TB-65 rejects nonnumeric coordinate without saving a photo, consuming a code, or creating a report
+ok 90 - TB-65 rejects nonnumeric coordinate without saving a photo, consuming a code, or creating a report
+  ---
+  duration_ms: 1.865
+  ...
+# Subtest: TB-65 rejects coordinate operator without saving a photo, consuming a code, or creating a report
+ok 91 - TB-65 rejects coordinate operator without saving a photo, consuming a code, or creating a report
+  ---
+  duration_ms: 1.946
+  ...
+# Subtest: TB-65 rejects out-of-range latitude without saving a photo, consuming a code, or creating a report
+ok 92 - TB-65 rejects out-of-range latitude without saving a photo, consuming a code, or creating a report
+  ---
+  duration_ms: 2.058
+  ...
+# Subtest: TB-65 rejects out-of-range longitude without saving a photo, consuming a code, or creating a report
+ok 93 - TB-65 rejects out-of-range longitude without saving a photo, consuming a code, or creating a report
+  ---
+  duration_ms: 1.8548
+  ...
+# Subtest: TB-65 rejects outside existing Lebanon bounds without saving a photo, consuming a code, or creating a report
+ok 94 - TB-65 rejects outside existing Lebanon bounds without saving a photo, consuming a code, or creating a report
+  ---
+  duration_ms: 1.927
+  ...
+# Subtest: TB-65 the current bounding-box boundary and 200-character address remain accepted
+ok 95 - TB-65 the current bounding-box boundary and 200-character address remain accepted
+  ---
+  duration_ms: 2.3964
+  ...
+# Subtest: TB-65 missing, text, duplicate, and empty original photos are rejected
+ok 96 - TB-65 missing, text, duplicate, and empty original photos are rejected
+  ---
+  duration_ms: 4.9384
+  ...
+# Subtest: TB-65 false image bytes and MIME mismatches are rejected
+ok 97 - TB-65 false image bytes and MIME mismatches are rejected
+  ---
+  duration_ms: 3.731
+  ...
+# Subtest: TB-65 oversized photos and oversized declared requests are rejected
+ok 98 - TB-65 oversized photos and oversized declared requests are rejected
+  ---
+  duration_ms: 7.816
+  ...
+# Subtest: TB-65 non-multipart input is rejected without writes
+ok 99 - TB-65 non-multipart input is rejected without writes
+  ---
+  duration_ms: 1.3951
+  ...
+# Subtest: TB-65 newly created reports are in the reporter list and absent from public results
+ok 100 - TB-65 newly created reports are in the reporter list and absent from public results
+  ---
+  duration_ms: 3.8214
+  ...
+# Subtest: TB-65 pending detail and original photo are private to reporter/admin
+ok 101 - TB-65 pending detail and original photo are private to reporter/admin
+  ---
+  duration_ms: 3.9919
+  ...
+# Subtest: TB-65 separate concurrent submissions receive separate codes and photo references in simulated storage
+ok 102 - TB-65 separate concurrent submissions receive separate codes and photo references in simulated storage
+  ---
+  duration_ms: 5.8545
+  ...
+# Subtest: TB-65 failed photo storage creates neither a report nor a counter increment
+ok 103 - TB-65 failed photo storage creates neither a report nor a counter increment
+  ---
+  duration_ms: 1.6721
+  ...
+# Subtest: TB-65 counter failures clean an unreferenced photo without creating a report
+ok 104 - TB-65 counter failures clean an unreferenced photo without creating a report
+  ---
+  duration_ms: 1.9017
+  ...
+# Subtest: TB-65 report persistence failure returns 500 and cleans an unreferenced new photo
+ok 105 - TB-65 report persistence failure returns 500 and cleans an unreferenced new photo
+  ---
+  duration_ms: 1.4693
+  ...
+# Subtest: TB-65 a lost create acknowledgement preserves the committed report photo
+ok 106 - TB-65 a lost create acknowledgement preserves the committed report photo
+  ---
+  duration_ms: 2.7382
+  ...
+# Subtest: TB-65 serialization failure after persistence does not delete a referenced photo
+ok 107 - TB-65 serialization failure after persistence does not delete a referenced photo
+  ---
+  duration_ms: 1.3943
+  ...
+# Subtest: TB-65 uncertain reference lookup retains the photo and preserves the original error
+ok 108 - TB-65 uncertain reference lookup retains the photo and preserves the original error
+  ---
+  duration_ms: 1.3666
+  ...
+# Subtest: TB-65 failed photo deletion is logged without replacing the create error
+ok 109 - TB-65 failed photo deletion is logged without replacing the create error
+  ---
+  duration_ms: 1.4967
+  ...
+# Subtest: TB-65 cleanup of a failed second submission leaves the earlier report/photo intact
+ok 110 - TB-65 cleanup of a failed second submission leaves the earlier report/photo intact
+  ---
+  duration_ms: 2.4048
+  ...
+# Subtest: TB-65 consumed codes after a failed submission are not reused
+ok 111 - TB-65 consumed codes after a failed submission are not reused
+  ---
+  duration_ms: 2.321
+  ...
+# Subtest: TB-66 image/png travels through compression to its linked stored-byte response
+ok 112 - TB-66 image/png travels through compression to its linked stored-byte response
+  ---
+  duration_ms: 57.9007
+  ...
+# Subtest: TB-66 image/jpeg travels through compression to its linked stored-byte response
+ok 113 - TB-66 image/jpeg travels through compression to its linked stored-byte response
+  ---
+  duration_ms: 304.1381
+  ...
+# Subtest: TB-66 exactly four MB is accepted and linked to its compressed photo
+ok 114 - TB-66 exactly four MB is accepted and linked to its compressed photo
+  ---
+  duration_ms: 30.71
+  ...
+# Subtest: TB-66 missing photo stores no report, metadata or chunks
+ok 115 - TB-66 missing photo stores no report, metadata or chunks
+  ---
+  duration_ms: 2.4095
+  ...
+# Subtest: TB-66 text file ID instead of a file stores no report, metadata or chunks
+ok 116 - TB-66 text file ID instead of a file stores no report, metadata or chunks
+  ---
+  duration_ms: 2.078
+  ...
+# Subtest: TB-66 empty photo stores no report, metadata or chunks
+ok 117 - TB-66 empty photo stores no report, metadata or chunks
+  ---
+  duration_ms: 1.7468
+  ...
+# Subtest: TB-66 duplicate photos stores no report, metadata or chunks
+ok 118 - TB-66 duplicate photos stores no report, metadata or chunks
+  ---
+  duration_ms: 2.0878
+  ...
+# Subtest: TB-66 MIME mismatch stores no report, metadata or chunks
+ok 119 - TB-66 MIME mismatch stores no report, metadata or chunks
+  ---
+  duration_ms: 2.2288
+  ...
+# Subtest: TB-66 non-image content stores no report, metadata or chunks
+ok 120 - TB-66 non-image content stores no report, metadata or chunks
+  ---
+  duration_ms: 2.3131
+  ...
+# Subtest: TB-66 unsupported GIF stores no report, metadata or chunks
+ok 121 - TB-66 unsupported GIF stores no report, metadata or chunks
+  ---
+  duration_ms: 1.7008
+  ...
+# Subtest: TB-66 one byte above four MB stores no report, metadata or chunks
+ok 122 - TB-66 one byte above four MB stores no report, metadata or chunks
+  ---
+  duration_ms: 13.459
+  ...
+# Subtest: TB-66 oversized declared requests fail before parsing or storage
+ok 123 - TB-66 oversized declared requests fail before parsing or storage
+  ---
+  duration_ms: 1.9095
+  ...
+# Subtest: TB-66 malformed multipart stores nothing
+ok 124 - TB-66 malformed multipart stores nothing
+  ---
+  duration_ms: 1.6429
+  ...
+# Subtest: TB-66 equal submitted filenames create independent report/file links
+ok 125 - TB-66 equal submitted filenames create independent report/file links
+  ---
+  duration_ms: 173.5461
+  ...
+# Subtest: TB-66 a client-supplied file ID cannot attach another report photo
+ok 126 - TB-66 a client-supplied file ID cannot attach another report photo
+  ---
+  duration_ms: 8.9991
+  ...
+# Subtest: TB-66 pending photos deny anonymous, other resident and municipality reads before streaming
+ok 127 - TB-66 pending photos deny anonymous, other resident and municipality reads before streaming
+  ---
+  duration_ms: 5.7428
+  ...
+# Subtest: TB-66 an admin can read a pending original photo with private headers
+ok 128 - TB-66 an admin can read a pending original photo with private headers
+  ---
+  duration_ms: 5.6198
+  ...
+# Subtest: TB-66 original photo is publicly readable while approved
+ok 129 - TB-66 original photo is publicly readable while approved
+  ---
+  duration_ms: 11.1618
+  ...
+# Subtest: TB-66 original photo is publicly readable while in_progress
+ok 130 - TB-66 original photo is publicly readable while in_progress
+  ---
+  duration_ms: 6.2107
+  ...
+# Subtest: TB-66 original photo is publicly readable while resolved
+ok 131 - TB-66 original photo is publicly readable while resolved
+  ---
+  duration_ms: 4.8507
+  ...
+# Subtest: TB-66 withdrawing a public report denies subsequent photo requests
+ok 132 - TB-66 withdrawing a public report denies subsequent photo requests
+  ---
+  duration_ms: 6.4584
+  ...
+# Subtest: TB-66 missing report, missing link and missing file all produce 404
+ok 133 - TB-66 missing report, missing link and missing file all produce 404
+  ---
+  duration_ms: 4.7371
+  ...
+# Subtest: TB-66 upload stream failure leaves no report or new file data
+ok 134 - TB-66 upload stream failure leaves no report or new file data
+  ---
+  duration_ms: 5.9063
+  ...
+# Subtest: TB-66 final metadata failure cleans streamed chunks before returning an error
+ok 135 - TB-66 final metadata failure cleans streamed chunks before returning an error
+  ---
+  duration_ms: 5.8526
+  ...
+# Subtest: TB-66 report creation failure removes its unreferenced saved photo
+ok 136 - TB-66 report creation failure removes its unreferenced saved photo
+  ---
+  duration_ms: 4.8418
+  ...
+# Subtest: TB-66 createAfter after persistence preserves the linked photo
+ok 137 - TB-66 createAfter after persistence preserves the linked photo
+  ---
+  duration_ms: 5.2384
+  ...
+# Subtest: TB-66 serialize after persistence preserves the linked photo
+ok 138 - TB-66 serialize after persistence preserves the linked photo
+  ---
+  duration_ms: 5.0223
+  ...
+# Subtest: TB-66 uncertain reference lookup retains data and logs cleanup for review
+ok 139 - TB-66 uncertain reference lookup retains data and logs cleanup for review
+  ---
+  duration_ms: 5.6343
+  ...
+# Subtest: TB-66 a failed second upload does not remove an earlier report photo
+ok 140 - TB-66 a failed second upload does not remove an earlier report photo
+  ---
+  duration_ms: 154.1943
+  ...
+# Subtest: TB-67 empty accounts receive an empty array
+ok 141 - TB-67 empty accounts receive an empty array
+  ---
+  duration_ms: 2.4657
+  ...
+# Subtest: TB-67 list includes the resident private and public reports and excludes every other owner
+ok 142 - TB-67 list includes the resident private and public reports and excludes every other owner
+  ---
+  duration_ms: 1.906
+  ...
+# Subtest: TB-67 switching accounts changes ownership even when reports have the same title
+ok 143 - TB-67 switching accounts changes ownership even when reports have the same title
+  ---
+  duration_ms: 1.6494
+  ...
+# Subtest: TB-67 reports are returned newest first regardless of insertion order
+ok 144 - TB-67 reports are returned newest first regardless of insertion order
+  ---
+  duration_ms: 1.3211
+  ...
+# Subtest: TB-67 signed out returns 401 before listing reports
+ok 145 - TB-67 signed out returns 401 before listing reports
+  ---
+  duration_ms: 0.7455
+  ...
+# Subtest: TB-67 malformed session returns 401 before listing reports
+ok 146 - TB-67 malformed session returns 401 before listing reports
+  ---
+  duration_ms: 0.6931
+  ...
+# Subtest: TB-67 forged session returns 401 before listing reports
+ok 147 - TB-67 forged session returns 401 before listing reports
+  ---
+  duration_ms: 0.6046
+  ...
+# Subtest: TB-67 expired session returns 401 before listing reports
+ok 148 - TB-67 expired session returns 401 before listing reports
+  ---
+  duration_ms: 0.8845
+  ...
+# Subtest: TB-67 invalid account ID returns 401 before listing reports
+ok 149 - TB-67 invalid account ID returns 401 before listing reports
+  ---
+  duration_ms: 0.8948
+  ...
+# Subtest: TB-67 missing account returns 401 before listing reports
+ok 150 - TB-67 missing account returns 401 before listing reports
+  ---
+  duration_ms: 1.0433
+  ...
+# Subtest: TB-67 admin cannot use the resident-only list
+not ok 151 - TB-67 admin cannot use the resident-only list
+  ---
+  duration_ms: 1.3842
+  location: 'C:\\Users\\Lenovo\\Downloads\\baladeye\\techtalks_baladEye\\tests\\offline\\tb67-my-reports.test.mjs:146:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    200 !== 403
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 403
+  actual: 200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/Users/Lenovo/Downloads/baladeye/techtalks_baladEye/tests/offline/tb67-my-reports.test.mjs:147:40)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:980:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+# Subtest: TB-67 staff cannot use the resident-only list
+ok 152 - TB-67 staff cannot use the resident-only list
+  ---
+  duration_ms: 0.9786
+  ...
+# Subtest: TB-67 account deletion invalidates a previously valid resident session
+ok 153 - TB-67 account deletion invalidates a previously valid resident session
+  ---
+  duration_ms: 0.994
+  ...
+# Subtest: TB-67 account role is reread rather than trusted from an older login
+not ok 154 - TB-67 account role is reread rather than trusted from an older login
+  ---
+  duration_ms: 1.3119
+  location: 'C:\\Users\\Lenovo\\Downloads\\baladeye\\techtalks_baladEye\\tests\\offline\\tb67-my-reports.test.mjs:153:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    200 !== 403
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 403
+  actual: 200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/Users/Lenovo/Downloads/baladeye/techtalks_baladEye/tests/offline/tb67-my-reports.test.mjs:154:60)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:980:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+# Subtest: TB-67 pending filter returns the correct owned reports
+ok 155 - TB-67 pending filter returns the correct owned reports
+  ---
+  duration_ms: 1.9832
+  ...
+# Subtest: TB-67 under_review filter returns the correct owned reports
+ok 156 - TB-67 under_review filter returns the correct owned reports
+  ---
+  duration_ms: 1.4031
+  ...
+# Subtest: TB-67 approved filter returns the correct owned reports
+ok 157 - TB-67 approved filter returns the correct owned reports
+  ---
+  duration_ms: 1.2651
+  ...
+# Subtest: TB-67 in_progress filter returns the correct owned reports
+ok 158 - TB-67 in_progress filter returns the correct owned reports
+  ---
+  duration_ms: 1.3794
+  ...
+# Subtest: TB-67 waiting_confirmation filter returns the correct owned reports
+ok 159 - TB-67 waiting_confirmation filter returns the correct owned reports
+  ---
+  duration_ms: 1.3707
+  ...
+# Subtest: TB-67 resolved filter returns the correct owned reports
+ok 160 - TB-67 resolved filter returns the correct owned reports
+  ---
+  duration_ms: 1.5656
+  ...
+# Subtest: TB-67 rejected filter returns the correct owned reports
+ok 161 - TB-67 rejected filter returns the correct owned reports
+  ---
+  duration_ms: 0.9
+  ...
+# Subtest: TB-67 pothole category accepts stored and UI names without leaking other owners
+ok 162 - TB-67 pothole category accepts stored and UI names without leaking other owners
+  ---
+  duration_ms: 1.7872
+  ...
+# Subtest: TB-67 road category accepts stored and UI names without leaking other owners
+ok 163 - TB-67 road category accepts stored and UI names without leaking other owners
+  ---
+  duration_ms: 1.8224
+  ...
+# Subtest: TB-67 streetlight category accepts stored and UI names without leaking other owners
+ok 164 - TB-67 streetlight category accepts stored and UI names without leaking other owners
+  ---
+  duration_ms: 1.6026
+  ...
+# Subtest: TB-67 garbage category accepts stored and UI names without leaking other owners
+ok 165 - TB-67 garbage category accepts stored and UI names without leaking other owners
+  ---
+  duration_ms: 2.4947
+  ...
+# Subtest: TB-67 water category accepts stored and UI names without leaking other owners
+ok 166 - TB-67 water category accepts stored and UI names without leaking other owners
+  ---
+  duration_ms: 1.4863
+  ...
+# Subtest: TB-67 other category accepts stored and UI names without leaking other owners
+ok 167 - TB-67 other category accepts stored and UI names without leaking other owners
+  ---
+  duration_ms: 1.3921
+  ...
+# Subtest: TB-67 category and multiple status filters intersect while repeated values form a union
+ok 168 - TB-67 category and multiple status filters intersect while repeated values form a union
+  ---
+  duration_ms: 1.9546
+  ...
+# Subtest: TB-67 repeated category aliases do not duplicate a report
+ok 169 - TB-67 repeated category aliases do not duplicate a report
+  ---
+  duration_ms: 1.2148
+  ...
+# Subtest: TB-67 a valid filter with no owned matches returns an empty array
+ok 170 - TB-67 a valid filter with no owned matches returns an empty array
+  ---
+  duration_ms: 1.2574
+  ...
+# Subtest: TB-67 invalid filter ?status=unknown fails before the report query
+ok 171 - TB-67 invalid filter ?status=unknown fails before the report query
+  ---
+  duration_ms: 1.1857
+  ...
+# Subtest: TB-67 invalid filter ?status=pending,resolved,bogus fails before the report query
+ok 172 - TB-67 invalid filter ?status=pending,resolved,bogus fails before the report query
+  ---
+  duration_ms: 0.9717
+  ...
+# Subtest: TB-67 invalid filter ?category=unknown fails before the report query
+ok 173 - TB-67 invalid filter ?category=unknown fails before the report query
+  ---
+  duration_ms: 1.0195
+  ...
+# Subtest: TB-67 invalid filter ?category=pothole,aliens fails before the report query
+ok 174 - TB-67 invalid filter ?category=pothole,aliens fails before the report query
+  ---
+  duration_ms: 1.1035
+  ...
+# Subtest: TB-67 invalid filter ?status=%7B%22%24ne%22%3Anull%7D fails before the report query
+ok 175 - TB-67 invalid filter ?status=%7B%22%24ne%22%3Anull%7D fails before the report query
+  ---
+  duration_ms: 0.8768
+  ...
+# Subtest: TB-67 invalid filter ?category=%24where fails before the report query
+ok 176 - TB-67 invalid filter ?category=%24where fails before the report query
+  ---
+  duration_ms: 0.6519
+  ...
+# Subtest: TB-67 blank filters retain the existing unfiltered behavior
+ok 177 - TB-67 blank filters retain the existing unfiltered behavior
+  ---
+  duration_ms: 0.9494
+  ...
+# Subtest: TB-67 identity and database-style query parameters cannot change the selected owner
+ok 178 - TB-67 identity and database-style query parameters cannot change the selected owner
+  ---
+  duration_ms: 0.9261
+  ...
+# Subtest: TB-67 serializer returns display data and strips internal actor/storage/database fields
+ok 179 - TB-67 serializer returns display data and strips internal actor/storage/database fields
+  ---
+  duration_ms: 1.1475
+  ...
+# Subtest: TB-67 rejection feedback remains available to the submitting resident
+ok 180 - TB-67 rejection feedback remains available to the submitting resident
+  ---
+  duration_ms: 0.7973
+  ...
+# Subtest: TB-67 pending and rejected evidence show their correct resident states and feedback
+ok 181 - TB-67 pending and rejected evidence show their correct resident states and feedback
+  ---
+  duration_ms: 1.0147
+  ...
+# Subtest: TB-67 a second request reflects changed data without mutating stored records
+ok 182 - TB-67 a second request reflects changed data without mutating stored records
+  ---
+  duration_ms: 1.1523
+  ...
+# Subtest: TB-67 database failure returns a generic error without private details
+ok 183 - TB-67 database failure returns a generic error without private details
+  ---
+  duration_ms: 13.4649
+  ...
+# Subtest: TB-67 browser client uses the real resident list with cookies even when the mock flag is true
+ok 184 - TB-67 browser client uses the real resident list with cookies even when the mock flag is true
+  ---
+  duration_ms: 1.4393
+  ...
+# Subtest: TB-67 browser client clears an expired session and redirects to login
+ok 185 - TB-67 browser client clears an expired session and redirects to login
+  ---
+  duration_ms: 1.0807
+  ...
+# Subtest: TB-67 a forbidden client request preserves the session without redirecting
+not ok 186 - TB-67 a forbidden client request preserves the session without redirecting
+  ---
+  duration_ms: 1.2195
+  location: 'C:\\Users\\Lenovo\\Downloads\\baladeye\\techtalks_baladEye\\tests\\offline\\tb67-my-reports.test.mjs:255:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected rejection.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    status: 403
+  operator: 'rejects'
+  stack: |-
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async TestContext.<anonymous> (file:///C:/Users/Lenovo/Downloads/baladeye/techtalks_baladEye/tests/offline/tb67-my-reports.test.mjs:256:21)
+    async Test.run (node:internal/test_runner/test:980:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+# Subtest: TB-67 client distinguishes a connection failure from a server failure
+ok 187 - TB-67 client distinguishes a connection failure from a server failure
+  ---
+  duration_ms: 1.1529
+  ...
+# Subtest: TB-68 anonymous callers receive an empty public list when no reports exist
+ok 188 - TB-68 anonymous callers receive an empty public list when no reports exist
+  ---
+  duration_ms: 1.7189
+  ...
+# Subtest: TB-68 unfiltered list includes all public states and never unpublished reports
+ok 189 - TB-68 unfiltered list includes all public states and never unpublished reports
+  ---
+  duration_ms: 3.3653
+  ...
+# Subtest: TB-68 approved is filtered using the stored status and evidence state
+ok 190 - TB-68 approved is filtered using the stored status and evidence state
+  ---
+  duration_ms: 1.9071
+  ...
+# Subtest: TB-68 in_progress is filtered using the stored status and evidence state
+ok 191 - TB-68 in_progress is filtered using the stored status and evidence state
+  ---
+  duration_ms: 0.9205
+  ...
+# Subtest: TB-68 waiting_confirmation is filtered using the stored status and evidence state
+ok 192 - TB-68 waiting_confirmation is filtered using the stored status and evidence state
+  ---
+  duration_ms: 0.7879
+  ...
+# Subtest: TB-68 resolved is filtered using the stored status and evidence state
+ok 193 - TB-68 resolved is filtered using the stored status and evidence state
+  ---
+  duration_ms: 0.8196
+  ...
+# Subtest: TB-68 rejected evidence remains publicly in progress
+ok 194 - TB-68 rejected evidence remains publicly in progress
+  ---
+  duration_ms: 1.924
+  ...
+# Subtest: TB-68 newest-first ordering uses submission time rather than insertion order
+ok 195 - TB-68 newest-first ordering uses submission time rather than insertion order
+  ---
+  duration_ms: 1.4471
+  ...
+# Subtest: TB-68 pothole accepts both category spellings without returning private records
+ok 196 - TB-68 pothole accepts both category spellings without returning private records
+  ---
+  duration_ms: 1.6927
+  ...
+# Subtest: TB-68 road accepts both category spellings without returning private records
+ok 197 - TB-68 road accepts both category spellings without returning private records
+  ---
+  duration_ms: 1.9682
+  ...
+# Subtest: TB-68 streetlight accepts both category spellings without returning private records
+ok 198 - TB-68 streetlight accepts both category spellings without returning private records
+  ---
+  duration_ms: 1.613
+  ...
+# Subtest: TB-68 garbage accepts both category spellings without returning private records
+ok 199 - TB-68 garbage accepts both category spellings without returning private records
+  ---
+  duration_ms: 1.1492
+  ...
+# Subtest: TB-68 water accepts both category spellings without returning private records
+ok 200 - TB-68 water accepts both category spellings without returning private records
+  ---
+  duration_ms: 1.2658
+  ...
+# Subtest: TB-68 other accepts both category spellings without returning private records
+ok 201 - TB-68 other accepts both category spellings without returning private records
+  ---
+  duration_ms: 0.9871
+  ...
+# Subtest: TB-68 repeated/comma statuses form a union intersected with category filters
+ok 202 - TB-68 repeated/comma statuses form a union intersected with category filters
+  ---
+  duration_ms: 2.0087
+  ...
+# Subtest: TB-68 invalid/private filter ?status=pending is rejected before listing reports
+ok 203 - TB-68 invalid/private filter ?status=pending is rejected before listing reports
+  ---
+  duration_ms: 1.1461
+  ...
+# Subtest: TB-68 invalid/private filter ?status=under_review is rejected before listing reports
+ok 204 - TB-68 invalid/private filter ?status=under_review is rejected before listing reports
+  ---
+  duration_ms: 0.9801
+  ...
+# Subtest: TB-68 invalid/private filter ?status=rejected is rejected before listing reports
+ok 205 - TB-68 invalid/private filter ?status=rejected is rejected before listing reports
+  ---
+  duration_ms: 0.8132
+  ...
+# Subtest: TB-68 invalid/private filter ?status=approved,pending is rejected before listing reports
+ok 206 - TB-68 invalid/private filter ?status=approved,pending is rejected before listing reports
+  ---
+  duration_ms: 0.7764
+  ...
+# Subtest: TB-68 invalid/private filter ?status=bogus is rejected before listing reports
+ok 207 - TB-68 invalid/private filter ?status=bogus is rejected before listing reports
+  ---
+  duration_ms: 0.8055
+  ...
+# Subtest: TB-68 invalid/private filter ?category=aliens is rejected before listing reports
+ok 208 - TB-68 invalid/private filter ?category=aliens is rejected before listing reports
+  ---
+  duration_ms: 0.6045
+  ...
+# Subtest: TB-68 invalid/private filter ?category=pothole,aliens is rejected before listing reports
+ok 209 - TB-68 invalid/private filter ?category=pothole,aliens is rejected before listing reports
+  ---
+  duration_ms: 0.5446
+  ...
+# Subtest: TB-68 invalid/private filter ?status=%7B%22%24ne%22%3Anull%7D is rejected before listing reports
+ok 210 - TB-68 invalid/private filter ?status=%7B%22%24ne%22%3Anull%7D is rejected before listing reports
+  ---
+  duration_ms: 0.6706
+  ...
+# Subtest: TB-68 unknown database-style parameters cannot broaden public visibility
+ok 211 - TB-68 unknown database-style parameters cannot broaden public visibility
+  ---
+  duration_ms: 1.8851
+  ...
+# Subtest: TB-68 blank filters and duplicate aliases retain unfiltered/nonduplicating behavior
+ok 212 - TB-68 blank filters and duplicate aliases retain unfiltered/nonduplicating behavior
+  ---
+  duration_ms: 1.313
+  ...
+# Subtest: TB-68 public output is an explicit allow-list, including an empty history
+ok 213 - TB-68 public output is an explicit allow-list, including an empty history
+  ---
+  duration_ms: 1.2377
+  ...
+# Subtest: TB-68 reports without photos omit the photo URL
+ok 214 - TB-68 reports without photos omit the photo URL
+  ---
+  duration_ms: 0.9859
+  ...
+# Subtest: TB-68 reads do not mutate records and later requests reflect publication/unpublication
+ok 215 - TB-68 reads do not mutate records and later requests reflect publication/unpublication
+  ---
+  duration_ms: 1.7145
+  ...
+# Subtest: TB-68 storage failure returns a generic response without internal details
+ok 216 - TB-68 storage failure returns a generic response without internal details
+  ---
+  duration_ms: 0.8435
+  ...
+# Subtest: TB-68 existing browser client uses the real public route even when sample-data mode is enabled
+ok 217 - TB-68 existing browser client uses the real public route even when sample-data mode is enabled
+  ---
+  duration_ms: 1.0417
+  ...
+# Subtest: TB-68 Explore service independently filters private records and strips private fields
+ok 218 - TB-68 Explore service independently filters private records and strips private fields
+  ---
+  duration_ms: 1.0851
+  ...
+# Subtest: TB-69 public detail returns 404 for pending, even when signed in as owner
+ok 219 - TB-69 public detail returns 404 for pending, even when signed in as owner
+  ---
+  duration_ms: 1.8805
+  ...
+# Subtest: TB-69 owner/admin detail access and other-resident isolation for pending
+ok 220 - TB-69 owner/admin detail access and other-resident isolation for pending
+  ---
+  duration_ms: 1.6791
+  ...
+# Subtest: TB-69 assigned municipality access is restricted to public pending reports
+ok 221 - TB-69 assigned municipality access is restricted to public pending reports
+  ---
+  duration_ms: 0.8493
+  ...
+# Subtest: TB-69 public detail returns 404 for under_review, even when signed in as owner
+ok 222 - TB-69 public detail returns 404 for under_review, even when signed in as owner
+  ---
+  duration_ms: 1.5393
+  ...
+# Subtest: TB-69 owner/admin detail access and other-resident isolation for under_review
+ok 223 - TB-69 owner/admin detail access and other-resident isolation for under_review
+  ---
+  duration_ms: 1.2188
+  ...
+# Subtest: TB-69 assigned municipality access is restricted to public under_review reports
+ok 224 - TB-69 assigned municipality access is restricted to public under_review reports
+  ---
+  duration_ms: 0.9551
+  ...
+# Subtest: TB-69 public detail returns 200 for approved, even when signed in as owner
+ok 225 - TB-69 public detail returns 200 for approved, even when signed in as owner
+  ---
+  duration_ms: 1.0562
+  ...
+# Subtest: TB-69 owner/admin detail access and other-resident isolation for approved
+ok 226 - TB-69 owner/admin detail access and other-resident isolation for approved
+  ---
+  duration_ms: 1.3783
+  ...
+# Subtest: TB-69 assigned municipality access is restricted to public approved reports
+ok 227 - TB-69 assigned municipality access is restricted to public approved reports
+  ---
+  duration_ms: 0.843
+  ...
+# Subtest: TB-69 public detail returns 200 for in_progress, even when signed in as owner
+ok 228 - TB-69 public detail returns 200 for in_progress, even when signed in as owner
+  ---
+  duration_ms: 0.88
+  ...
+# Subtest: TB-69 owner/admin detail access and other-resident isolation for in_progress
+ok 229 - TB-69 owner/admin detail access and other-resident isolation for in_progress
+  ---
+  duration_ms: 1.5827
+  ...
+# Subtest: TB-69 assigned municipality access is restricted to public in_progress reports
+ok 230 - TB-69 assigned municipality access is restricted to public in_progress reports
+  ---
+  duration_ms: 1.1738
+  ...
+# Subtest: TB-69 public detail returns 200 for resolved, even when signed in as owner
+ok 231 - TB-69 public detail returns 200 for resolved, even when signed in as owner
+  ---
+  duration_ms: 1.2735
+  ...
+# Subtest: TB-69 owner/admin detail access and other-resident isolation for resolved
+ok 232 - TB-69 owner/admin detail access and other-resident isolation for resolved
+  ---
+  duration_ms: 2.2831
+  ...
+# Subtest: TB-69 assigned municipality access is restricted to public resolved reports
+ok 233 - TB-69 assigned municipality access is restricted to public resolved reports
+  ---
+  duration_ms: 1.4518
+  ...
+# Subtest: TB-69 public detail returns 404 for rejected, even when signed in as owner
+ok 234 - TB-69 public detail returns 404 for rejected, even when signed in as owner
+  ---
+  duration_ms: 1.3347
+  ...
+# Subtest: TB-69 owner/admin detail access and other-resident isolation for rejected
+ok 235 - TB-69 owner/admin detail access and other-resident isolation for rejected
+  ---
+  duration_ms: 1.9171
+  ...
+# Subtest: TB-69 assigned municipality access is restricted to public rejected reports
+ok 236 - TB-69 assigned municipality access is restricted to public rejected reports
+  ---
+  duration_ms: 1.4897
+  ...
+# Subtest: TB-69 private details require authentication before looking up a report
+ok 237 - TB-69 private details require authentication before looking up a report
+  ---
+  duration_ms: 1.1097
+  ...
+# Subtest: TB-69 expired/forged/deleted sessions cannot access owner details
+ok 238 - TB-69 expired/forged/deleted sessions cannot access owner details
+  ---
+  duration_ms: 1.3759
+  ...
+# Subtest: TB-69 municipality reassignment/account unlinking immediately removes private-detail access
+ok 239 - TB-69 municipality reassignment/account unlinking immediately removes private-detail access
+  ---
+  duration_ms: 1.5575
+  ...
+# Subtest: TB-69 changing an owner account to municipality does not bypass assignment guards
+ok 240 - TB-69 changing an owner account to municipality does not bypass assignment guards
+  ---
+  duration_ms: 0.9962
+  ...
+# Subtest: TB-69 missing and non-public ids use identical public 404 responses
+ok 241 - TB-69 missing and non-public ids use identical public 404 responses
+  ---
+  duration_ms: 1.2556
+  ...
+# Subtest: TB-69 malformed/database-style ids are treated as literal codes without exposing data
+ok 242 - TB-69 malformed/database-style ids are treated as literal codes without exposing data
+  ---
+  duration_ms: 2.1863
+  ...
+# Subtest: TB-69 public detail strips timeline, repair evidence, rejection, actors and raw storage ids
+ok 243 - TB-69 public detail strips timeline, repair evidence, rejection, actors and raw storage ids
+  ---
+  duration_ms: 1.4382
+  ...
+# Subtest: TB-69 owner details include safe history and rejection feedback without actor identities
+ok 244 - TB-69 owner details include safe history and rejection feedback without actor identities
+  ---
+  duration_ms: 1.5328
+  ...
+# Subtest: TB-69 public details become inaccessible immediately after unpublication on a later request
+ok 245 - TB-69 public details become inaccessible immediately after unpublication on a later request
+  ---
+  duration_ms: 1.5157
+  ...
+# Subtest: TB-69 Explore detail returns null for missing/private reports and only safe public data otherwise
+ok 246 - TB-69 Explore detail returns null for missing/private reports and only safe public data otherwise
+  ---
+  duration_ms: 1.6084
+  ...
+# Subtest: TB-69 browser clients choose the public or authenticated endpoint and encode the id
+ok 247 - TB-69 browser clients choose the public or authenticated endpoint and encode the id
+  ---
+  duration_ms: 2.7864
+  ...
+# Subtest: TB-69 a missing public report does not clear the browser session
+ok 248 - TB-69 a missing public report does not clear the browser session
+  ---
+  duration_ms: 1.2567
+  ...
+# Subtest: TB-69 an expired authenticated detail request clears the browser session and requests login
+ok 249 - TB-69 an expired authenticated detail request clears the browser session and requests login
+  ---
+  duration_ms: 1.4316
+  ...
+# Subtest: TB-69 storage failures are generic and reading never changes a report
+ok 250 - TB-69 storage failures are generic and reading never changes a report
+  ---
+  duration_ms: 1.0437
+  ...
+# Subtest: TB-70 history factory records default time and retains explicit time/note/actor
+ok 251 - TB-70 history factory records default time and retains explicit time/note/actor
+  ---
+  duration_ms: 0.9716
+  ...
+# Subtest: TB-70 submitted renders resident/admin history without disclosing actor objects
+ok 252 - TB-70 submitted renders resident/admin history without disclosing actor objects
+  ---
+  duration_ms: 1.6723
+  ...
+# Subtest: TB-70 approved renders resident/admin history without disclosing actor objects
+ok 253 - TB-70 approved renders resident/admin history without disclosing actor objects
+  ---
+  duration_ms: 26.072
+  ...
+# Subtest: TB-70 rejected renders resident/admin history without disclosing actor objects
+ok 254 - TB-70 rejected renders resident/admin history without disclosing actor objects
+  ---
+  duration_ms: 2.3803
+  ...
+# Subtest: TB-70 assigned renders resident/admin history without disclosing actor objects
+ok 255 - TB-70 assigned renders resident/admin history without disclosing actor objects
+  ---
+  duration_ms: 1.214
+  ...
+# Subtest: TB-70 progress renders resident/admin history without disclosing actor objects
+ok 256 - TB-70 progress renders resident/admin history without disclosing actor objects
+  ---
+  duration_ms: 2.8587
+  ...
+# Subtest: TB-70 evidence_submitted renders resident/admin history without disclosing actor objects
+ok 257 - TB-70 evidence_submitted renders resident/admin history without disclosing actor objects
+  ---
+  duration_ms: 1.6137
+  ...
+# Subtest: TB-70 evidence_rejected renders resident/admin history without disclosing actor objects
+ok 258 - TB-70 evidence_rejected renders resident/admin history without disclosing actor objects
+  ---
+  duration_ms: 0.9307
+  ...
+# Subtest: TB-70 resolved renders resident/admin history without disclosing actor objects
+ok 259 - TB-70 resolved renders resident/admin history without disclosing actor objects
+  ---
+  duration_ms: 0.95
+  ...
+# Subtest: TB-70 unpublished renders resident/admin history without disclosing actor objects
+ok 260 - TB-70 unpublished renders resident/admin history without disclosing actor objects
+  ---
+  duration_ms: 1.002
+  ...
+# Subtest: TB-70 serializers preserve stored event order, retain notes and leave source history unchanged
+ok 261 - TB-70 serializers preserve stored event order, retain notes and leave source history unchanged
+  ---
+  duration_ms: 1.7402
+  ...
+# Subtest: TB-70 real Mongoose schema accepts all nine events and rejects storing waiting_confirmation
+ok 262 - TB-70 real Mongoose schema accepts all nine events and rejects storing waiting_confirmation
+  ---
+  duration_ms: 25.3504
+  ...
+# Subtest: TB-70 real Mongoose schema rejects unknown events and missing time/status
+ok 263 - TB-70 real Mongoose schema rejects unknown events and missing time/status
+  ---
+  duration_ms: 3.3451
+  ...
+# Subtest: TB-70 actual services append a complete repair/resubmission history without storing a display state
+ok 264 - TB-70 actual services append a complete repair/resubmission history without storing a display state
+  ---
+  duration_ms: 4.2496
+  ...
+# Subtest: TB-70 rejected reports append one rejection event and repeated decisions do not append
+ok 265 - TB-70 rejected reports append one rejection event and repeated decisions do not append
+  ---
+  duration_ms: 1.2902
+  ...
+# Subtest: TB-70 failed progress writes do not append history or change the report
+ok 266 - TB-70 failed progress writes do not append history or change the report
+  ---
+  duration_ms: 1.485
+  ...
+# Subtest: TB-70 pending evidence blocks progress and duplicate submissions without extra history
+ok 267 - TB-70 pending evidence blocks progress and duplicate submissions without extra history
+  ---
+  duration_ms: 2.2179
+  ...
+# Subtest: TB-70 unpublish records under_review once and retained prior history remains intact
+ok 268 - TB-70 unpublish records under_review once and retained prior history remains intact
+  ---
+  duration_ms: 2.4917
+  ...
+# Subtest: TB-79 empty data returns the complete numeric contract with zero counts
+ok 269 - TB-79 empty data returns the complete numeric contract with zero counts
+  ---
+  duration_ms: 1.7772
+  ...
+# Subtest: TB-79 counts all six report statuses, including private reports
+ok 270 - TB-79 counts all six report statuses, including private reports
+  ---
+  duration_ms: 1.3376
+  ...
+# Subtest: TB-79 statuses absent from the data still return zero
+ok 271 - TB-79 statuses absent from the data still return zero
+  ---
+  duration_ms: 1.0892
+  ...
+# Subtest: TB-79 review queue counts only pending and under-review reports
+ok 272 - TB-79 review queue counts only pending and under-review reports
+  ---
+  duration_ms: 1.2542
+  ...
+# Subtest: TB-79 openFlags counts open flag records, excluding handled flags
+ok 273 - TB-79 openFlags counts open flag records, excluding handled flags
+  ---
+  duration_ms: 0.9794
+  ...
+# Subtest: TB-79 pending evidence counts only pending evidence on in-progress reports
+ok 274 - TB-79 pending evidence counts only pending evidence on in-progress reports
+  ---
+  duration_ms: 1.0617
+  ...
+# Subtest: TB-79 subsequent requests reflect report decisions, flags, and evidence changes
+ok 275 - TB-79 subsequent requests reflect report decisions, flags, and evidence changes
+  ---
+  duration_ms: 1.7581
+  ...
+# Subtest: TB-79 statistics contain only counts, without report or account details
+ok 276 - TB-79 statistics contain only counts, without report or account details
+  ---
+  duration_ms: 0.9788
+  ...
+# Subtest: TB-79 signed-out callers receive 401 before statistics are queried
+ok 277 - TB-79 signed-out callers receive 401 before statistics are queried
+  ---
+  duration_ms: 0.8088
+  ...
+# Subtest: TB-79 resident and municipality accounts receive 403 before statistics are queried
+ok 278 - TB-79 resident and municipality accounts receive 403 before statistics are queried
+  ---
+  duration_ms: 1.0463
+  ...
+# Subtest: TB-79 expired and forged tokens cannot access statistics
+ok 279 - TB-79 expired and forged tokens cannot access statistics
+  ---
+  duration_ms: 1.0496
+  ...
+# Subtest: TB-79 role changes and deleted accounts invalidate admin access
+ok 280 - TB-79 role changes and deleted accounts invalidate admin access
+  ---
+  duration_ms: 1.2616
+  ...
+# Subtest: TB-79 client role claims cannot grant access or filter global counts
+ok 281 - TB-79 client role claims cannot grant access or filter global counts
+  ---
+  duration_ms: 1.1243
+  ...
+# Subtest: TB-79 failed storage returns a generic 500 rather than false zero statistics
+ok 282 - TB-79 failed storage returns a generic 500 rather than false zero statistics
+  ---
+  duration_ms: 0.8324
+  ...
+# Subtest: TB-80 an empty flag list returns a JSON array
+ok 283 - TB-80 an empty flag list returns a JSON array
+  ---
+  duration_ms: 1.3111
+  ...
+# Subtest: TB-80 flags are newest first and serialized without internal fields
+ok 284 - TB-80 flags are newest first and serialized without internal fields
+  ---
+  duration_ms: 1.0137
+  ...
+# Subtest: TB-80 status filters support one value, comma lists, and repeated parameters
+ok 285 - TB-80 status filters support one value, comma lists, and repeated parameters
+  ---
+  duration_ms: 2.4949
+  ...
+# Subtest: TB-80 unknown filter values return 400 before flag records are queried
+ok 286 - TB-80 unknown filter values return 400 before flag records are queried
+  ---
+  duration_ms: 1.3116
+  ...
+# Subtest: TB-80 all three endpoints require login before accessing moderation data
+ok 287 - TB-80 all three endpoints require login before accessing moderation data
+  ---
+  duration_ms: 1.0975
+  ...
+# Subtest: TB-80 resident and municipality accounts cannot list or moderate flags
+ok 288 - TB-80 resident and municipality accounts cannot list or moderate flags
+  ---
+  duration_ms: 1.286
+  ...
+# Subtest: TB-80 expired or forged session cookies cannot reach flag data
+ok 289 - TB-80 expired or forged session cookies cannot reach flag data
+  ---
+  duration_ms: 1.5573
+  ...
+# Subtest: TB-80 changing or deleting an admin account invalidates moderation access
+ok 290 - TB-80 changing or deleting an admin account invalidates moderation access
+  ---
+  duration_ms: 0.8073
+  ...
+# Subtest: TB-80 authentication takes priority over invalid filters and invalid JSON
+ok 291 - TB-80 authentication takes priority over invalid filters and invalid JSON
+  ---
+  duration_ms: 0.7714
+  ...
+# Subtest: TB-80 both decisions reject malformed or missing JSON without writes
+ok 292 - TB-80 both decisions reject malformed or missing JSON without writes
+  ---
+  duration_ms: 1.5264
+  ...
+# Subtest: TB-80 both decisions reject non-object bodies and non-text or oversized notes
+ok 293 - TB-80 both decisions reject non-object bodies and non-text or oversized notes
+  ---
+  duration_ms: 5.4228
+  ...
+# Subtest: TB-80 dismissing closes the flag and leaves the complete report unchanged
+ok 294 - TB-80 dismissing closes the flag and leaves the complete report unchanged
+  ---
+  duration_ms: 1.3841
+  ...
+# Subtest: TB-80 a decision note may be omitted and defaults to empty text
+ok 295 - TB-80 a decision note may be omitted and defaults to empty text
+  ---
+  duration_ms: 0.8503
+  ...
+# Subtest: TB-80 notes accept the existing 500-character limit after trimming
+ok 296 - TB-80 notes accept the existing 500-character limit after trimming
+  ---
+  duration_ms: 1.4124
+  ...
+# Subtest: TB-80 client-supplied identities and report codes cannot replace the real actor or target
+ok 297 - TB-80 client-supplied identities and report codes cannot replace the real actor or target
+  ---
+  duration_ms: 1.1095
+  ...
+# Subtest: TB-80 malformed and missing flag IDs return 404 without changing data
+ok 298 - TB-80 malformed and missing flag IDs return 404 without changing data
+  ---
+  duration_ms: 2.6878
+  ...
+# Subtest: TB-80 neither handled flag status can be moderated a second time
+ok 299 - TB-80 neither handled flag status can be moderated a second time
+  ---
+  duration_ms: 2.1774
+  ...
+# Subtest: TB-80 a repeated dismiss preserves the first decision and actor note
+ok 300 - TB-80 a repeated dismiss preserves the first decision and actor note
+  ---
+  duration_ms: 1.2822
+  ...
+# Subtest: TB-80 unpublishing an approved report closes its flag and records admin history
+ok 301 - TB-80 unpublishing an approved report closes its flag and records admin history
+  ---
+  duration_ms: 1.1841
+  ...
+# Subtest: TB-80 unpublishing an in_progress report closes its flag and records admin history
+ok 302 - TB-80 unpublishing an in_progress report closes its flag and records admin history
+  ---
+  duration_ms: 0.9877
+  ...
+# Subtest: TB-80 unpublishing an resolved report closes its flag and records admin history
+ok 303 - TB-80 unpublishing an resolved report closes its flag and records admin history
+  ---
+  duration_ms: 1.5461
+  ...
+# Subtest: TB-80 private report statuses cannot be unpublished and their flags stay open
+ok 304 - TB-80 private report statuses cannot be unpublished and their flags stay open
+  ---
+  duration_ms: 1.7602
+  ...
+# Subtest: TB-80 a flag pointing to a missing report returns 404 and is reopened
+ok 305 - TB-80 a flag pointing to a missing report returns 404 and is reopened
+  ---
+  duration_ms: 0.7731
+  ...
+# Subtest: TB-80 a repeated unpublish cannot append another history entry
+ok 306 - TB-80 a repeated unpublish cannot append another history entry
+  ---
+  duration_ms: 1.0996
+  ...
+# Subtest: TB-80 competing decisions on one flag have one winner in simulated storage
+ok 307 - TB-80 competing decisions on one flag have one winner in simulated storage
+  ---
+  duration_ms: 0.949
+  ...
+# Subtest: TB-80 a second flag cannot unpublish the same withdrawn report again
+ok 308 - TB-80 a second flag cannot unpublish the same withdrawn report again
+  ---
+  duration_ms: 1.2643
+  ...
+# Subtest: TB-80 handled and open list filters reflect moderation decisions
+ok 309 - TB-80 handled and open list filters reflect moderation decisions
+  ---
+  duration_ms: 1.2384
+  ...
+# Subtest: TB-80 flag read failures return a generic 500 without internal storage details
+ok 310 - TB-80 flag read failures return a generic 500 without internal storage details
+  ---
+  duration_ms: 0.7507
+  ...
+# Subtest: TB-80 a failed flag write does not modify the report
+ok 311 - TB-80 a failed flag write does not modify the report
+  ---
+  duration_ms: 0.8447
+  ...
+# Subtest: TB-80 a report write failure aborts the flag decision without compensation
+ok 312 - TB-80 a report write failure aborts the flag decision without compensation
+  ---
+  duration_ms: 1.0849
+  ...
+# Subtest: TB-80 a commit failure leaves both flag and report unchanged in simulated storage
+ok 313 - TB-80 a commit failure leaves both flag and report unchanged in simulated storage
+  ---
+  duration_ms: 14.373
+  ...
+# Subtest: TB-80 flag and report writes use the same explicit transaction session
+ok 314 - TB-80 flag and report writes use the same explicit transaction session
+  ---
+  duration_ms: 1.0036
+  ...
+# Subtest: TB-80 existence checks for missing flags and reports use the transaction session
+ok 315 - TB-80 existence checks for missing flags and reports use the transaction session
+  ---
+  duration_ms: 1.3001
+  ...
+# Subtest: TB-80 unsupported or unavailable transactions do not fall back to separate writes
+ok 316 - TB-80 unsupported or unavailable transactions do not fall back to separate writes
+  ---
+  duration_ms: 0.6512
+  ...
+# Subtest: TB-80 transaction conflict retry cannot overwrite a concurrent flag dismissal
+ok 317 - TB-80 transaction conflict retry cannot overwrite a concurrent flag dismissal
+  ---
+  duration_ms: 0.7997
+  ...
+# Subtest: TB-80 a retried transaction records exactly one successful report history entry
+ok 318 - TB-80 a retried transaction records exactly one successful report history entry
+  ---
+  duration_ms: 0.9055
+  ...
+# Subtest: TB-80 dismiss remains a single-document operation without a transaction
+ok 319 - TB-80 dismiss remains a single-document operation without a transaction
+  ---
+  duration_ms: 0.6526
+  ...
+# Subtest: TB-81 submission stores pending evidence and history without resolving the report
+ok 320 - TB-81 submission stores pending evidence and history without resolving the report
+  ---
+  duration_ms: 3.3432
+  ...
+# Subtest: TB-81 comments are optional and accept the 300-character limit after trimming
+ok 321 - TB-81 comments are optional and accept the 300-character limit after trimming
+  ---
+  duration_ms: 2.1405
+  ...
+# Subtest: TB-81 signed-out, resident, admin, and unlinked accounts cannot submit
+ok 322 - TB-81 signed-out, resident, admin, and unlinked accounts cannot submit
+  ---
+  duration_ms: 1.4244
+  ...
+# Subtest: TB-81 expired, tampered, demoted, and deleted staff sessions are rejected
+ok 323 - TB-81 expired, tampered, demoted, and deleted staff sessions are rejected
+  ---
+  duration_ms: 1.5849
+  ...
+# Subtest: TB-81 foreign, unassigned, missing, and private reports are hidden before storing a photo
+ok 324 - TB-81 foreign, unassigned, missing, and private reports are hidden before storing a photo
+  ---
+  duration_ms: 4.7698
+  ...
+# Subtest: TB-81 approved or resolved reports and already-pending evidence cannot accept submissions
+ok 325 - TB-81 approved or resolved reports and already-pending evidence cannot accept submissions
+  ---
+  duration_ms: 3.694
+  ...
+# Subtest: TB-81 invalid report codes are rejected before storing files
+ok 326 - TB-81 invalid report codes are rejected before storing files
+  ---
+  duration_ms: 1.1665
+  ...
+# Subtest: TB-81 unexpected fields, duplicate comments, and oversized comments are rejected
+ok 327 - TB-81 unexpected fields, duplicate comments, and oversized comments are rejected
+  ---
+  duration_ms: 5.5075
+  ...
+# Subtest: TB-81 the real server validator rejects forged metadata and invalid comment types
+ok 328 - TB-81 the real server validator rejects forged metadata and invalid comment types
+  ---
+  duration_ms: 0.4988
+  ...
+# Subtest: TB-81 missing, duplicate, text, and empty photo fields are rejected
+ok 329 - TB-81 missing, duplicate, text, and empty photo fields are rejected
+  ---
+  duration_ms: 3.0109
+  ...
+# Subtest: TB-81 JPG/PNG upload validation checks bytes, MIME, and the existing four MB limit
+ok 330 - TB-81 JPG/PNG upload validation checks bytes, MIME, and the existing four MB limit
+  ---
+  duration_ms: 8.0684
+  ...
+# Subtest: TB-81 invalid multipart bodies and oversized declared requests are rejected
+ok 331 - TB-81 invalid multipart bodies and oversized declared requests are rejected
+  ---
+  duration_ms: 1.0912
+  ...
+# Subtest: TB-81 a second submission while pending cannot overwrite evidence or history
+ok 332 - TB-81 a second submission while pending cannot overwrite evidence or history
+  ---
+  duration_ms: 1.9904
+  ...
+# Subtest: TB-81 pending evidence is in the existing admin review queue
+ok 333 - TB-81 pending evidence is in the existing admin review queue
+  ---
+  duration_ms: 1.9014
+  ...
+# Subtest: TB-81 pending photos remain private but reporter, assigned staff, and admin can read them
+ok 334 - TB-81 pending photos remain private but reporter, assigned staff, and admin can read them
+  ---
+  duration_ms: 3.7505
+  ...
+# Subtest: TB-81 the existing admin approval resolves the report and publishes the photo
+ok 335 - TB-81 the existing admin approval resolves the report and publishes the photo
+  ---
+  duration_ms: 1.9291
+  ...
+# Subtest: TB-81 admin rejection allows resubmission and replaces rejected evidence cleanly
+ok 336 - TB-81 admin rejection allows resubmission and replaces rejected evidence cleanly
+  ---
+  duration_ms: 3.2163
+  ...
+# Subtest: TB-81 competing uploads keep one submission and remove the unused new photo in simulated storage
+ok 337 - TB-81 competing uploads keep one submission and remove the unused new photo in simulated storage
+  ---
+  duration_ms: 1.795
+  ...
+# Subtest: TB-81 reassignment and withdrawal during upload cannot change the report
+ok 338 - TB-81 reassignment and withdrawal during upload cannot change the report
+  ---
+  duration_ms: 2.4317
+  ...
+# Subtest: TB-81 resolution during upload returns conflict and cleans the unreferenced photo
+ok 339 - TB-81 resolution during upload returns conflict and cleans the unreferenced photo
+  ---
+  duration_ms: 1.0736
+  ...
+# Subtest: TB-81 rejected-evidence version guards prevent overwriting a newer rejection
+ok 340 - TB-81 rejected-evidence version guards prevent overwriting a newer rejection
+  ---
+  duration_ms: 1.2027
+  ...
+# Subtest: TB-81 storage read and photo-save failures do not update the report
+ok 341 - TB-81 storage read and photo-save failures do not update the report
+  ---
+  duration_ms: 2.3682
+  ...
+# Subtest: TB-81 a report write failure removes an unreferenced new photo
+ok 342 - TB-81 a report write failure removes an unreferenced new photo
+  ---
+  duration_ms: 1.4654
+  ...
+# Subtest: TB-81 a lost write acknowledgement never deletes a committed evidence photo
+ok 343 - TB-81 a lost write acknowledgement never deletes a committed evidence photo
+  ---
+  duration_ms: 1.9831
+  ...
+# Subtest: TB-81 uncertain cleanup lookup retains the photo rather than risking a dangling reference
+ok 344 - TB-81 uncertain cleanup lookup retains the photo rather than risking a dangling reference
+  ---
+  duration_ms: 1.2342
+  ...
+# Subtest: TB-81 cleanup failure does not mask the submission error
+ok 345 - TB-81 cleanup failure does not mask the submission error
+  ---
+  duration_ms: 1.1758
+  ...
+# Subtest: TB-81 failure to clean an older rejected photo does not undo a valid new submission
+ok 346 - TB-81 failure to clean an older rejected photo does not undo a valid new submission
+  ---
+  duration_ms: 1.2116
+  ...
+# Subtest: TB-81 returning a report to review hides its pending photo from the municipality
+ok 347 - TB-81 returning a report to review hides its pending photo from the municipality
+  ---
+  duration_ms: 1.531
+  ...
+# Subtest: TB-82 compresses image/png and streams its exact stored bytes with generated metadata
+ok 348 - TB-82 compresses image/png and streams its exact stored bytes with generated metadata
+  ---
+  duration_ms: 66.7614
+  ...
+# Subtest: TB-82 compresses image/jpeg and streams its exact stored bytes with generated metadata
+ok 349 - TB-82 compresses image/jpeg and streams its exact stored bytes with generated metadata
+  ---
+  duration_ms: 316.3632
+  ...
+# Subtest: TB-82 equal filenames still receive independent file IDs
+ok 350 - TB-82 equal filenames still receive independent file IDs
+  ---
+  duration_ms: 8.4397
+  ...
+# Subtest: TB-82 validation accepts the four MB boundary and rejects one byte over it
+ok 351 - TB-82 validation accepts the four MB boundary and rejects one byte over it
+  ---
+  duration_ms: 8.0639
+  ...
+# Subtest: TB-82 missing, duplicate, text, or empty photo fields fail before storage
+ok 352 - TB-82 missing, duplicate, text, or empty photo fields fail before storage
+  ---
+  duration_ms: 1.0908
+  ...
+# Subtest: TB-82 unsupported MIME, mismatched MIME, and false image signatures are rejected
+ok 353 - TB-82 unsupported MIME, mismatched MIME, and false image signatures are rejected
+  ---
+  duration_ms: 1.0281
+  ...
+# Subtest: TB-82 invalid multipart and oversized declared requests fail before storage
+ok 354 - TB-82 invalid multipart and oversized declared requests fail before storage
+  ---
+  duration_ms: 1.0018
+  ...
+# Subtest: TB-82 malformed stored IDs return no photo without creating a bucket
+ok 355 - TB-82 malformed stored IDs return no photo without creating a bucket
+  ---
+  duration_ms: 0.5801
+  ...
+# Subtest: TB-82 a valid but missing stored ID returns no photo without a download
+ok 356 - TB-82 a valid but missing stored ID returns no photo without a download
+  ---
+  duration_ms: 1.1835
+  ...
+# Subtest: TB-82 an unconnected database fails before a file can be created
+ok 357 - TB-82 an unconnected database fails before a file can be created
+  ---
+  duration_ms: 6.0267
+  ...
+# Subtest: TB-82 private responses set exact type, size, nosniff, and no-store headers
+ok 358 - TB-82 private responses set exact type, size, nosniff, and no-store headers
+  ---
+  duration_ms: 5.349
+  ...
+# Subtest: TB-82 missing file responses become a safe 404
+ok 359 - TB-82 missing file responses become a safe 404
+  ---
+  duration_ms: 0.9265
+  ...
+# Subtest: TB-82 anonymous and foreign accounts cannot trigger a pending photo download
+ok 360 - TB-82 anonymous and foreign accounts cannot trigger a pending photo download
+  ---
+  duration_ms: 5.3959
+  ...
+# Subtest: TB-82 reporter, assigned staff, and admin receive private pending photo streams
+ok 361 - TB-82 reporter, assigned staff, and admin receive private pending photo streams
+  ---
+  duration_ms: 6.6413
+  ...
+# Subtest: TB-82 approved evidence is public only while its report is public
+ok 362 - TB-82 approved evidence is public only while its report is public
+  ---
+  duration_ms: 7.0321
+  ...
+# Subtest: TB-82 rejected evidence stays private
+ok 363 - TB-82 rejected evidence stays private
+  ---
+  duration_ms: 5.5291
+  ...
+# Subtest: TB-82 explicitly deleting a stored photo removes its metadata and chunks
+ok 364 - TB-82 explicitly deleting a stored photo removes its metadata and chunks
+  ---
+  duration_ms: 4.7905
+  ...
+# Subtest: TB-82 a mid-stream write failure cleans partial chunks and preserves the original error
+ok 365 - TB-82 a mid-stream write failure cleans partial chunks and preserves the original error
+  ---
+  duration_ms: 4.9681
+  ...
+# Subtest: TB-82 a final metadata failure still cleans chunks when abort is no longer allowed
+ok 366 - TB-82 a final metadata failure still cleans chunks when abort is no longer allowed
+  ---
+  duration_ms: 5.3733
+  ...
+# Subtest: TB-82 a lost final acknowledgement cleans the unreferenced file and chunks
+ok 367 - TB-82 a lost final acknowledgement cleans the unreferenced file and chunks
+  ---
+  duration_ms: 7.3384
+  ...
+# Subtest: TB-82 explicit cleanup works when abort fails
+ok 368 - TB-82 explicit cleanup works when abort fails
+  ---
+  duration_ms: 5.7871
+  ...
+# Subtest: TB-82 metadata cleanup failure does not block chunk cleanup or mask the upload error
+ok 369 - TB-82 metadata cleanup failure does not block chunk cleanup or mask the upload error
+  ---
+  duration_ms: 5.4883
+  ...
+# Subtest: TB-82 chunk cleanup failure is logged while preserving the upload error
+ok 370 - TB-82 chunk cleanup failure is logged while preserving the upload error
+  ---
+  duration_ms: 5.4468
+  ...
+# Subtest: TB-82 synchronous cleanup failures cannot replace the original upload error
+ok 371 - TB-82 synchronous cleanup failures cannot replace the original upload error
+  ---
+  duration_ms: 6.2874
+  ...
+# Subtest: TB-82 cleaning a failed upload leaves earlier stored evidence untouched
+ok 372 - TB-82 cleaning a failed upload leaves earlier stored evidence untouched
+  ---
+  duration_ms: 160.0803
+  ...
+1..372
+# tests 372
+# suites 0
+# pass 367
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10745.922
