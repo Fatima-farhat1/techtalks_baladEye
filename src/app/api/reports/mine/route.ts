@@ -10,7 +10,7 @@ const STATUSES = Object.keys(STATUS_META) as ReportStatus[];
 
 /** The signed-in resident's reports, optionally filtered by `status` and `category` (TB-71). */
 export const GET = route(async (request) => {
-  const user = await requireUser("resident");
+  const user = await requireUser("resident", "admin");
   const params = new URL(request.url).searchParams;
   const reports = await listReportsOf(user.id, {
     statuses: parseStatusFilter(params, STATUSES),

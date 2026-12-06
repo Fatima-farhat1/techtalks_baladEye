@@ -72,7 +72,7 @@ export function Navbar({ role = "guest", user = null, onLogout }: NavbarProps) {
           </span>
           {user ? (
             <>
-              {role === "resident" && (
+              {(role === "resident" || role === "admin") && (
                 <Link href="/report/new" className={buttonStyles({ variant: "primary" })}>
                   <Plus className="size-4" aria-hidden /> {t("Report an Issue")}
                 </Link>

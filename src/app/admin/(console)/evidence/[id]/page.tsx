@@ -1,3 +1,4 @@
+import { getSessionUser } from "@/server/auth/session";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CATEGORY_META } from "@/features/reports/constants";
@@ -14,6 +15,7 @@ import { T, Trans, LocalDate } from "@/lib/i18n/T";
 /** TB-35: original vs after-repair photos, municipality comment, verify actions and result. */
 export default async function EvidenceDetailPage({ params }: PageProps<"/admin/evidence/[id]">) {
   const { id } = await params;
+  const me = await getSessionUser();
   const r = await getAdminReport(id);
   if (!r || !r.evidence) notFound();
   const ev = r.evidence;
@@ -107,7 +109,7 @@ export default async function EvidenceDetailPage({ params }: PageProps<"/admin/e
               <p className="mb-4 mt-1 text-[13.5px] text-[color:var(--muted)]">
                 <Trans text="Approving marks the report {resolved} and opens it for repair ratings. Rejecting needs a reason." parts={{ resolved: <b><T>{"Resolved"}</T></b> }} />
               </p>
-              <EvidenceDecisionButtons reportId={r.id} reportTitle={title} />
+              <EvidenceDecisionButtons reportId={r.id} reportTitle={title} own={r.reporter.id === me?.id} />
             </>
           ) : ev.status === "approved" ? (
             <p className="mt-3 flex items-start gap-2 rounded-[var(--r-sm)] bg-[color:var(--green-soft)] px-4 py-3 text-[14px] font-semibold text-[color:var(--green-ink)]">

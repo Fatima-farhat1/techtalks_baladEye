@@ -1,4 +1,4 @@
-import { Camera, FileText, Home, Info, LayoutDashboard, Map, type LucideIcon } from "lucide-react";
+import { Camera, FileText, Home, Info, LayoutDashboard, Map, ShieldCheck, type LucideIcon } from "lucide-react";
 import type { Role } from "@/types";
 
 export interface NavItem {
@@ -8,6 +8,13 @@ export interface NavItem {
 }
 
 // UI navigation only. Real authorization is enforced by the backend (TB-19).
+const RESIDENT_NAV: NavItem[] = [
+  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { label: "My Reports", href: "/my-reports", icon: FileText },
+  { label: "Explore Reports", href: "/explore", icon: Map },
+  { label: "How It Works", href: "/how-it-works", icon: Info },
+];
+
 export const NAV_ITEMS: Record<Role, NavItem[]> = {
   guest: [
     { label: "Home", href: "/", icon: Home },
@@ -15,15 +22,11 @@ export const NAV_ITEMS: Record<Role, NavItem[]> = {
     { label: "Report an Issue", href: "/report/new", icon: Camera },
     { label: "How It Works", href: "/how-it-works", icon: Info },
   ],
-  resident: [
-    { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-    { label: "My Reports", href: "/my-reports", icon: FileText },
-    { label: "Explore Reports", href: "/explore", icon: Map },
-    { label: "How It Works", href: "/how-it-works", icon: Info },
-  ],
+  resident: RESIDENT_NAV,
   // Placeholders, completed in TB-19 / Sprint 3
   municipality: [{ label: "Assigned Reports", href: "/municipality", icon: FileText }],
-  admin: [{ label: "Reports", href: "/admin", icon: FileText }],
+  // An admin has every resident page too, plus the console.
+  admin: [{ label: "Admin Console", href: "/admin", icon: ShieldCheck }, ...RESIDENT_NAV],
 };
 
 export const FOOTER_LINKS = {

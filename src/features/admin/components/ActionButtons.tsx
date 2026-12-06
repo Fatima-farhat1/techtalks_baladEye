@@ -244,11 +244,14 @@ export function ReportDecisionButtons({
   reportTitle,
   size = "md",
   showDetails = false,
+  own = false,
 }: {
   reportId: string;
   reportTitle: string;
   size?: "sm" | "md";
   showDetails?: boolean;
+  /** The signed-in admin filed this report: they can't validate it (the server refuses too). */
+  own?: boolean;
 }) {
   const { t } = useLanguage();
   const [dialog, setDialog] = useState<null | "approve" | "reject">(null);
@@ -261,14 +264,22 @@ export function ReportDecisionButtons({
             <T>{"Open details"}</T>
           </Link>
         )}
-        <button type="button" onClick={() => setDialog("approve")} className={`${btn.approve} ${pad}`}>
-          <Icon name="check" size={15} />
-          <T>{"Approve"}</T>
-        </button>
-        <button type="button" onClick={() => setDialog("reject")} className={`${btn.reject} ${pad}`}>
-          <Icon name="x" size={15} />
-          <T>{"Reject"}</T>
-        </button>
+        {own ? (
+          <p className="self-center text-[13px] font-medium text-[color:var(--muted)]">
+            <T>{"You filed this report, so another admin must review it."}</T>
+          </p>
+        ) : (
+          <>
+            <button type="button" onClick={() => setDialog("approve")} className={`${btn.approve} ${pad}`}>
+              <Icon name="check" size={15} />
+              <T>{"Approve"}</T>
+            </button>
+            <button type="button" onClick={() => setDialog("reject")} className={`${btn.reject} ${pad}`}>
+              <Icon name="x" size={15} />
+              <T>{"Reject"}</T>
+            </button>
+          </>
+        )}
       </div>
 
       <ConfirmDialog
@@ -302,23 +313,34 @@ export function ReportDecisionButtons({
 export function EvidenceDecisionButtons({
   reportId,
   reportTitle,
+  own = false,
 }: {
   reportId: string;
   reportTitle: string;
+  /** The signed-in admin filed this report: they can't verify its evidence. */
+  own?: boolean;
 }) {
   const { t } = useLanguage();
   const [dialog, setDialog] = useState<null | "approve" | "reject">(null);
   return (
     <>
       <div className="flex flex-wrap gap-2.5">
-        <button type="button" onClick={() => setDialog("approve")} className={btn.approve}>
-          <Icon name="check" size={15} />
-          <T>{"Approve Evidence"}</T>
-        </button>
-        <button type="button" onClick={() => setDialog("reject")} className={btn.reject}>
-          <Icon name="x" size={15} />
-          <T>{"Reject Evidence"}</T>
-        </button>
+        {own ? (
+          <p className="text-[13px] font-medium text-[color:var(--muted)]">
+            <T>{"You filed this report, so another admin must review it."}</T>
+          </p>
+        ) : (
+          <>
+            <button type="button" onClick={() => setDialog("approve")} className={btn.approve}>
+              <Icon name="check" size={15} />
+              <T>{"Approve Evidence"}</T>
+            </button>
+            <button type="button" onClick={() => setDialog("reject")} className={btn.reject}>
+              <Icon name="x" size={15} />
+              <T>{"Reject Evidence"}</T>
+            </button>
+          </>
+        )}
       </div>
       <ConfirmDialog
         open={dialog === "approve"}

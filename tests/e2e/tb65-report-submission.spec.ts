@@ -52,11 +52,12 @@ test("TB-65 a resident creates a pending report with server-owned metadata", asy
 
 test("TB-65 only resident sessions can submit and rejected roles leave no data", async ({ playwright, request }) => {
   expect((await request.post("/api/reports", { multipart: reportForm() })).status()).toBe(401);
-  for (const email of ["admin@tb65.test", "staff@tb65.test"]) {
-    const api = await client(playwright, email);
-    expect((await api.post("/api/reports", { multipart: reportForm() })).status()).toBe(403);
-  }
+  const staff = await client(playwright, "staff@tb65.test");
+  expect((await staff.post("/api/reports", { multipart: reportForm() })).status()).toBe(403);
   expect(await ReportModel.countDocuments()).toBe(0); expect(await countPhotos()).toBe(0);
+  // Admins have every resident function, reporting included.
+  const admin = await client(playwright, "admin@tb65.test");
+  expect((await admin.post("/api/reports", { multipart: reportForm() })).status()).toBe(201);
 });
 
 test("TB-65 invalid fields return 400 before storing reports or photos", async ({ playwright }) => {

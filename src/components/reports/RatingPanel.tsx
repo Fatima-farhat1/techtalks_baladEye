@@ -9,6 +9,9 @@ import { } from "@/lib/format";
 import { fetchCurrentUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import type { User } from "@/types";
+
+/** Admins can report and rate like residents. */
+const isResident = (role?: string) => role === "resident" || role === "admin";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { T, Trans, Tx, LocalDate } from "@/lib/i18n/T";
 
@@ -116,20 +119,20 @@ export function RatingPanel({ reportId }: { reportId: string }) {
           )}
 
           <div className="mt-4 border-t border-line pt-4">
-            {user?.role === "resident" && summary.mine ? (
+            {isResident(user?.role) && summary.mine ? (
               <div className="space-y-2">
                 <p className="text-sm font-semibold"><T>{"Your rating"}</T></p>
                 <Stars value={summary.mine.stars} className="size-5" />
                 {summary.mine.comment && <p className="text-sm font-normal text-muted">{summary.mine.comment}</p>}
                 {saved && <Notice title={t("Thanks, your rating was saved.")} />}
               </div>
-            ) : user?.role === "resident" && eligibility === undefined ? (
+            ) : isResident(user?.role) && eligibility === undefined ? (
               <p className="text-sm font-normal text-muted"><T>{"Loading…"}</T></p>
-            ) : user?.role === "resident" && eligibility === null ? (
+            ) : isResident(user?.role) && eligibility === null ? (
               <p className="text-small font-normal text-muted"><T>{"Only the resident who reported this can rate the repair."}</T></p>
-            ) : user?.role === "resident" && eligibility && !eligibility.eligible ? (
+            ) : isResident(user?.role) && eligibility && !eligibility.eligible ? (
               <p className="text-small font-normal text-muted"><Tx>{eligibility.reason}</Tx></p>
-            ) : user?.role === "resident" ? (
+            ) : isResident(user?.role) ? (
               <div className="space-y-3">
                 <p className="text-sm font-semibold"><T>{"How was the repair?"}</T></p>
                 <StarInput value={stars} onChange={(n) => { setStars(n); setSaved(false); }} />

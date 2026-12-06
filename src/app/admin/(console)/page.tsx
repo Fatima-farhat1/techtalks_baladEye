@@ -1,3 +1,4 @@
+import { getSessionUser } from "@/server/auth/session";
 import { TranslatedText } from "@/components/reports/TranslatedText";
 import Link from "next/link";
 import { CATEGORY_META } from "@/features/reports/constants";
@@ -17,6 +18,7 @@ import {
 import { T, Trans, LocalDate } from "@/lib/i18n/T";
 
 export default async function AdminOverviewPage() {
+  const me = await getSessionUser();
   const [o, awaiting, evidence, flags] = await Promise.all([
     getAdminOverview(),
     listAdminReports(["pending", "under_review"]),
@@ -91,7 +93,7 @@ export default async function AdminOverviewPage() {
                   </p>
                 </div>
                 <AdminStatusPill status={r.status} />
-                <ReportDecisionButtons reportId={r.id} reportTitle={reportTitle(r)} size="sm" showDetails />
+                <ReportDecisionButtons reportId={r.id} reportTitle={reportTitle(r)} size="sm" showDetails own={r.reporter.id === me?.id} />
               </li>
             ))}
           </ul>

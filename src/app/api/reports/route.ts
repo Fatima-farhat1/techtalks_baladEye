@@ -8,7 +8,7 @@ import { reportFields } from "@/server/validation/report";
 
 /** TB-73: submit a report (multipart: category, description, latitude, longitude, address, photo). */
 export const POST = route(async (request) => {
-  const user = await requireUser("resident");
+  const user = await requireUser("resident", "admin");
   const form = await readUploadForm(request);
   const fields = reportFields.parse(Object.fromEntries(form));
   const photo = await readPhoto(form);

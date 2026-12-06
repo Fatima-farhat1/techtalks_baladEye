@@ -28,9 +28,9 @@ test.afterEach(async () => { await Promise.all(clients.splice(0).map(api => api.
 
 test("TB-67 only signed-in residents can use My Reports", async ({ playwright, request }) => {
   await owned(); expect((await request.get("/api/reports/mine")).status()).toBe(401);
-  for (const email of ["admin@tb67.test", "staff@tb67.test"]) {
-    expect((await (await client(playwright, email)).get("/api/reports/mine")).status()).toBe(403);
-  }
+  expect((await (await client(playwright, "staff@tb67.test")).get("/api/reports/mine")).status()).toBe(403);
+  // Admins have every resident function.
+  expect((await (await client(playwright, "admin@tb67.test")).get("/api/reports/mine")).status()).toBe(200);
 });
 
 test("TB-67 two residents receive only their own private/public reports", async ({ playwright }) => {
@@ -96,7 +96,7 @@ test("TB-67 resident output includes feedback but strips stored actor and owners
 
 test("TB-67 an existing cookie loses access when its account role changes or is deleted", async ({ playwright }) => {
   await owned(); const api = await client(playwright); expect(await list(api)).toHaveLength(1);
-  await UserModel.updateOne({ _id: resident.id }, { $set: { role: "admin" } });
+  await UserModel.updateOne({ _id: resident.id }, { $set: { role: "municipality" } });
   expect((await api.get("/api/reports/mine")).status()).toBe(403);
   await UserModel.deleteOne({ _id: resident.id });
   expect((await api.get("/api/reports/mine")).status()).toBe(401);

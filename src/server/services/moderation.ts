@@ -121,11 +121,18 @@ async function transition(
   throw new HttpError(409, conflict);
 }
 
+/** An admin may report like a resident, but never validates (approves, rejects, verifies) their own report. */
+async function assertNotOwnReport(code: string, admin: Actor) {
+  const own = await ReportModel.exists({ code, "reporter.id": admin.id });
+  if (own) throw new HttpError(403, "You can't review your own report. Another admin must do it.");
+}
+
 const AWAITING_REVIEW = { status: { $in: ["pending", "under_review"] } };
 const ALREADY_REVIEWED = "This report was already reviewed by someone else. Refresh the page.";
 
 /** TB-75 */
 export async function approveReport(code: string, admin: Actor) {
+  await assertNotOwnReport(code, admin);
   await transition(
     code,
     AWAITING_REVIEW,
@@ -141,6 +148,7 @@ export async function approveReport(code: string, admin: Actor) {
 
 /** TB-75 */
 export async function rejectReport(code: string, input: RejectionInput, admin: Actor) {
+  await assertNotOwnReport(code, admin);
   await transition(
     code,
     AWAITING_REVIEW,
@@ -192,6 +200,7 @@ async function decideEvidence(code: string, update: UpdateQuery<ReportDoc>) {
 }
 
 export async function approveEvidence(code: string, admin: Actor) {
+  await assertNotOwnReport(code, admin);
   await decideEvidence(code, {
     $set: {
       status: "resolved",
@@ -205,6 +214,7 @@ export async function approveEvidence(code: string, admin: Actor) {
 
 /** The report stays in progress until new evidence is approved. */
 export async function rejectEvidence(code: string, input: EvidenceRejectionInput, admin: Actor) {
+  await assertNotOwnReport(code, admin);
   await decideEvidence(code, {
     $set: {
       "evidence.status": "rejected",

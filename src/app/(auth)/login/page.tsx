@@ -5,6 +5,8 @@ import { signInError } from "@/components/auth/SignInErrors";
 import { ErrorMessage } from "@/components/ui";
 import { T } from "@/lib/i18n/T";
 import { safeNextPath } from "@/lib/navigation";
+import { DemoSignInForm } from "@/components/auth/DemoSignInForm";
+import { demoLoginEnabled } from "@/server/auth/demo-login";
 import { getSignInState } from "@/server/auth/session";
 
 export const metadata: Metadata = { title: "Login" };
@@ -24,6 +26,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <div className="mt-6 space-y-5">
         {error && <ErrorMessage title={error.title} message={error.message} />}
         <GoogleSignInButton next={next} />
+        {demoLoginEnabled() && <DemoSignInForm next={next} />}
         <p className="text-small font-normal text-muted">
           <T>{"New to BaladEye? Continue with Google and choose a username. We only use your name and email address from Google."}</T>
         </p>

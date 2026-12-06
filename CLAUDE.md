@@ -63,3 +63,6 @@ TB-70, TB-77, TB-78 and TB-82 are integrated. Municipality screens use real data
 - `docs/backend-report.md`: tasks, API, setup, deployment, handoff to D, limitations. It has its own
   "Instructions for Claude" section (rule 1 above); keep the two in step.
 - `docs/testing-guide.md` (manual checks for teammates), `docs/admin-api-contract.md`, `docs/explore-reports.md`
+
+## Final-stage note
+At the final stage of the project, the admin can report and have all resident functions, but is not allowed to validate his own reports.

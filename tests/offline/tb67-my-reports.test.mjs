@@ -142,16 +142,19 @@ for (const [name, token] of [
     report(); cookie = token(); assert.equal((await get()).status, 401); assert.equal(queries.length, 0);
   });
 }
-for (const role of ['admin', 'staff']) {
-  test(`TB-67 ${role} cannot use the resident-only list`, async () => {
-    report(); login(ids[role]); assert.equal((await get()).status, 403); assert.equal(queries.length, 0);
-  });
-}
+test('TB-67 municipality staff cannot use the resident list', async () => {
+  report(); login(ids.staff); assert.equal((await get()).status, 403); assert.equal(queries.length, 0);
+});
+test('TB-67 admins can list only their own reports', async () => {
+  report();
+  const own = report({ reporter: { id: ids.admin, name: 'Admin' } });
+  login(ids.admin); assert.deepEqual((await list()).map(row => row.id), [own.code]);
+});
 test('TB-67 account deletion invalidates a previously valid resident session', async () => {
   report(); users.delete(ids.resident); assert.equal((await get()).status, 401); assert.equal(queries.length, 0);
 });
 test('TB-67 account role is reread rather than trusted from an older login', async () => {
-  report(); users.get(ids.resident).role = 'admin'; assert.equal((await get()).status, 403); assert.equal(queries.length, 0);
+  report(); users.get(ids.resident).role = 'municipality'; assert.equal((await get()).status, 403); assert.equal(queries.length, 0);
 });
 for (const status of ['pending', 'under_review', 'approved', 'in_progress', 'waiting_confirmation', 'resolved', 'rejected']) {
   test(`TB-67 ${status} filter returns the correct owned reports`, async () => {
@@ -253,7 +256,7 @@ test('TB-67 browser client clears an expired session and redirects to login', as
   assert.equal(cleared, 1); assert.deepEqual(redirects, ['/login']);
 });
 test('TB-67 a forbidden client request preserves the session without redirecting', async () => {
-  login(ids.admin); await assert.rejects(app.getMyReports(), { status: 403 });
+  login(ids.staff); await assert.rejects(app.getMyReports(), { status: 403 });
   assert.equal(cleared, 0); assert.deepEqual(redirects, []);
 });
 test('TB-67 client distinguishes a connection failure from a server failure', async () => {

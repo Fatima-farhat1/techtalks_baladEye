@@ -44,7 +44,7 @@ test("a resident asking for a municipality page is sent home by the server", asy
 test("other roles are sent to their own home", async ({ page }) => {
   await loginAs(page, "admin@e2e.test", "admin");
   await page.goto("/dashboard");
-  await expect(page).toHaveURL("/admin");
+  await expect(page).toHaveURL("/dashboard"); // admins may use resident pages
 
   await loginAs(page, "crew@e2e.test", "municipality");
   await page.goto("/my-reports");

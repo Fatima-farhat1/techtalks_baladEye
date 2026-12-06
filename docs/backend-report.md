@@ -371,3 +371,12 @@ Municipality report text uses the cached translation service when Arabic is sele
 - Explore search says it matches report IDs but does not.
 - `/admin/login` alone returns to `/login`, because the console frame also reads the browser session.
 - ESLint warnings (18, stylistic React rules) remain in teammates' files.
+
+## Admins use resident functions (final stage)
+- `POST /api/reports`, `GET /api/reports/mine` and the rating routes accept `resident` and `admin`; `(resident)/layout.tsx` lets admins in (`requirePageRole("resident", "admin")`).
+- `moderation.ts` `assertNotOwnReport`: approving or rejecting a report, and approving or rejecting its evidence, returns 403 when `reporter.id` is the acting admin. Other admins may still decide.
+- Frontend changes (needed by the above): admin nav lists the resident pages, the console sidebar links to them, and the review/evidence buttons are replaced by a note on an admin's own reports.
+
+## Demo username + password sign-in (development only)
+- `DEMO_LOGIN=1` (never in production) adds an Auth.js Credentials provider (`src/auth.ts`, `src/server/auth/demo-login.ts`) for machines where Google cannot call back (forwarded ports). Users: Abbas (admin), Fatima (resident), Hussein (municipality), Afif (resident); passwords `Abbas123`, `Fatima123`, `Hussein123`, `Afif123` (a space before the digits is accepted). Accounts are created as `<name>@demo.baladeye.test` on first sign-in. Server action `signInDemo`.
+- Frontend change (needed by the above): `/login` shows a small username/password form only when the flag is on, plus the `DemoLogin` error message.

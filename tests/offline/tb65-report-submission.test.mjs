@@ -221,9 +221,13 @@ test('TB-65 a signed-out caller cannot submit or create photo/counter records', 
   login(); assert.equal((await submit()).status, 401);
   assert.equal(saved, 0); assert.equal(counterCalls, 0); assert.equal(createCalls, 0);
 });
-test('TB-65 admin and municipality accounts cannot use the resident submission API', async () => {
-  for (const id of [ids.admin, ids.staff]) { login(id); assert.equal((await submit()).status, 403); }
+test('TB-65 municipality accounts cannot use the resident submission API', async () => {
+  login(ids.staff); assert.equal((await submit()).status, 403);
   assert.equal(saved, 0); assert.equal(counterCalls, 0); assert.equal(createCalls, 0);
+});
+test('TB-65 admins can submit reports under their own identity', async () => {
+  login(ids.admin); assert.equal((await submit()).status, 201);
+  assert.equal(rows[0].reporter.id, ids.admin);
 });
 test('TB-65 expired and tampered session tokens cannot create reports', async () => {
   for (const value of [app.createToken(ids.resident, Date.now() - 1), `${app.createToken(ids.resident, Date.now() + 60_000)}x`, 'forged']) {
@@ -232,7 +236,7 @@ test('TB-65 expired and tampered session tokens cannot create reports', async ()
   assert.equal(createCalls, 0); assert.equal(saved, 0);
 });
 test('TB-65 deleted accounts and changed roles invalidate submission access', async () => {
-  users.get(ids.resident).role = 'admin'; assert.equal((await submit()).status, 403);
+  users.get(ids.resident).role = 'municipality'; assert.equal((await submit()).status, 403);
   users.delete(ids.resident); assert.equal((await submit()).status, 401); assert.equal(saved, 0);
 });
 test('TB-65 authentication takes priority over malformed multipart', async () => {

@@ -56,8 +56,11 @@ test("the photo limit shown to residents is 4 MB", async ({ page }) => {
 
 test("only a signed-in resident may submit", async ({ playwright, request }) => {
   expect((await request.post("/api/reports", { multipart: reportForm() })).status()).toBe(401);
+  const crew = await apiAs(playwright, "municipality@e2e.test");
+  expect((await crew.post("/api/reports", { multipart: reportForm() })).status()).toBe(403);
+  // Admins have every resident function, reporting included.
   const admin = await apiAs(playwright, "admin@e2e.test");
-  expect((await admin.post("/api/reports", { multipart: reportForm() })).status()).toBe(403);
+  expect((await admin.post("/api/reports", { multipart: reportForm() })).status()).toBe(201);
 });
 
 const invalid: Array<[string, Parameters<typeof reportForm>[0], number]> = [

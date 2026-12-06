@@ -37,7 +37,7 @@ export function RoleLayout({ role, children }: { role: Exclude<Role, "guest">; c
     fetchCurrentUser().then((session) => {
       if (!active) return;
       if (!session) router.replace(loginPath(window.location.pathname + window.location.search));
-      else if (session.role !== role) router.replace(ROLE_HOME[session.role]);
+      else if (session.role !== role && !(role === "resident" && session.role === "admin")) router.replace(ROLE_HOME[session.role]);
       else setUser(session);
     });
     return () => { active = false; };
@@ -52,14 +52,14 @@ export function RoleLayout({ role, children }: { role: Exclude<Role, "guest">; c
     router.push("/login");
   }
 
-  const profile = { name: displayName(user, lang), subtitle: `${t(ROLE_LABEL[role])} · ${t(user.district ?? "Lebanon")}` };
+  const profile = { name: displayName(user, lang), subtitle: `${t(ROLE_LABEL[user.role])} · ${t(user.district ?? "Lebanon")}` };
 
   return (
     <UserContext.Provider value={user}>
       {role === "municipality" ? (
         <MunicipalityShell user={profile} onLogout={() => setConfirmLogout(true)}>{children}</MunicipalityShell>
       ) : (
-        <SiteShell role={role} user={profile} onLogout={() => setConfirmLogout(true)}>
+        <SiteShell role={user.role === "admin" ? "admin" : role} user={profile} onLogout={() => setConfirmLogout(true)}>
           {pathname !== ROLE_HOME[role] && (
             <div className="container-page pt-4"><BackButton fallback={ROLE_HOME[role]} className="-ml-2" /></div>
           )}

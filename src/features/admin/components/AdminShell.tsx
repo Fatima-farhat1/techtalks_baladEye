@@ -38,6 +38,13 @@ const NAV: { href: string; label: string; icon: IconName; badge?: keyof NavCount
   { href: "/admin/staff", label: "Staff", icon: "user" },
 ];
 
+/** Admins also use every resident page. */
+const RESIDENT_LINKS: { href: string; label: string; icon: IconName }[] = [
+  { href: "/report/new", label: "Report an Issue", icon: "camera" },
+  { href: "/my-reports", label: "My Reports", icon: "list" },
+  { href: "/dashboard", label: "Dashboard", icon: "home" },
+];
+
 const TITLES: [string, string][] = [
   ["/admin/reviews", "Review Queue"],
   ["/admin/assignments", "Assignments"],
@@ -145,6 +152,21 @@ export function AdminShell({
           <Icon name="map" size={18} />
           <span className="flex-1"><T>{"Map view"}</T></span>
         </Link>
+        <p className="px-2 pb-1.5 pt-6 text-[11px] font-bold uppercase tracking-[.08em] text-white/50"><T>{"Resident"}</T></p>
+        <ul className="grid gap-1">
+          {RESIDENT_LINKS.map((n) => (
+            <li key={n.href}>
+              <Link
+                href={n.href}
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-3 rounded-[var(--r-sm)] px-3 py-2.5 text-[14.5px] font-medium text-white/80 hover:bg-white/[0.08]"
+              >
+                <Icon name={n.icon} size={18} />
+                <span className="flex-1">{t(n.label)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </nav>
       <div className="p-3">
         <div className="flex items-center gap-3 rounded-[var(--r-sm)] bg-white/10 p-3">

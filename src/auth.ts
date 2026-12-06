@@ -7,7 +7,9 @@
  * so a role change or removal takes effect at once.
  */
 import NextAuth from "next-auth";
+import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
+import { demoAuthorize, demoLoginEnabled } from "@/server/auth/demo-login";
 import { findUserIdByGoogleId, linkGoogleAccount, type GoogleIdentity } from "@/server/services/accounts";
 
 declare module "next-auth" {
@@ -51,11 +53,22 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
       ...(process.env.GOOGLE_ISSUER && { issuer: process.env.GOOGLE_ISSUER }),
       authorization: { params: { prompt: "select_account" } },
     }),
+    // DEMO ONLY (DEMO_LOGIN=1): username + password, for forwarded ports where Google cannot call back.
+    ...(demoLoginEnabled()
+      ? [Credentials({
+          credentials: { username: {}, password: {} },
+          async authorize(c) {
+            const id = await demoAuthorize(c?.username, c?.password);
+            return id ? { id } : null;
+          },
+        })]
+      : []),
   ],
   session: { strategy: "jwt", maxAge: 30 * DAY },
   pages: { signIn: "/login", error: "/login" },
   callbacks: {
     async signIn({ account, profile }) {
+      if (account?.provider === "credentials") return demoLoginEnabled();
       if (account?.provider !== "google") return false;
       const google = identity(profile as GoogleProfile);
       // Only emails Google has verified: they are what links an account or a staff invite.
@@ -63,7 +76,8 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
       const result = await linkGoogleAccount(google);
       return result.kind === "conflict" ? "/login?error=AccountConflict" : true;
     },
-    async jwt({ token, account, profile }) {
+    async jwt({ token, account, profile, user }) {
+      if (account?.provider === "credentials") return user?.id ? { uid: user.id } : token;
       if (account) {
         // A fresh sign-in: keep only who it is (no name, email or picture in the cookie).
         const google = identity(profile as GoogleProfile)!;

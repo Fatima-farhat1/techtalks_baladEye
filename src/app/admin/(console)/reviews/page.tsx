@@ -1,3 +1,4 @@
+import { getSessionUser } from "@/server/auth/session";
 import { TranslatedText } from "@/components/reports/TranslatedText";
 import Link from "next/link";
 import { CATEGORY_META } from "@/features/reports/constants";
@@ -14,6 +15,7 @@ import { T, Trans, LocalDate } from "@/lib/i18n/T";
 /** TB-33: pending reports review page (+ rejected tab showing rejection reasons). */
 export default async function ReviewQueuePage({ searchParams }: PageProps<"/admin/reviews">) {
   const sp = await searchParams;
+  const me = await getSessionUser();
   const tab = sp.tab === "rejected" ? "rejected" : "awaiting";
   const [awaiting, rejected] = await Promise.all([
     listAdminReports(["pending", "under_review"]),
@@ -44,7 +46,7 @@ export default async function ReviewQueuePage({ searchParams }: PageProps<"/admi
       ) : (
         <ul className="grid gap-4">
           {list.map((r) => (
-            <ReviewCard key={r.id} report={r} />
+            <ReviewCard key={r.id} report={r} meId={me?.id} />
           ))}
         </ul>
       )}
@@ -52,7 +54,7 @@ export default async function ReviewQueuePage({ searchParams }: PageProps<"/admi
   );
 }
 
-function ReviewCard({ report: r }: { report: AdminReport }) {
+function ReviewCard({ report: r, meId }: { report: AdminReport; meId?: string }) {
   const title = reportTitle(r);
   return (
     <li className={`${card} overflow-hidden`}>
@@ -106,7 +108,7 @@ function ReviewCard({ report: r }: { report: AdminReport }) {
             </>
           ) : (
             <div className="mt-1">
-              <ReportDecisionButtons reportId={r.id} reportTitle={reportTitle(r)} showDetails />
+              <ReportDecisionButtons reportId={r.id} reportTitle={reportTitle(r)} showDetails own={r.reporter.id === meId} />
             </div>
           )}
         </div>

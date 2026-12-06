@@ -1,3 +1,4 @@
+import { getSessionUser } from "@/server/auth/session";
 import { TranslatedText } from "@/components/reports/TranslatedText";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -15,6 +16,7 @@ import { T, Trans, LocalDate } from "@/lib/i18n/T";
 /** Report details for moderators (TB-33): photo, category, description, location, history, decision. */
 export default async function AdminReportDetailPage({ params }: PageProps<"/admin/reviews/[id]">) {
   const { id } = await params;
+  const me = await getSessionUser();
   const r = await getAdminReport(id);
   if (!r) notFound();
 
@@ -101,7 +103,7 @@ export default async function AdminReportDetailPage({ params }: PageProps<"/admi
             {canDecide ? (
               <>
                 <p className="mb-4 mt-1 text-[13.5px] text-[color:var(--muted)]"><T>{"Approving publishes the report on the public map."}</T></p>
-                <ReportDecisionButtons reportId={r.id} reportTitle={title} />
+                <ReportDecisionButtons reportId={r.id} reportTitle={title} own={r.reporter.id === me?.id} />
               </>
             ) : r.status === "rejected" && r.rejection ? (
               <div className="mt-3">
