@@ -35,6 +35,7 @@ MongoDB (Mongoose 9, photos in GridFS), deployed on Vercel. No SQL, no Docker.
 | `src/features/reports/` | Public explore. `data/reports.service.ts` |
 | `src/lib/api/` | Browser calls for resident screens, notifications, ratings, support; municipality uses real APIs by default, with an optional development mock |
 | `src/lib/i18n/` | Arabic: `dictionary.ts` (hand-written, wins), `t()`, `<T>`, `<Trans text="... {x}">`, `<Tx>`, `<Note>`; gaps come from `/api/translate`. New text needs an entry: `npx tsx scripts/check-i18n.ts` (`--unwrapped` finds unwrapped text) |
+| `scripts/` | `seed.ts` (accounts, demo data), `check-i18n.ts` (Arabic dictionary gaps), `run-offline-checks.mjs` |
 | `tests/e2e/helpers/` | `resetDb`, `createUser`, `createReport`, `apiAs`, `loginAs`, test files |
 
 Server components and actions call services directly (never `fetch` the app's own API).
@@ -44,7 +45,8 @@ Server components and actions call services directly (never `fetch` the app's ow
 ## Conventions
 - Public report id is `BE-1001` (`code`), used as `id` everywhere.
 - Stored statuses: pending, under_review, approved, in_progress, resolved, rejected.
-  `waiting_confirmation` is derived (in_progress + pending evidence). Never store it.
+  `waiting_confirmation` is derived (in_progress + pending evidence). Never store it on a report.
+  The one exception is the display `status` on a notification (`server/models/notification.ts`).
 - Stored categories: pothole, road, streetlight, garbage, water, other. Resident screens use
   `IssueCategory` names (`server/domain/categories.ts`).
 - A status change is one atomic `findOneAndUpdate` on the expected state (`transition()` in
@@ -58,5 +60,6 @@ TB-70, TB-77, TB-78 and TB-82 are integrated. Municipality screens use real data
 `NEXT_PUBLIC_MUNICIPALITY_MOCKS=true` selects sample data for development.
 
 ## More detail (read only when needed)
-- `docs/backend-report.md`: tasks, API, setup, deployment, handoff to D, limitations
+- `docs/backend-report.md`: tasks, API, setup, deployment, handoff to D, limitations. It has its own
+  "Instructions for Claude" section (rule 1 above); keep the two in step.
 - `docs/testing-guide.md` (manual checks for teammates), `docs/admin-api-contract.md`, `docs/explore-reports.md`
