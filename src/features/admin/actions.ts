@@ -67,6 +67,18 @@ export async function removeStaffAction(id: string): Promise<ActionResult> {
   return run(() => service.removeStaff(id));
 }
 
+export async function changeStaffRoleAction(id: string, input: { role: string; municipalityId?: string }): Promise<ActionResult> {
+  return run(() => service.changeStaffRole(id, input));
+}
+
+export async function deleteReportAction(id: string): Promise<ActionResult> {
+  return run(async () => {
+    const result = await service.deleteReport(id);
+    if (result.ok) revalidatePath("/municipality", "layout");
+    return result;
+  });
+}
+
 export async function dismissFlagAction(flagId: string, note: string): Promise<ActionResult> {
   return run(() => service.dismissFlag(flagId, note));
 }

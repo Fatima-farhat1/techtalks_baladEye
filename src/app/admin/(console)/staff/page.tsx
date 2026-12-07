@@ -1,4 +1,4 @@
-import { AddStaffForm, RemoveStaffButton } from "@/features/admin/components/StaffControls";
+import { AddStaffForm, ChangeRoleButton, RemoveStaffButton } from "@/features/admin/components/StaffControls";
 import { EmptyState, PageHeading, card } from "@/features/admin/components/ui";
 import { listMunicipalities, listStaff } from "@/features/admin/data/admin.service";
 import { T, UserName } from "@/lib/i18n/T";
@@ -33,7 +33,10 @@ export default async function StaffPage() {
                   <span>{s.joined ? <T>{"Signed in before"}</T> : <T>{"Not signed in yet"}</T>}</span>
                 </p>
               </div>
-              <RemoveStaffButton id={s.id} email={s.email} />
+              <div className="flex flex-wrap gap-2">
+                <ChangeRoleButton id={s.id} email={s.email} role={s.role} municipalityId={s.municipalityId} municipalities={municipalities} />
+                <RemoveStaffButton id={s.id} email={s.email} />
+              </div>
             </li>
           ))}
         </ul>

@@ -9,7 +9,7 @@ import { findMunicipality } from "../domain/municipalities";
 import { HttpError } from "../http";
 import type { Actor } from "../models/report";
 import { UserModel, type UserDoc } from "../models/user";
-import type { staffInvite } from "../validation/admin";
+import type { staffInvite, staffRoleChange } from "../validation/admin";
 
 export interface StaffMember {
   id: string;
@@ -19,6 +19,7 @@ export interface StaffMember {
   usernameAr?: string;
   role: "admin" | "municipality";
   municipality?: string;
+  municipalityId?: string;
   /** False until they first sign in with Google. */
   joined: boolean;
 }
@@ -35,6 +36,7 @@ export async function listStaff(): Promise<StaffMember[]> {
     usernameAr: u.usernameAr,
     role: u.role as StaffMember["role"],
     municipality: u.municipalityId ? findMunicipality(u.municipalityId)?.name : undefined,
+    municipalityId: u.municipalityId,
     joined: Boolean(u.googleId),
   }));
 }
@@ -82,4 +84,28 @@ export async function removeStaff(id: string, by: Actor): Promise<{ message: str
   if (!user.googleId) await UserModel.deleteOne({ _id: user._id, googleId: { $exists: false } });
   else await UserModel.updateOne({ _id: user._id }, { $set: { role: "resident" }, $unset: { municipalityId: "" } });
   return { message: "Removed from staff." };
+}
+
+/**
+ * Changes a staff member's role in place (admin <-> municipality staff, or another
+ * municipality), so nobody has to be removed and added again. Takes effect at once.
+ */
+export async function changeStaffRole(id: string, input: z.infer<typeof staffRoleChange>, by: Actor): Promise<{ message: string }> {
+  if (id === by.id) throw new HttpError(409, "You can't change your own role. Ask another admin.");
+  const user = await UserModel.findById(id).lean<UserDoc>();
+  if (!user || user.role === "resident") throw new HttpError(404, "This staff member no longer exists.");
+  if (user.role === input.role && (input.role === "admin" || user.municipalityId === input.municipalityId)) {
+    throw new HttpError(409, "This staff member already has that role.");
+  }
+  if (user.role === "admin" && input.role !== "admin" && (await UserModel.countDocuments({ role: "admin" })) <= 1) {
+    throw new HttpError(409, "Keep at least one admin.");
+  }
+  const update =
+    input.role === "admin"
+      ? { $set: { role: "admin" }, $unset: { municipalityId: "" } }
+      : { $set: { role: "municipality", municipalityId: input.municipalityId } };
+  // Only from the state just read, so a concurrent change isn't overwritten.
+  const done = await UserModel.updateOne({ _id: user._id, role: user.role, municipalityId: user.municipalityId ?? { $exists: false } }, update);
+  if (!done.modifiedCount) throw new HttpError(409, "This account changed meanwhile. Reload and try again.");
+  return { message: input.role === "admin" ? "Role changed to admin." : "Role changed to municipality staff." };
 }

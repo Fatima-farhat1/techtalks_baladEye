@@ -9,6 +9,7 @@ import { getInitials } from "@/lib/utils";
 import { Logo } from "./SiteChrome";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { LanguageSwitch } from "./LanguageSwitch";
+import { NotificationsMenu } from "./NotificationsMenu";
 
 const NAV: { href: string; label: string; icon: IconName; active: (p: string) => boolean }[] = [
   { href: "/municipality", label: "Assigned reports", icon: "building", active: (p) => p === "/municipality" || p.startsWith("/municipality/reports") },
@@ -81,7 +82,7 @@ export function MunicipalityShell({ user, onLogout, children }: { user: { name: 
             <p className="text-[12px] text-[color:var(--muted)]">{t("Municipality")}</p>
             <p className="text-[18px] font-bold">{t(title)}</p>
           </div>
-          <div className="ms-auto"><LanguageSwitch /></div>
+          <div className="ms-auto flex items-center gap-3"><LanguageSwitch /><NotificationsMenu role="municipality" /></div>
         </header>
         <main>{children}</main>
       </div>

@@ -2,10 +2,12 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Icon } from "@/features/reports/components/Icon";
 import {
   approveEvidenceAction,
   approveReportAction,
+  deleteReportAction,
   rejectEvidenceAction,
   rejectReportAction,
 } from "../actions";
@@ -361,6 +363,38 @@ export function EvidenceDecisionButtons({
         messagePlaceholder="Explain what is missing, e.g. “the photo doesn’t show the full lane”."
         confirmLabel={t("Confirm rejection")}
         submit={(reason, message) => rejectEvidenceAction(reportId, reason, message)}
+      />
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Delete a report for good                                              */
+/* ------------------------------------------------------------------ */
+
+export function DeleteReportButton({ reportId, reportTitle }: { reportId: string; reportTitle: string }) {
+  const { t } = useLanguage();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className={btn.reject}>
+        <Icon name="x" size={15} />
+        <T>{"Delete report"}</T>
+      </button>
+      <ConfirmDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        tone="reject"
+        title={t("Delete this report?")}
+        description={t("“{title}” and its photos, flags and notifications are removed for good. This can't be undone.").replace("{title}", reportTitle)}
+        confirmLabel={t("Delete report")}
+        pendingLabel={t("Deleting…")}
+        submit={async () => {
+          const r = await deleteReportAction(reportId);
+          if (r.ok) router.replace("/admin/reviews");
+          return r;
+        }}
       />
     </>
   );

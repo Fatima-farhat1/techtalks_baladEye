@@ -9,6 +9,7 @@ import { historyEntry } from "../domain/history";
 import { findMunicipality } from "../domain/municipalities";
 import { HttpError } from "../http";
 import { FlagModel, type FlagDoc } from "../models/flag";
+import { NotificationModel } from "../models/notification";
 import { ReportModel, type Actor, type ReportDoc, type ReportEvidence } from "../models/report";
 import { toAdminReport, toReportFlag } from "../serializers/admin";
 import { countOpenMessages } from "./messages";
@@ -277,4 +278,24 @@ export async function unpublishFlaggedReport(id: string, note: string, admin: Ac
   // Transaction callbacks may retry; notify only after the final commit.
   if (updated) await Promise.all([notifyReporter(updated, updated.history.at(-1)), notifyStaff(updated, updated.history.at(-1))]);
   return { message: "Report unpublished and moved back to Under review." };
+}
+
+/* ---------- Deleting a report ---------- */
+
+/**
+ * An admin removes a report for good, in any status. Its flags and notifications go with it,
+ * and its photos are deleted from GridFS (best effort: the report is already gone).
+ * Support messages that name the report are kept: they are the sender's, not the report's.
+ */
+export async function deleteReport(code: string, _admin: Actor) {
+  const deleted = await ReportModel.findOneAndDelete({ code }).lean<ReportDoc>();
+  if (!deleted) throw new HttpError(404, "This report no longer exists.");
+  await Promise.all([
+    FlagModel.deleteMany({ reportCode: code }),
+    NotificationModel.deleteMany({ reportCode: code }),
+    ...[deleted.photoFileId, deleted.evidence?.photoFileId]
+      .filter((id): id is string => Boolean(id))
+      .map((id) => deletePhoto(id).catch(() => {})),
+  ]);
+  return { message: "Report deleted." };
 }

@@ -2,9 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { Icon } from "@/features/reports/components/Icon";
-import { addStaffAction, removeStaffAction } from "../actions";
+import { addStaffAction, changeStaffRoleAction, removeStaffAction } from "../actions";
 import type { Municipality } from "../types";
 import { btn, ConfirmDialog } from "./ActionButtons";
+import { Modal } from "./Modal";
 import { useToast } from "./Toast";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { T } from "@/lib/i18n/T";
@@ -87,6 +88,83 @@ export function RemoveStaffButton({ id, email }: { id: string; email: string }) 
         pendingLabel={t("Removing…")}
         submit={() => removeStaffAction(id)}
       />
+    </>
+  );
+}
+
+/** "Change role" for one staff member: admin <-> municipality staff, or another municipality. */
+export function ChangeRoleButton({
+  id,
+  email,
+  role: currentRole,
+  municipalityId: currentMunicipality,
+  municipalities,
+}: {
+  id: string;
+  email: string;
+  role: "admin" | "municipality";
+  municipalityId?: string;
+  municipalities: Municipality[];
+}) {
+  const { t } = useLanguage();
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [role, setRole] = useState<string>(currentRole);
+  const [municipalityId, setMunicipalityId] = useState(currentMunicipality ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+
+  function show() {
+    setRole(currentRole);
+    setMunicipalityId(currentMunicipality ?? "");
+    setError(null);
+    setOpen(true);
+  }
+  function save() {
+    setError(null);
+    start(async () => {
+      const r = await changeStaffRoleAction(id, { role, ...(role === "municipality" && { municipalityId }) });
+      if (r.ok) {
+        toast("success", r.message);
+        setOpen(false);
+      } else setError(r.error);
+    });
+  }
+
+  return (
+    <>
+      <button type="button" onClick={show} className={btn.outline}>
+        <T>{"Change role"}</T>
+      </button>
+      <Modal open={open} onClose={() => setOpen(false)} title={t("Change role")} description={email} busy={pending}>
+        <div className="grid gap-3">
+          <label htmlFor={`role-${id}`} className="grid gap-1 text-[13px] font-semibold">
+            <T>{"Role"}</T>
+            <select id={`role-${id}`} value={role} onChange={(e) => setRole(e.target.value)} className={field}>
+              <option value="municipality">{t("Municipality staff")}</option>
+              <option value="admin">{t("Admin (moderator)")}</option>
+            </select>
+          </label>
+          {role === "municipality" && (
+            <label htmlFor={`municipality-${id}`} className="grid gap-1 text-[13px] font-semibold">
+              <T>{"Municipality"}</T>
+              <select id={`municipality-${id}`} value={municipalityId} onChange={(e) => setMunicipalityId(e.target.value)} className={field}>
+                <option value="">{t("Select municipality")}</option>
+                {municipalities.map((m) => <option key={m.id} value={m.id}>{t(m.name)}</option>)}
+              </select>
+            </label>
+          )}
+        </div>
+        {error && <p role="alert" className="mt-3 text-[13.5px] font-medium text-[color:var(--red)]">{t(error)}</p>}
+        <div className="mt-5 flex justify-end gap-2.5">
+          <button type="button" onClick={() => setOpen(false)} disabled={pending} className={btn.outline}>
+            <T>{"Cancel"}</T>
+          </button>
+          <button type="button" onClick={save} disabled={pending} className={btn.primary}>
+            {pending ? t("Saving…") : t("Save role")}
+          </button>
+        </div>
+      </Modal>
     </>
   );
 }

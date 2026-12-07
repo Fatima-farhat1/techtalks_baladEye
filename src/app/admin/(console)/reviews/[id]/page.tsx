@@ -7,7 +7,7 @@ import { CATEGORY_META } from "@/features/reports/constants";
 import { CategoryIcon, Icon } from "@/features/reports/components/Icon";
 import { ReportImage } from "@/features/reports/components/ReportImage";
 import { reportTitle } from "@/features/reports/lib/format";
-import { ReportDecisionButtons, btn } from "@/features/admin/components/ActionButtons";
+import { DeleteReportButton, ReportDecisionButtons, btn } from "@/features/admin/components/ActionButtons";
 import { AdminStatusPill } from "@/features/admin/components/AdminStatusPill";
 import { RejectionNote, Timeline, card, } from "@/features/admin/components/ui";
 import { getAdminReport, listAdminReports, listMunicipalities } from "@/features/admin/data/admin.service";
@@ -145,6 +145,12 @@ export default async function AdminReportDetailPage({ params }: PageProps<"/admi
           <section className={`${card} p-5`}>
             <h3 className="mb-3 text-[17px] font-bold"><T>{"Report history"}</T></h3>
             <Timeline items={r.history} />
+          </section>
+
+          <section className={`${card} p-5`}>
+            <h3 className="text-[17px] font-bold"><T>{"Delete report"}</T></h3>
+            <p className="mb-4 mt-1 text-[13.5px] text-[color:var(--muted)]"><T>{"Removes the report for good, in any status."}</T></p>
+            <DeleteReportButton reportId={r.id} reportTitle={title} />
           </section>
         </aside>
       </div>

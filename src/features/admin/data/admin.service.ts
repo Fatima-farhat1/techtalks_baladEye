@@ -20,6 +20,7 @@ import {
   reportCode,
   reportRejection,
   staffInvite,
+  staffRoleChange,
   userId,
 } from "@/server/validation/admin";
 import type { ActionResult, AdminReport, Municipality, ReportFlag } from "../types";
@@ -74,6 +75,14 @@ export async function addStaff(input: unknown): Promise<ActionResult> {
 
 export async function removeStaff(id: string): Promise<ActionResult> {
   return adminChange((admin) => staff.removeStaff(userId.parse(id), admin));
+}
+
+export async function changeStaffRole(id: string, input: unknown): Promise<ActionResult> {
+  return adminChange((admin) => staff.changeStaffRole(userId.parse(id), staffRoleChange.parse(input), admin));
+}
+
+export async function deleteReport(id: string): Promise<ActionResult> {
+  return adminChange((admin) => moderation.deleteReport(reportCode.parse(id), admin));
 }
 
 export async function listAdminReports(statuses?: ReportStatus[]): Promise<AdminReport[]> {

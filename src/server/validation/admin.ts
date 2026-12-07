@@ -66,3 +66,14 @@ export const staffInvite = z
     message: "Choose the municipality",
     path: ["municipalityId"],
   });
+
+/** Admin console "Staff": a new role for someone who is already staff. */
+export const staffRoleChange = z
+  .object({
+    role: z.enum(["admin", "municipality"], { error: "Choose a role" }),
+    municipalityId: z.string().optional(),
+  })
+  .refine((v) => v.role !== "municipality" || (v.municipalityId && findMunicipality(v.municipalityId)), {
+    message: "Choose the municipality",
+    path: ["municipalityId"],
+  });

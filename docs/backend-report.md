@@ -112,6 +112,8 @@ Admin endpoints: `docs/admin-api-contract.md`. Errors are `{ message, attemptsLe
 | `GET /api/auth/me` | signed in | `{user: {id, fullName, username, email, role, district}}`, read from the database; 401 when signed out or before the username step |
 | Server action `saveWelcome` (`/welcome`) | signed in with Google | `{username, district?, terms}`; stores a newcomer's resident account, or completes an older account or staff invite |
 | Server actions `addStaffAction`, `removeStaffAction` (`/admin/staff`) | admin | `{email, role: admin or municipality, municipalityId?}`; removal takes effect at once; not yourself, not the last admin |
+| Server action `changeStaffRoleAction` (`/admin/staff`) | admin | `(id, {role, municipalityId?})`; admin <-> municipality staff or another municipality, at once; not yourself, not the last admin, 409 if unchanged |
+| `DELETE /api/admin/reports/[id]`, server action `deleteReportAction` | admin | Deletes the report in any status, with its flags, notifications and GridFS photos; 404 when already gone |
 | `POST /api/reports` | resident | multipart `category, description, latitude, longitude, address, photo`; 10 a day per resident |
 | `POST /api/reports/[id]/flags` | signed in | `{reason, details?}` on a public report, once per user; 10 a day |
 | `POST /api/reports/translations` | anyone | `{ids}` (1-50) -> `{[id]: {title, description, address, location, rejection, translated}}` in Arabic, only reports the caller may see |
@@ -380,3 +382,10 @@ Municipality report text uses the cached translation service when Arabic is sele
 ## Demo username + password sign-in (development only)
 - `DEMO_LOGIN=1` (never in production) adds an Auth.js Credentials provider (`src/auth.ts`, `src/server/auth/demo-login.ts`) for machines where Google cannot call back (forwarded ports). Users: Abbas (admin), Fatima (resident), Hussein (municipality), Afif (resident); passwords `Abbas123`, `Fatima123`, `Hussein123`, `Afif123` (a space before the digits is accepted). Accounts are created as `<name>@demo.baladeye.test` on first sign-in. Server action `signInDemo`.
 - Frontend change (needed by the above): `/login` shows a small username/password form only when the flag is on, plus the `DemoLogin` error message.
+
+## Delete reports, change staff roles, municipality bell (7 December 2026, branch `testing`)
+- `moderation.ts` `deleteReport`: removes the report (any status), its flags and notifications, and its report and evidence photos (photo deletion is best effort). Support messages that name the report are kept. `DELETE /api/admin/reports/[id]` and `deleteReportAction` call it.
+- `staff.ts` `changeStaffRole` (validation `staffRoleChange`): changes a staff member's role or municipality in place, guarded on the role just read; refuses your own role, the last admin and an unchanged role. `listStaff` now returns `municipalityId`.
+- Municipality notifications were already stored (`notifyStaff`), but the municipality frame had no bell, so nothing appeared.
+- Frontend changes (needed by the above): a "Delete report" card and confirm dialog on `/admin/reviews/[id]` (`DeleteReportButton` in `ActionButtons.tsx`); a "Change role" button and dialog on each Staff row (`ChangeRoleButton` in `StaffControls.tsx`); `MunicipalityShell.tsx` shows the existing `NotificationsMenu` next to the language switch. New Arabic dictionary entries for the new text.
+- Test: `tests/e2e/admin-delete-role-bell.spec.ts` (3 tests). Full suite: 298 passed, 5 skipped.
