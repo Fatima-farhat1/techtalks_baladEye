@@ -199,3 +199,17 @@ test("a signed-in user changes their password", async ({ page }) => {
   await page.goto("/account/password");
   await expect(page).toHaveURL(/\/login\?next=%2Faccount%2Fpassword/);
 });
+
+test("signed-out visitors get one Login / Sign Up button, which opens the sign-in page", async ({ page }) => {
+  await page.context().clearCookies();
+  for (const path of ["/", "/explore"]) {
+    await page.goto(path, { waitUntil: "networkidle" });
+    await expect(page.getByRole("link", { name: "Sign Up", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Login", exact: true }).filter({ visible: true })).toHaveCount(0);
+    const button = page.getByRole("link", { name: "Login / Sign Up" }).filter({ visible: true });
+    await expect(button).toHaveCount(1);
+  }
+  await page.getByRole("link", { name: "Login / Sign Up" }).filter({ visible: true }).click();
+  await expect(page).toHaveURL("/login");
+  await expect(page.getByTestId("signup-hint")).toBeVisible();
+});

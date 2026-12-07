@@ -82,15 +82,15 @@ export function Navbar({ role = "guest", user = null, onLogout }: NavbarProps) {
             </>
           ) : (
             <>
-              <Link href="/login" className="text-sm font-semibold hover:underline">{t("Login")}</Link>
-              <Link href="/signup" className={buttonStyles({ variant: "outline" })}>{t("Sign Up")}</Link>
+              {/* Sign-in and sign-up are the same page: one button. */}
+              <Link href="/login" className={buttonStyles({ variant: "outline" })}>{t("Login / Sign Up")}</Link>
             </>
           )}
         </div>
 
         {/* Mobile controls */}
         <div className="ml-auto flex items-center gap-3 lg:hidden">
-          {!user && <Link href="/login" className="text-sm font-semibold">{t("Login")}</Link>}
+          {!user && <Link href="/login" className="text-sm font-semibold">{t("Login / Sign Up")}</Link>}
           {user && <NotificationsMenu role={role} />}
           <button
             type="button"
@@ -124,8 +124,7 @@ export function Navbar({ role = "guest", user = null, onLogout }: NavbarProps) {
           </nav>
           {!user && (
             <div className="mt-4 space-y-3 border-t border-line px-5 pt-6">
-              <Link href="/login" className={buttonStyles({ variant: "outline", size: "lg", fullWidth: true })}>{t("Login")}</Link>
-              <Link href="/signup" className={buttonStyles({ variant: "secondary", size: "lg", fullWidth: true })}>{t("Sign Up")}</Link>
+              <Link href="/login" className={buttonStyles({ variant: "secondary", size: "lg", fullWidth: true })}>{t("Login / Sign Up")}</Link>
             </div>
           )}
           {user && onLogout && (

@@ -16,7 +16,7 @@ import { T } from "@/lib/i18n/T";
  * Shared page chrome, built from the BaladEye UI designs: white header with an
  * orange active underline, navy 3-column footer, and the mobile bottom tab bar.
  * When a (mock) session exists, the header shows Dashboard / Logout instead of
- * Login / Sign Up. Text is translated with t() (EN | عربي switch).
+ * one Login / Sign Up button. Text is translated with t() (EN | عربي switch).
  */
 
 function useSessionUser() {
@@ -140,17 +140,12 @@ export function SiteHeader() {
             </>
           ) : (
             <>
+              {/* Sign-in and sign-up are the same page: one button. */}
               <Link
                 href={SITE_LINKS.login}
-                className="px-1 text-[15px] font-semibold hover:text-[color:var(--terra-ink)]"
-              >
-                {t("Login")}
-              </Link>
-              <Link
-                href={SITE_LINKS.signup}
                 className="rounded-[var(--r-sm)] border border-[color:var(--line)] bg-[color:var(--surface)] px-5 py-2.5 text-[15px] font-semibold hover:border-[color:var(--ink)]"
               >
-                {t("Sign Up")}
+                {t("Login / Sign Up")}
               </Link>
             </>
           )}

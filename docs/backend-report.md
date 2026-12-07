@@ -451,3 +451,9 @@ or email; passwords of 8+ characters with a letter and a number.
   `DEMO_LOGIN` in `.env.example` and `demo-login-off.spec.ts`. Real username/password sign-in
   replaces it. Demo accounts created by it (`<name>@demo.baladeye.test`) are not deleted.
 - Frontend change (needed by the above): `/login` no longer renders the demo form.
+
+## One Login / Sign Up button (7 December 2026, branch `sign-in-testing`)
+- Frontend change (owner's request; sign-in and sign-up are the same page): the public headers
+  (`Navbar.tsx`, `SiteChrome.tsx`) and the mobile menu show one "Login / Sign Up" button to `/login`
+  instead of separate Login and Sign Up links. `/signup` still redirects to `/login`.
+- Test: `password-sign-in.spec.ts` (one button, opens the sign-in page).
