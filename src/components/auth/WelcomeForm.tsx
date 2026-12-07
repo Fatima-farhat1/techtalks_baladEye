@@ -21,6 +21,8 @@ interface Props {
   /** Residents who accepted the terms before (older accounts) aren't asked again. */
   askTerms: boolean;
   suggestion: string;
+  /** The Arabic username an older account already has. */
+  suggestionAr?: string;
   /** An account from before passwords: it keeps (or changes) its username and sets a password. */
   returning?: boolean;
   next?: string | null;
@@ -30,7 +32,7 @@ interface Props {
  * After the first Google sign-in, and once for accounts from before passwords: a username and a
  * password (and, for residents, district and terms).
  */
-export function WelcomeForm({ name, email, resident, askTerms, suggestion, returning = false, next }: Props) {
+export function WelcomeForm({ name, email, resident, askTerms, suggestion, suggestionAr = "", returning = false, next }: Props) {
   const { t } = useLanguage();
   const router = useRouter();
   const [banner, setBanner] = useState<string | null>(null);
@@ -39,7 +41,7 @@ export function WelcomeForm({ name, email, resident, askTerms, suggestion, retur
     formState: { errors, isSubmitting },
   } = useForm<WelcomeValues>({
     resolver: zodResolver(welcomeSchema.refine((v) => !askTerms || v.terms, { message: "Please accept to continue", path: ["terms"] })),
-    defaultValues: { username: suggestion, district: undefined, terms: false, password: "", confirmPassword: "" },
+    defaultValues: { username: suggestion, usernameAr: suggestionAr, district: undefined, terms: false, password: "", confirmPassword: "" },
   });
 
   async function onSubmit(values: WelcomeValues) {
@@ -68,10 +70,18 @@ export function WelcomeForm({ name, email, resident, askTerms, suggestion, retur
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-6 space-y-5">
         {banner && <ErrorMessage title={banner} />}
+        <p className="text-small font-normal text-muted">
+          <T>{"Choose a username in English, Arabic or both. One is enough; with both, the Arabic one is shown when the site is in Arabic."}</T>
+        </p>
         <Input
-          label={t("Username")} icon={AtSign} autoComplete="username" maxLength={20} dir="auto"
-          hint={t("3 to 20 English or Arabic letters, numbers or _. Others see it instead of your name.")}
+          label={t("English username")} icon={AtSign} autoComplete="username" maxLength={20} dir="ltr"
+          hint={t("3 to 20 English letters, numbers or _. Others see it instead of your name.")}
           error={errors.username?.message} {...register("username")}
+        />
+        <Input
+          label={t("Arabic username")} icon={AtSign} autoComplete="off" maxLength={20} dir="rtl" lang="ar"
+          hint={t("3 to 20 Arabic letters, numbers or _.")}
+          error={errors.usernameAr?.message} {...register("usernameAr")}
         />
         <Input
           label={t("Password")} icon={Lock} type="password" autoComplete="new-password"

@@ -112,7 +112,7 @@ Admin endpoints: `docs/admin-api-contract.md`. Errors are `{ message, attemptsLe
 | Server action `signInWithPassword` (`/login`, `/admin/login`); Auth.js provider `password` (`/api/auth/callback/password`) | anyone | `{identifier: username or email, password}`; 10 tries per account and 50 per network per 15 minutes; one message for any wrong combination |
 | Server action `changeMyPassword` (`/account/password`) | signed in | `{password, confirmPassword}` |
 | `GET /api/auth/me` | signed in | `{user: {id, fullName, username, email, role, district}}`, read from the database; 401 when signed out or before the username step |
-| Server action `saveWelcome` (`/welcome`) | signed in with Google | `{username (English or Arabic), password, confirmPassword, district?, terms}`; stores a newcomer's resident account, or completes an older account or staff invite |
+| Server action `saveWelcome` (`/welcome`) | signed in with Google | `{username (English), usernameAr (Arabic): at least one, password, confirmPassword, district?, terms}`; stores a newcomer's resident account, or completes an older account or staff invite |
 | Server actions `addStaffAction`, `removeStaffAction` (`/admin/staff`) | admin | `{email, role: admin or municipality, municipalityId?}`; removal takes effect at once; not yourself, not the last admin |
 | Server action `changeStaffRoleAction` (`/admin/staff`) | admin | `(id, {role, municipalityId?})`; admin <-> municipality staff or another municipality, at once; not yourself, not the last admin, 409 if unchanged |
 | `DELETE /api/admin/reports/[id]`, server action `deleteReportAction` | admin | Deletes the report in any status, with its flags, notifications and GridFS photos; 404 when already gone |
@@ -457,3 +457,21 @@ or email; passwords of 8+ characters with a letter and a number.
   (`Navbar.tsx`, `SiteChrome.tsx`) and the mobile menu show one "Login / Sign Up" button to `/login`
   instead of separate Login and Sign Up links. `/signup` still redirects to `/login`.
 - Test: `password-sign-in.spec.ts` (one button, opens the sign-in page).
+
+## English and/or Arabic username (7 December 2026, branch `sign-in-testing`)
+Replaces "One username, English or Arabic" above (owner's request: let users also choose an Arabic
+name, with only one language mandatory).
+- `/welcome` has an "English username" and an "Arabic username" field. Either may be left empty,
+  not both ("Choose a username in English, Arabic or both"). Each takes only its own script (rules
+  and normalization as before: `normalizeUsername`, `usernameEnField`, `usernameArField`).
+- **Stored:** `username` = the English one, or the Arabic one when it is the only one;
+  `usernameAr` = the Arabic one when both are chosen (shown when the site is in Arabic). Older
+  accounts get both fields filled in on the setup step; whatever they submit replaces them.
+- **Unique:** each chosen name is checked against every other account's `username` and
+  `usernameAr`; a taken Arabic one is marked on the Arabic field. Sign-in by username accepts
+  either.
+- Frontend change (needed by the above): `WelcomeForm.tsx` shows the two fields and a note that one
+  is enough.
+- Tests: `auth.spec.ts` (English, Arabic or both; at least one; each unique across both),
+  `password-sign-in.spec.ts` (Arabic-only sign-up; older account's both usernames prefilled).
+  Run: `auth`, `password-sign-in`, `seed`, `arabic` specs, 32 passed.

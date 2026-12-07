@@ -56,7 +56,9 @@ export const needsWelcome = (user: Pick<UserDoc, "username" | "passwordHash">) =
 /** Not yet set up: no username or no (current-format) password. */
 const NOT_SET_UP = { $or: [{ username: { $exists: false } }, { passwordHash: { $not: /^scrypt\$/ } }] };
 
-const usernameTaken = () => new HttpError(409, "This username is taken. Try another one.");
+/** `arabic`: the Arabic username is the one taken (the form marks that field). */
+const usernameTaken = (arabic = false) =>
+  new HttpError(409, arabic ? "This Arabic username is taken. Try another one." : "This username is taken. Try another one.");
 const isDuplicate = (error: unknown, field: string) =>
   (error as { code?: number; keyPattern?: Record<string, unknown> }).code === 11000 &&
   Boolean((error as { keyPattern?: Record<string, unknown> }).keyPattern?.[field]);
@@ -76,14 +78,19 @@ export async function completeWelcome(
   const resident = "google" in who || who.existing.role === "resident";
   const mustAcceptTerms = resident && ("google" in who || !who.existing.acceptedTermsAt);
   if (mustAcceptTerms && !values.terms) throw new HttpError(400, "Please accept the guidelines and privacy policy to continue.");
-  // One username in English or Arabic, unique across both: older accounts also have an Arabic one.
+  // English, Arabic or both. `username` holds the English one, or the Arabic one when it is the only
+  // one; `usernameAr` holds the Arabic one when there are both (shown when the site is in Arabic).
+  const chosen = [values.username, values.usernameAr].filter(Boolean);
   const notMe = "existing" in who ? { _id: { $ne: who.existing._id } } : {};
-  if (await UserModel.exists({ $or: [{ username: values.username }, { usernameAr: values.username }], ...notMe })) {
-    throw usernameTaken();
+  // Unique across both fields of every account.
+  for (const name of chosen) {
+    if (await UserModel.exists({ $or: [{ username: name }, { usernameAr: name }], ...notMe })) throw usernameTaken(name === values.usernameAr && name !== values.username);
   }
+  const both = Boolean(values.username && values.usernameAr);
 
   const details = {
-    username: values.username,
+    username: values.username || values.usernameAr,
+    ...(both && { usernameAr: values.usernameAr }),
     passwordHash: await hashPassword(values.password),
     passwordSetAt: new Date(),
     ...(resident && values.district && { district: values.district }),
@@ -92,11 +99,9 @@ export async function completeWelcome(
   try {
     if ("existing" in who) {
       // Only while still not set up: a second tab can't change it afterwards.
-      // A changed username replaces the older Arabic one too, so both languages show the new one.
-      const keepsArabic = values.username === who.existing.username;
       const done = await UserModel.updateOne(
         { _id: who.existing._id, ...NOT_SET_UP },
-        { $set: details, ...(!keepsArabic && { $unset: { usernameAr: "" } }) },
+        { $set: details, ...(!both && { $unset: { usernameAr: "" } }) },
       );
       if (!done.matchedCount) throw new HttpError(409, "You have already chosen a username and password.");
       return who.existing._id.toString();
@@ -111,6 +116,7 @@ export async function completeWelcome(
     return user._id.toString();
   } catch (error) {
     if (isDuplicate(error, "username")) throw usernameTaken();
+    if (isDuplicate(error, "usernameAr")) throw usernameTaken(true);
     // The same person submitted twice (two tabs): their account already exists.
     if ("google" in who && (isDuplicate(error, "googleId") || isDuplicate(error, "email"))) {
       throw new HttpError(409, "Your account already exists. Continue to sign in.");

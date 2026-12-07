@@ -14,7 +14,8 @@ const RESERVED = new Set([
 const RESERVED_PARTS = ["baladeye", "admin", "عين_البلد", "عينالبلد", "مشرف", "ادارة", "إدارة"];
 const available = (v: string) => !RESERVED.has(v) && !RESERVED_PARTS.some((part) => v.includes(part));
 
-const USERNAME_RULE = "Use 3 to 20 English or Arabic letters, numbers or _ (not both)";
+const ENGLISH_RULE = "Use 3 to 20 English letters, numbers or _";
+const ARABIC_RULE = "Use 3 to 20 Arabic letters, numbers or _";
 
 /**
  * How a username is compared and stored: trimmed, lowercase, and for Arabic no presentation
@@ -33,15 +34,21 @@ const ENGLISH = /^[a-z0-9_]+$/;
 /** Arabic letters only: no diacritics or tatweel. */
 const ARABIC = /^[ء-غف-ي0-9_]+$/;
 
-/**
- * The one username, in English OR Arabic (the person chooses): 3-20 letters, digits or _ of one
- * script. Unique across every account, whichever script (services/accounts.ts checks).
- */
-export const usernameField = z
-  .string({ error: "Choose a username" })
-  .overwrite(normalizeUsername)
-  .refine((v) => v.length >= 3 && v.length <= 20 && (ENGLISH.test(v) || ARABIC.test(v)), USERNAME_RULE)
-  .refine(available, "This username is not available");
+/** An optional username in one script: "" (not chosen) or 3-20 letters of that script, digits or _. */
+const optionalUsername = (script: RegExp, rule: string) =>
+  z
+    .string({ error: rule })
+    .overwrite(normalizeUsername)
+    .refine((v) => v === "" || (v.length >= 3 && v.length <= 20 && script.test(v)), rule)
+    .refine((v) => v === "" || available(v), "This username is not available");
+
+/** English username (a-z, digits, _), stored lowercase. Optional if an Arabic one is chosen. */
+export const usernameEnField = optionalUsername(ENGLISH, ENGLISH_RULE);
+/** Arabic username (no diacritics or tatweel). Optional if an English one is chosen. */
+export const usernameArField = optionalUsername(ARABIC, ARABIC_RULE);
+
+const ONE_USERNAME = { message: "Choose a username in English, Arabic or both", path: ["username"] };
+const hasUsername = (v: { username: string; usernameAr: string }) => Boolean(v.username || v.usernameAr);
 
 const PASSWORD_RULE = "Use at least 8 characters, with a letter and a number";
 
@@ -73,7 +80,9 @@ export type PasswordSignInValues = z.input<typeof passwordSignInSchema>;
  * every account made before passwords existed.
  */
 export const welcomeSchema = z.object({
-  username: usernameField,
+  /** English username; the person fills in this, the Arabic one, or both (at least one). */
+  username: usernameEnField.default(""),
+  usernameAr: usernameArField.default(""),
   // "" is the form's "Choose your district" option: not chosen.
   district: z
     .union([z.enum(DISTRICTS as [string, ...string[]], { error: "Choose a district from the list" }), z.literal("")])
@@ -82,5 +91,5 @@ export const welcomeSchema = z.object({
   terms: z.boolean(),
   password: passwordField,
   confirmPassword: z.string({ error: "Repeat the password" }),
-}).refine(sameAsPassword, MISMATCH);
+}).refine(hasUsername, ONE_USERNAME).refine(sameAsPassword, MISMATCH);
 export type WelcomeValues = z.input<typeof welcomeSchema>;

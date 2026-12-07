@@ -29,11 +29,15 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
         // An account from before passwords: its username is filled in, and may be kept or changed.
         returning: Boolean(state.user.username),
       };
+  // Fill in what an older account already has: its English and/or Arabic username.
   const current = state.kind === "welcome" ? state.user : undefined;
+  const english = current?.username && /^[a-z0-9_]+$/.test(current.username) ? current.username : "";
+  const arabic = current?.usernameAr || (current?.username && !english ? current.username : "");
   return (
     <WelcomeForm
       {...person}
-      suggestion={current?.username || suggest(person.email)}
+      suggestion={current?.username ? english : suggest(person.email)}
+      suggestionAr={arabic ?? ""}
       next={next}
     />
   );

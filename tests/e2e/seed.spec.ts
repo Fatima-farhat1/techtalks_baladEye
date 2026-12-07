@@ -49,7 +49,7 @@ test("seeds accounts and demo data that the screens can show", async ({ page }) 
   // The invited admin signs in with Google, picks a username and reaches the console.
   expect(await googleSignIn(page.request, "boss@gmail.test")).toBe("/welcome");
   await page.goto("/welcome", { waitUntil: "networkidle" });
-  await page.getByLabel("Username", { exact: true }).fill("the_boss");
+  await page.getByLabel("English username").fill("the_boss");
   await page.getByLabel("Password", { exact: true }).fill("Secret123");
   await page.getByLabel("Confirm password").fill("Secret123");
   await page.getByRole("button", { name: "Continue" }).click();

@@ -55,7 +55,7 @@ test("a newcomer signs up with Google, sets a username and password, then signs 
   await googleSignIn(page.request, "maya@e2e.test", { name: "Maya Saad" });
   await page.goto("/welcome", { waitUntil: "networkidle" });
   await expect(page.getByRole("heading", { name: "Choose your username and password" })).toBeVisible();
-  await page.getByLabel("Username", { exact: true }).fill("maya_s");
+  await page.getByLabel("English username").fill("maya_s");
   await page.getByLabel(/I agree to the/).check();
 
   // Weak or mismatched passwords are refused before anything is stored.
@@ -125,7 +125,8 @@ test("an account from before passwords keeps its username and sets a password on
   await expect(page).toHaveURL("/welcome?next=%2Fdashboard");
   expect((await page.request.get("/api/auth/me")).status()).toBe(401);
   await expect(page.getByText("BaladEye now has passwords.")).toBeVisible();
-  await expect(page.getByLabel("Username", { exact: true })).toHaveValue("old_timer");
+  await expect(page.getByLabel("English username")).toHaveValue("old_timer");
+  await expect(page.getByLabel("Arabic username")).toHaveValue("القديم");
   await setPassword(page, "Oldie2026");
   await page.getByLabel(/I agree to the/).check();
   await page.getByRole("button", { name: "Continue" }).click();
@@ -135,7 +136,7 @@ test("an account from before passwords keeps its username and sets a password on
 
   await passwordSignIn(page, "old_timer", "Oldie2026");
   await expect(page).toHaveURL("/dashboard");
-  // Its older Arabic username (kept, since the username didn't change) signs in too.
+  // Its Arabic username (kept, as it was filled in and submitted) signs in too.
   expect(await UserModel.findOne({ email: "old@e2e.test" }).lean()).toMatchObject({ usernameAr: "القديم" });
   await passwordSignIn(page, "القديم", "Oldie2026");
   await expect(page).toHaveURL("/dashboard");
@@ -144,7 +145,8 @@ test("an account from before passwords keeps its username and sets a password on
 test("someone may sign up with an Arabic username and sign in with it", async ({ page }) => {
   await googleSignIn(page.request, "layla@e2e.test", { name: "Layla" });
   await page.goto("/welcome", { waitUntil: "networkidle" });
-  await page.getByLabel("Username", { exact: true }).fill("ليلى_٧");
+  await page.getByLabel("English username").fill("");
+  await page.getByLabel("Arabic username").fill("ليلى_٧");
   await page.getByLabel(/I agree to the/).check();
   await setPassword(page, "Layla2026");
   await page.getByRole("button", { name: "Continue" }).click();
@@ -162,11 +164,11 @@ test("staff set a password once too, and may change their username; then sign in
   expect(await googleSignIn(page.request, "mod@e2e.test")).toBe("/welcome");
   await page.goto("/welcome", { waitUntil: "networkidle" });
   await expect(page.getByLabel(/I agree to the/)).toHaveCount(0);
-  await page.getByLabel("Username", { exact: true }).fill("the_boss"); // taken
+  await page.getByLabel("English username").fill("the_boss"); // taken
   await setPassword(page, "Moderate1");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText("This username is taken. Try another one.")).toBeVisible();
-  await page.getByLabel("Username", { exact: true }).fill("new_mod");
+  await page.getByLabel("English username").fill("new_mod");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL("/admin");
   expect(await UserModel.findOne({ email: "mod@e2e.test" }).lean()).toMatchObject({ username: "new_mod", role: "admin" });
