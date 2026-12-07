@@ -4,7 +4,8 @@ export const USER_ROLES = ["resident", "admin", "municipality"] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
 /**
- * An account. People sign in with Google only (src/auth.ts); there are no passwords.
+ * An account. People sign in with Google, or with their username (or email) and password once
+ * they have set one (src/auth.ts). Every account must set a username and password once.
  * Staff are added by an admin as an email + role before they first sign in (an "invite":
  * no googleId yet); their Google account is linked on first sign-in by verified email.
  */
@@ -24,6 +25,9 @@ export interface UserDoc {
   district?: string;
   /** Set for municipality accounts (id from server/domain/municipalities). */
   municipalityId?: string;
+  /** scrypt hash (server/auth/password.ts). Never selected unless asked for (`+passwordHash`). */
+  passwordHash?: string;
+  passwordSetAt?: Date;
   /** When a resident accepted the guidelines and privacy policy. */
   acceptedTermsAt?: Date;
   createdAt?: Date;
@@ -40,6 +44,8 @@ const userSchema = new Schema<UserDoc>(
     district: String,
     municipalityId: String,
     acceptedTermsAt: Date,
+    passwordHash: { type: String, select: false },
+    passwordSetAt: Date,
   },
   { timestamps: true },
 );

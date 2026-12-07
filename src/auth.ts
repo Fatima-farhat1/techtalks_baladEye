@@ -1,16 +1,28 @@
 /**
- * Sign-in with Google (Auth.js). There are no passwords.
+ * Sign-in (Auth.js) with Google, or with a username (or email) and password. Newcomers sign up
+ * with Google only, then choose a username and password on /welcome; so does every account made
+ * before passwords existed, once.
  *
  * The session is an encrypted JWT cookie holding only who signed in: `uid` (our user id) or,
  * for someone new, `pending` (their Google identity until they pick a username on /welcome).
  * Role and everything else are read from MongoDB on every request (server/auth/session.ts),
  * so a role change or removal takes effect at once.
  */
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { demoAuthorize, demoLoginEnabled } from "@/server/auth/demo-login";
-import { findUserIdByGoogleId, linkGoogleAccount, type GoogleIdentity } from "@/server/services/accounts";
+import { authorizePassword, findUserIdByGoogleId, linkGoogleAccount, TooManyAttempts, type GoogleIdentity } from "@/server/services/accounts";
+
+/** Too many password attempts: the login form says so instead of "wrong password". */
+class RateLimited extends CredentialsSignin {
+  code = "rate_limited";
+}
+
+/** The caller's network, for the attempt limit (Vercel sets x-forwarded-for). */
+function network(request: Request | undefined) {
+  return request?.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request?.headers.get("x-real-ip") || "local";
+}
 
 declare module "next-auth" {
   interface Session {
@@ -53,6 +65,21 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
       ...(process.env.GOOGLE_ISSUER && { issuer: process.env.GOOGLE_ISSUER }),
       authorization: { params: { prompt: "select_account" } },
     }),
+    // Username (or email) + password, for accounts that have set one (server/services/accounts.ts).
+    Credentials({
+      id: "password",
+      name: "Password",
+      credentials: { identifier: {}, password: {} },
+      async authorize(c, request) {
+        try {
+          const id = await authorizePassword({ identifier: c?.identifier, password: c?.password }, network(request));
+          return id ? { id } : null;
+        } catch (error) {
+          if (error instanceof TooManyAttempts) throw new RateLimited();
+          throw error;
+        }
+      },
+    }),
     // DEMO ONLY (DEMO_LOGIN=1): username + password, for forwarded ports where Google cannot call back.
     ...(demoLoginEnabled()
       ? [Credentials({
@@ -68,6 +95,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
   pages: { signIn: "/login", error: "/login" },
   callbacks: {
     async signIn({ account, profile }) {
+      if (account?.provider === "password") return true;
       if (account?.provider === "credentials") return demoLoginEnabled();
       if (account?.provider !== "google") return false;
       const google = identity(profile as GoogleProfile);
@@ -77,7 +105,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
       return result.kind === "conflict" ? "/login?error=AccountConflict" : true;
     },
     async jwt({ token, account, profile, user }) {
-      if (account?.provider === "credentials") return user?.id ? { uid: user.id } : token;
+      if (account?.provider === "credentials" || account?.provider === "password") return user?.id ? { uid: user.id } : token;
       if (account) {
         // A fresh sign-in: keep only who it is (no name, email or picture in the cookie).
         const google = identity(profile as GoogleProfile)!;

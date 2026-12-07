@@ -3,6 +3,7 @@
  * the app (a forwarded port). Off unless DEMO_LOGIN=1; never enable it in production.
  */
 import { dbConnect } from "../db";
+import { hashPassword } from "./password";
 import { UserModel, type UserRole } from "../models/user";
 
 export const demoLoginEnabled = () => process.env.DEMO_LOGIN === "1" && process.env.NODE_ENV !== "production";
@@ -25,7 +26,7 @@ export async function demoAuthorize(username: unknown, password: unknown): Promi
   void _pw;
   const user = await UserModel.findOneAndUpdate(
     { email: `${demo.username}@demo.baladeye.test` },
-    { $set: { ...fields, acceptedTermsAt: new Date() } },
+    { $set: { ...fields, acceptedTermsAt: new Date(), passwordHash: await hashPassword(demo.password), passwordSetAt: new Date() } },
     { upsert: true, new: true, setDefaultsOnInsert: true },
   );
   return user._id.toString();

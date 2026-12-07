@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AtSign, MapPin } from "lucide-react";
+import { AtSign, Lock, MapPin } from "lucide-react";
 import { Button, Checkbox, ErrorMessage, Input, Select } from "@/components/ui";
 import { saveWelcome } from "@/features/auth/actions";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
@@ -21,11 +21,18 @@ interface Props {
   /** Residents who accepted the terms before (older accounts) aren't asked again. */
   askTerms: boolean;
   suggestion: string;
+  /** The Arabic username an older account already has. */
+  suggestionAr?: string;
+  /** An account from before passwords: it keeps (or changes) its username and sets a password. */
+  returning?: boolean;
   next?: string | null;
 }
 
-/** After the first Google sign-in: pick a username (and, for residents, district and terms). */
-export function WelcomeForm({ name, email, resident, askTerms, suggestion, next }: Props) {
+/**
+ * After the first Google sign-in, and once for accounts from before passwords: a username and a
+ * password (and, for residents, district and terms).
+ */
+export function WelcomeForm({ name, email, resident, askTerms, suggestion, suggestionAr = "", returning = false, next }: Props) {
   const { t } = useLanguage();
   const router = useRouter();
   const [banner, setBanner] = useState<string | null>(null);
@@ -34,7 +41,7 @@ export function WelcomeForm({ name, email, resident, askTerms, suggestion, next 
     formState: { errors, isSubmitting },
   } = useForm<WelcomeValues>({
     resolver: zodResolver(welcomeSchema.refine((v) => !askTerms || v.terms, { message: "Please accept to continue", path: ["terms"] })),
-    defaultValues: { username: suggestion, usernameAr: "", district: undefined, terms: false },
+    defaultValues: { username: suggestion, usernameAr: suggestionAr, district: undefined, terms: false, password: "", confirmPassword: "" },
   });
 
   async function onSubmit(values: WelcomeValues) {
@@ -51,9 +58,14 @@ export function WelcomeForm({ name, email, resident, askTerms, suggestion, next 
 
   return (
     <div>
-      <h1 className="text-h1"><T>{"Choose your username"}</T></h1>
+      <h1 className="text-h1"><T>{"Choose your username and password"}</T></h1>
       <p className="mt-2 text-body font-normal text-muted">
         <Trans text="Signed in with Google as {account}." parts={{ account: <span className="font-semibold text-ink">{name ? `${name} (${email})` : email}</span> }} />
+      </p>
+      <p className="mt-2 text-small font-normal text-muted">
+        {returning
+          ? <T>{"BaladEye now has passwords. Keep or change your username and set a password once to keep using your account. You can still sign in with Google."}</T>
+          : <T>{"Next time, sign in with your username or email and this password, or with Google."}</T>}
       </p>
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-6 space-y-5">
@@ -67,6 +79,15 @@ export function WelcomeForm({ name, email, resident, askTerms, suggestion, next 
           label={t("Username in Arabic")} icon={AtSign} autoComplete="off" maxLength={20} dir="rtl" lang="ar"
           hint={t("3 to 20 Arabic letters, numbers or _. Shown instead when the site is in Arabic.")}
           error={errors.usernameAr?.message} {...register("usernameAr")}
+        />
+        <Input
+          label={t("Password")} icon={Lock} type="password" autoComplete="new-password"
+          hint={t("At least 8 characters, with a letter and a number.")}
+          error={errors.password?.message} {...register("password")}
+        />
+        <Input
+          label={t("Confirm password")} icon={Lock} type="password" autoComplete="new-password"
+          error={errors.confirmPassword?.message} {...register("confirmPassword")}
         />
         {resident && (
           <Select label={t("District (optional)")} icon={MapPin} error={errors.district?.message} {...register("district")}>

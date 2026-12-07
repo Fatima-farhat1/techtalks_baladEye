@@ -1,6 +1,6 @@
 /**
- * Google-only sign-in (Auth.js): every role signs in with Google, newcomers choose a username
- * before their account is stored, older accounts and staff invites are linked by verified email,
+ * Google sign-in (Auth.js): every role signs in with Google, newcomers choose a username and
+ * password before their account is stored (password sign-in: password-sign-in.spec.ts), older accounts and staff invites are linked by verified email,
  * and the password endpoints are gone. Google is helpers/fake-google.ts.
  */
 import { expect, test, type BrowserContext } from "@playwright/test";
@@ -44,6 +44,8 @@ test("a newcomer chooses a username before their account is stored", async ({ pa
 
   const username = page.getByLabel("Username", { exact: true });
   await page.getByLabel("Username in Arabic").fill("نادية_خ");
+  await page.getByLabel("Password", { exact: true }).fill("Secret123");
+  await page.getByLabel("Confirm password").fill("Secret123");
   const submit = () => page.getByRole("button", { name: "Continue" }).click();
   await expect(username).toHaveValue("nadia");
   await username.fill("Resident"); // taken by resident@e2e.test, whatever the case
@@ -85,6 +87,8 @@ test("the Arabic username is shown when the site is in Arabic", async ({ page })
   await page.goto("/welcome", { waitUntil: "networkidle" });
   await page.getByLabel("Username", { exact: true }).fill("samir_20");
   await page.getByLabel(/I agree to the/).check();
+  await page.getByLabel("Password", { exact: true }).fill("Secret123");
+  await page.getByLabel("Confirm password").fill("Secret123");
   const arabic = page.getByLabel("Username in Arabic");
   // Arabic letters only: not English, not mixed, no marks or tatweel, nothing reserved, not taken.
   for (const [bad, message] of [
@@ -124,6 +128,8 @@ test("an account from before Google sign-in is linked by email and keeps its rep
   await page.goto("/welcome", { waitUntil: "networkidle" });
   await page.getByLabel("Username", { exact: true }).fill("old_timer");
   await page.getByLabel("Username in Arabic").fill("القديم");
+  await page.getByLabel("Password", { exact: true }).fill("Secret123");
+  await page.getByLabel("Confirm password").fill("Secret123");
   await page.getByLabel(/I agree to the/).check();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL("/dashboard");
@@ -155,6 +161,8 @@ test("an admin adds staff by Google email; removing them takes effect at once", 
   await expect(staffPage.getByLabel("District (optional)")).toHaveCount(0);
   await staffPage.getByLabel("Username", { exact: true }).fill("tripoli_crew");
   await staffPage.getByLabel("Username in Arabic").fill("فرقة_طرابلس");
+  await staffPage.getByLabel("Password", { exact: true }).fill("Secret123");
+  await staffPage.getByLabel("Confirm password").fill("Secret123");
   await staffPage.getByRole("button", { name: "Continue" }).click();
   await expect(staffPage).toHaveURL(`${E2E.baseURL}/municipality`);
   await staffPage.close();
@@ -229,7 +237,7 @@ test("logout removes the session cookie", async ({ page, context }) => {
   expect((await page.request.get("/api/auth/me")).status()).toBe(401);
 });
 
-test("passwords are gone: no password endpoints, pages or stored hashes", async ({ request, page }) => {
+test("the old password system is gone: no old endpoints or pages, only scrypt hashes", async ({ request, page }) => {
   for (const path of ["/api/auth/login", "/api/auth/register", "/api/auth/forgot-password", "/api/auth/reset-password"]) {
     const response = await request.post(path, { data: { email: "resident@e2e.test", password: "Passw0rd!e2e" } });
     expect(response.status(), path).toBeGreaterThanOrEqual(400);
@@ -239,6 +247,7 @@ test("passwords are gone: no password endpoints, pages or stored hashes", async 
   await page.goto("/signup");
   await expect(page).toHaveURL("/login");
   await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
-  await expect(page.getByLabel("Password")).toHaveCount(0);
-  expect(await UserModel.collection.countDocuments({ passwordHash: { $exists: true } })).toBe(0);
+  // The new username/password form (password-sign-in.spec.ts) is there instead.
+  await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
+  expect(await UserModel.collection.countDocuments({ passwordHash: { $exists: true, $not: /^scrypt\$/ } })).toBe(0);
 });

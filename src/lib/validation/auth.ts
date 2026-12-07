@@ -45,7 +45,35 @@ export const usernameArField = z
   .refine((v) => v.length >= 3 && v.length <= 20 && /^[ء-غف-ي0-9_]+$/.test(v), ARABIC_LETTERS)
   .refine(available, "This username is not available");
 
-/** The "choose your username" step after the first Google sign-in. */
+const PASSWORD_RULE = "Use at least 8 characters, with a letter and a number";
+
+/** A new password: 8-128 characters, at least one letter and one digit. */
+export const passwordField = z
+  .string({ error: "Choose a password" })
+  .min(8, PASSWORD_RULE)
+  .max(128, "Keep the password under 128 characters")
+  .refine((v) => /\p{L}/u.test(v) && /\d/.test(v), PASSWORD_RULE);
+
+const sameAsPassword = <T extends { password: string; confirmPassword: string }>(v: T) => v.password === v.confirmPassword;
+const MISMATCH = { message: "The passwords don't match", path: ["confirmPassword"] };
+
+/** Change password (signed in; Google sign-in is how someone who forgot it gets back in). */
+export const passwordChangeSchema = z
+  .object({ password: passwordField, confirmPassword: z.string({ error: "Repeat the password" }) })
+  .refine(sameAsPassword, MISMATCH);
+export type PasswordChangeValues = z.input<typeof passwordChangeSchema>;
+
+/** The username + password form on the login pages. */
+export const passwordSignInSchema = z.object({
+  identifier: z.string({ error: "Enter your username or email" }).trim().toLowerCase().min(1, "Enter your username or email").max(254),
+  password: z.string({ error: "Enter your password" }).min(1, "Enter your password").max(128),
+});
+export type PasswordSignInValues = z.input<typeof passwordSignInSchema>;
+
+/**
+ * The "choose your username and password" step: after the first Google sign-in, and once for
+ * every account made before passwords existed.
+ */
 export const welcomeSchema = z.object({
   username: usernameField,
   usernameAr: usernameArField,
@@ -55,5 +83,7 @@ export const welcomeSchema = z.object({
     .optional()
     .transform((v) => v || undefined),
   terms: z.boolean(),
-});
+  password: passwordField,
+  confirmPassword: z.string({ error: "Repeat the password" }),
+}).refine(sameAsPassword, MISMATCH);
 export type WelcomeValues = z.input<typeof welcomeSchema>;

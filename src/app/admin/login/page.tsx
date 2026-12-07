@@ -5,6 +5,7 @@ import { Logo } from "@/components/layout/SiteChrome";
 import { Icon } from "@/features/reports/components/Icon";
 import { getAdminSession } from "@/features/admin/auth";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
+import { PasswordSignInForm } from "@/components/auth/PasswordSignInForm";
 import { signInError } from "@/components/auth/SignInErrors";
 import { ErrorMessage } from "@/components/ui";
 import { T } from "@/lib/i18n/T";
@@ -49,8 +50,12 @@ export default async function AdminLoginPage({ searchParams }: { searchParams: P
           <p className="mt-1.5 text-[15.5px] text-[color:var(--muted)]"><T>{"Sign in to the BaladEye moderation console."}</T></p>
           <div className="mt-7 grid gap-5">
             {error && <ErrorMessage title={error.title} message={error.message} />}
+            <PasswordSignInForm next="/admin" />
+            <div className="flex items-center gap-3 text-[13px] font-semibold text-[color:var(--muted)]" aria-hidden>
+              <span className="h-px flex-1 bg-[color:var(--line)]" /><T>{"or"}</T><span className="h-px flex-1 bg-[color:var(--line)]" />
+            </div>
             <GoogleSignInButton next="/admin" />
-            <p className="text-[14px] text-[color:var(--muted)]"><T>{"Use the Google account an admin added as staff."}</T></p>
+            <p className="text-[14px] text-[color:var(--muted)]"><T>{"First time here? Continue with the Google account an admin added as staff, then choose a username and password."}</T></p>
           </div>
         </div>
       </main>

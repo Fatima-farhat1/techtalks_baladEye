@@ -3,10 +3,12 @@
  * which user a Google account is, and creates the account when a newcomer picks a username.
  * Must not import next/*.
  */
-import { welcomeSchema } from "@/lib/validation/auth";
+import { passwordChangeSchema, passwordSignInSchema, welcomeSchema } from "@/lib/validation/auth";
+import { hashPassword, isPasswordHash, verifyPassword } from "../auth/password";
 import { dbConnect } from "../db";
 import { HttpError } from "../http";
 import { UserModel, type UserDoc } from "../models/user";
+import { consume, MINUTE } from "./rate-limit";
 
 /** What Google told us at sign-in (from the verified ID token). */
 export interface GoogleIdentity {
@@ -44,8 +46,15 @@ export async function findUserIdByGoogleId(sub: string): Promise<string | null> 
   return user?._id.toString() ?? null;
 }
 
-/** A user who has signed in but not yet chosen a username. */
-export const needsWelcome = (user: Pick<UserDoc, "username">) => !user.username;
+/**
+ * A user who must still choose a username and password: a newcomer's staff invite, or any
+ * account made before passwords existed. Needs `passwordHash` selected (`+passwordHash`).
+ */
+export const needsWelcome = (user: Pick<UserDoc, "username" | "passwordHash">) =>
+  !user.username || !isPasswordHash(user.passwordHash);
+
+/** Not yet set up: no username or no (current-format) password. */
+const NOT_SET_UP = { $or: [{ username: { $exists: false } }, { passwordHash: { $not: /^scrypt\$/ } }] };
 
 const usernameTaken = () => new HttpError(409, "This username is taken. Try another one.");
 const usernameArTaken = () => new HttpError(409, "This Arabic username is taken. Try another one.");
@@ -54,9 +63,10 @@ const isDuplicate = (error: unknown, field: string) =>
   Boolean((error as { keyPattern?: Record<string, unknown> }).keyPattern?.[field]);
 
 /**
- * The "choose your username" step. `existing`: a linked user without a username (an older
- * account or a staff invite); otherwise `google` is a newcomer, whose resident account is
- * stored now. Residents must accept the guidelines and privacy policy once.
+ * The "choose your username and password" step. `existing`: a linked user without a username
+ * or password (an older account or a staff invite), who may keep or change the username they
+ * had; otherwise `google` is a newcomer, whose resident account is stored now. Residents must
+ * accept the guidelines and privacy policy once.
  */
 export async function completeWelcome(
   who: { existing: UserDoc } | { google: GoogleIdentity },
@@ -67,20 +77,23 @@ export async function completeWelcome(
   const resident = "google" in who || who.existing.role === "resident";
   const mustAcceptTerms = resident && ("google" in who || !who.existing.acceptedTermsAt);
   if (mustAcceptTerms && !values.terms) throw new HttpError(400, "Please accept the guidelines and privacy policy to continue.");
-  if (await UserModel.exists({ username: values.username })) throw usernameTaken();
-  if (await UserModel.exists({ usernameAr: values.usernameAr })) throw usernameArTaken();
+  const notMe = "existing" in who ? { _id: { $ne: who.existing._id } } : {};
+  if (await UserModel.exists({ username: values.username, ...notMe })) throw usernameTaken();
+  if (await UserModel.exists({ usernameAr: values.usernameAr, ...notMe })) throw usernameArTaken();
 
   const details = {
     username: values.username,
     usernameAr: values.usernameAr,
+    passwordHash: await hashPassword(values.password),
+    passwordSetAt: new Date(),
     ...(resident && values.district && { district: values.district }),
     ...(mustAcceptTerms && { acceptedTermsAt: new Date() }),
   };
   try {
     if ("existing" in who) {
-      // Only if still without a username: a second tab can't change it afterwards.
-      const done = await UserModel.updateOne({ _id: who.existing._id, username: { $exists: false } }, { $set: details });
-      if (!done.matchedCount) throw new HttpError(409, "You have already chosen a username.");
+      // Only while still not set up: a second tab can't change it afterwards.
+      const done = await UserModel.updateOne({ _id: who.existing._id, ...NOT_SET_UP }, { $set: details });
+      if (!done.matchedCount) throw new HttpError(409, "You have already chosen a username and password.");
       return who.existing._id.toString();
     }
     const user = await UserModel.create({
@@ -100,4 +113,47 @@ export async function completeWelcome(
     }
     throw error;
   }
+}
+
+/** Thrown by authorizePassword when too many attempts were made; the message is shown as is. */
+export class TooManyAttempts extends Error {}
+
+const ATTEMPTS_PER_ACCOUNT = 10;
+const ATTEMPTS_PER_NETWORK = 50;
+const ATTEMPT_WINDOW = 15 * MINUTE;
+
+/**
+ * Username (or email) + password sign-in. The user id, or null for any wrong combination
+ * (never says which part was wrong). Attempts are limited per account and per network.
+ */
+export async function authorizePassword(input: unknown, network: string): Promise<string | null> {
+  const parsed = passwordSignInSchema.safeParse(input);
+  if (!parsed.success) return null;
+  const { identifier, password } = parsed.data;
+  await dbConnect();
+  const allowed =
+    (await consume(`login:id:${identifier}`, 1, ATTEMPTS_PER_ACCOUNT, ATTEMPT_WINDOW)) &&
+    (await consume(`login:net:${network}`, 1, ATTEMPTS_PER_NETWORK, ATTEMPT_WINDOW));
+  if (!allowed) throw new TooManyAttempts("Too many sign-in attempts. Wait 15 minutes, or continue with Google.");
+  const user = await UserModel.findOne(identifier.includes("@") ? { email: identifier } : { username: identifier })
+    .select("+passwordHash")
+    .lean<UserDoc>();
+  // Hash anyway when there is no such user, so the answer takes as long either way.
+  const ok = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
+  return ok && user && !needsWelcome(user) ? user._id.toString() : null;
+}
+
+/** A real hash of a random password, for timing only. */
+const DUMMY_HASH = "scrypt$16384$8$1$AAAAAAAAAAAAAAAAAAAAAA==$" + Buffer.alloc(64).toString("base64");
+
+/** A signed-in user sets a new password (also how someone who forgot it, and used Google, resets it). */
+export async function changePassword(userId: string, input: unknown): Promise<{ message: string }> {
+  const { password } = passwordChangeSchema.parse(input);
+  await dbConnect();
+  const done = await UserModel.updateOne(
+    { _id: userId },
+    { $set: { passwordHash: await hashPassword(password), passwordSetAt: new Date() } },
+  );
+  if (!done.matchedCount) throw new HttpError(404, "Your account no longer exists.");
+  return { message: "Password changed." };
 }

@@ -129,7 +129,8 @@ export function Navbar({ role = "guest", user = null, onLogout }: NavbarProps) {
             </div>
           )}
           {user && onLogout && (
-            <div className="mt-4 border-t border-line px-5 pt-6">
+            <div className="mt-4 grid gap-3 border-t border-line px-5 pt-6">
+              <Link href="/account/password" onClick={() => setOpen(false)} className={buttonStyles({ variant: "outline", size: "lg", fullWidth: true })}>{t("Change password")}</Link>
               <button type="button" onClick={onLogout} className={buttonStyles({ variant: "outline", size: "lg", fullWidth: true })}>{t("Log out")}</button>
             </div>
           )}

@@ -53,11 +53,12 @@ async function inviteAdmin(email: string) {
 }
 
 /**
- * Passwords are gone (Google sign-in only): removes stored password hashes and the old reset
- * and login-attempt records. Safe to run again.
+ * Removes password hashes from the old (pre-Google) password system and its reset
+ * and login-attempt records. Current passwords are kept. Safe to run again.
  */
 export async function removeLegacyPasswords() {
-  await UserModel.collection.updateMany({}, { $unset: { passwordHash: "", passwordChangedAt: "" } });
+  // Only hashes from the old password system; passwords set since (scrypt$...) are kept.
+  await UserModel.collection.updateMany({ passwordHash: { $exists: true, $not: /^scrypt\$/ } }, { $unset: { passwordHash: "", passwordChangedAt: "" } });
   const db = mongoose.connection.db!;
   const names = new Set((await db.listCollections({}, { nameOnly: true }).toArray()).map((c) => c.name));
   for (const name of ["passwordresets", "loginattempts"]) if (names.has(name)) await db.dropCollection(name);

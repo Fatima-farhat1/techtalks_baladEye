@@ -29,7 +29,7 @@ MongoDB (Mongoose 9, photos in GridFS), deployed on Vercel. No SQL, no Docker.
 |---|---|
 | `src/server/` | Backend only. `db.ts`, `http.ts` (`route()`, `HttpError`), `models/`, `auth/`, `domain/`, `validation/`, `services/`, `serializers/`, `storage/`, `seed/` |
 | `src/server/services/` | `reports.ts` (create, list, filter), `moderation.ts` (all admin logic), `rating.ts`, `users.ts`, `notifications.ts` (residents via `transition()`; admins and municipalities too), `translate.ts` (DeepL + MongoDB cache), `rate-limit.ts`, `accounts.ts` (Google linking, username step), `staff.ts`, `messages.ts`, `flags.ts` |
-| `src/auth.ts` | Auth.js (Google only, JWT session holding the user id); `server/auth/session.ts` reads it |
+| `src/auth.ts` | Auth.js (Google, plus username/email + password via `server/auth/password.ts`; JWT session holding the user id); `server/auth/session.ts` reads it |
 | `src/app/api/**/route.ts` | Thin HTTP adapters: auth check, zod parse, call a service |
 | `src/features/admin/` | Console. `actions.ts` -> `data/admin.service.ts` -> `moderation.ts` |
 | `src/features/reports/` | Public explore. `data/reports.service.ts` |

@@ -109,8 +109,10 @@ Admin endpoints: `docs/admin-api-contract.md`. Errors are `{ message, attemptsLe
 |---|---|---|
 | `/api/auth/signin/google`, `/api/auth/callback/google`, `/api/auth/csrf`, `/api/auth/session`, `/api/auth/signout` | anyone | Auth.js (Google). Sign-in needs Auth.js's CSRF token; only Google-verified emails are accepted |
 | `POST /api/auth/logout` | anyone | Ends the session (clears the cookie) |
+| Server action `signInWithPassword` (`/login`, `/admin/login`); Auth.js provider `password` (`/api/auth/callback/password`) | anyone | `{identifier: username or email, password}`; 10 tries per account and 50 per network per 15 minutes; one message for any wrong combination |
+| Server action `changeMyPassword` (`/account/password`) | signed in | `{password, confirmPassword}` |
 | `GET /api/auth/me` | signed in | `{user: {id, fullName, username, email, role, district}}`, read from the database; 401 when signed out or before the username step |
-| Server action `saveWelcome` (`/welcome`) | signed in with Google | `{username, district?, terms}`; stores a newcomer's resident account, or completes an older account or staff invite |
+| Server action `saveWelcome` (`/welcome`) | signed in with Google | `{username, usernameAr, password, confirmPassword, district?, terms}`; stores a newcomer's resident account, or completes an older account or staff invite |
 | Server actions `addStaffAction`, `removeStaffAction` (`/admin/staff`) | admin | `{email, role: admin or municipality, municipalityId?}`; removal takes effect at once; not yourself, not the last admin |
 | Server action `changeStaffRoleAction` (`/admin/staff`) | admin | `(id, {role, municipalityId?})`; admin <-> municipality staff or another municipality, at once; not yourself, not the last admin, 409 if unchanged |
 | `DELETE /api/admin/reports/[id]`, server action `deleteReportAction` | admin | Deletes the report in any status, with its flags, notifications and GridFS photos; 404 when already gone |
@@ -389,3 +391,41 @@ Municipality report text uses the cached translation service when Arabic is sele
 - Municipality notifications were already stored (`notifyStaff`), but the municipality frame had no bell, so nothing appeared.
 - Frontend changes (needed by the above): a "Delete report" card and confirm dialog on `/admin/reviews/[id]` (`DeleteReportButton` in `ActionButtons.tsx`); a "Change role" button and dialog on each Staff row (`ChangeRoleButton` in `StaffControls.tsx`); `MunicipalityShell.tsx` shows the existing `NotificationsMenu` next to the language switch. New Arabic dictionary entries for the new text.
 - Test: `tests/e2e/admin-delete-role-bell.spec.ts` (3 tests). Full suite: 298 passed, 5 skipped.
+
+## Username + password sign-in (7 December 2026, branch `sign-in-testing`)
+Owner's choices: older accounts keep (or change) their username; every role sets a password; a
+forgotten password is replaced after signing in with Google (no reset emails); sign in with username
+or email; passwords of 8+ characters with a letter and a number.
+- **Sign-in:** `/login` and `/admin/login` show a username-or-email + password form above "Continue
+  with Google", and a note that newcomers sign up with Google and then choose a username and
+  password. An Auth.js Credentials provider with id `password` (`src/auth.ts`) checks
+  `services/accounts.ts` `authorizePassword`: username (lowercase) or email, scrypt comparison in
+  constant time (a dummy hash is checked when there is no such user), and only for accounts that
+  are fully set up. Too many tries (10 per account, 50 per network, per 15 minutes, in the existing
+  MongoDB rate-limit store) give "Too many sign-in attempts". The session is the same JWT cookie.
+- **Storage:** `users.passwordHash` (`scrypt$N$r$p$salt$hash`, `server/auth/password.ts`, Node's
+  scrypt, no new dependency) and `passwordSetAt`. The hash has `select: false`: only the session
+  lookup and the password check read it, and it never leaves the server.
+- **Sign-up and older accounts:** `/welcome` now also asks for a password and its confirmation.
+  `needsWelcome` is true until an account has a username AND a scrypt hash, so every account made
+  before this (residents and staff) is sent there once on its next Google sign-in, with its
+  English and Arabic usernames filled in (it may keep or change them). Until then pages send it to
+  `/welcome`, APIs answer 401 and the password form refuses it.
+- **Change password:** `/account/password` (any signed-in role), linked from the account menu, the
+  mobile menu, and the admin and municipality sidebars. Someone who forgot it signs in with Google
+  and sets a new one there.
+- **Seed:** `npm run seed` still removes hashes from the old (pre-Google) password system, but keeps
+  current `scrypt$` ones. Seeded demo accounts have no password, so they set one on first sign-in.
+  The demo sign-in (`DEMO_LOGIN=1`) stores a hash of its demo password so those users skip the step.
+- **Fix:** a refused password was detected by `error.name === "CredentialsSignin"`, which the
+  production build minifies; it is now checked by the error's `type` (also for the demo sign-in).
+- Frontend changes (needed by the above): new `PasswordSignInForm.tsx` and `ChangePasswordForm.tsx`
+  (existing `Input`, `Button`, `ErrorMessage`); login and admin login pages gain the form, an "or"
+  divider and the sign-up note; `WelcomeForm.tsx` gains the password fields, a new heading and a
+  note for older accounts; "Change password" links in `AccountMenu.tsx`, `Navbar.tsx` (mobile),
+  `AdminShell.tsx` and `MunicipalityShell.tsx`. New Arabic dictionary entries.
+- Tests: new `password-sign-in.spec.ts` (6 tests). Test accounts from `createUser` get the password
+  `Password123` (`password: null` for an account from before passwords); the welcome steps in
+  `auth.spec.ts` and `seed.spec.ts` now fill in a password; `demo-login-off.spec.ts` expects the
+  providers `google` and `password`. Full suite: 304 passed, 5 skipped. Offline checks: 276 passed,
+  4 failed, the same 4 as on main (a mongoose `Schema` mock problem in those files).

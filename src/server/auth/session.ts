@@ -37,7 +37,7 @@ export function toSessionUser(user: UserDoc): SessionUser {
 /**
  * - none: signed out (or the account was deleted)
  * - new: signed in with Google for the first time, no account until they pick a username
- * - welcome: an account without a username yet (an older account or a staff invite)
+ * - welcome: an account without a username or password yet (an older account or a staff invite)
  * - user: fully signed in
  */
 export type SignInState =
@@ -51,9 +51,12 @@ export const getSignInState = cache(async (): Promise<SignInState> => {
   const session = await auth();
   if (session?.uid && isValidObjectId(session.uid)) {
     await dbConnect();
-    const user = await UserModel.findById(session.uid).lean<UserDoc>();
+    const user = await UserModel.findById(session.uid, "+passwordHash").lean<UserDoc>();
     if (!user) return { kind: "none" };
-    return needsWelcome(user) ? { kind: "welcome", user } : { kind: "user", user: toSessionUser(user) };
+    // The hash never leaves this function.
+    const { passwordHash: _hash, ...rest } = user;
+    void _hash;
+    return needsWelcome(user) ? { kind: "welcome", user: rest } : { kind: "user", user: toSessionUser(rest) };
   }
   if (session?.pending) return { kind: "new", google: session.pending };
   return { kind: "none" };

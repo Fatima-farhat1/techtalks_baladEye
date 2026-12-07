@@ -4,7 +4,7 @@ import { WelcomeForm } from "@/components/auth/WelcomeForm";
 import { safeNextPath } from "@/lib/navigation";
 import { getSignInState } from "@/server/auth/session";
 
-export const metadata: Metadata = { title: "Choose your username" };
+export const metadata: Metadata = { title: "Choose your username and password" };
 export const dynamic = "force-dynamic";
 
 /** A suggestion from the email address: "rana.haddad@gmail.com" -> "rana_haddad". */
@@ -20,12 +20,22 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
   if (state.kind === "user") redirect(next ? `/continue?next=${encodeURIComponent(next)}` : "/continue");
 
   const person = state.kind === "new"
-    ? { name: state.google.name, email: state.google.email, resident: true, askTerms: true }
+    ? { name: state.google.name, email: state.google.email, resident: true, askTerms: true, returning: false }
     : {
         name: state.user.fullName,
         email: state.user.email,
         resident: state.user.role === "resident",
         askTerms: state.user.role === "resident" && !state.user.acceptedTermsAt,
+        // An account from before passwords: its username is filled in, and may be kept or changed.
+        returning: Boolean(state.user.username),
       };
-  return <WelcomeForm {...person} suggestion={suggest(person.email)} next={next} />;
+  const current = state.kind === "welcome" ? state.user : undefined;
+  return (
+    <WelcomeForm
+      {...person}
+      suggestion={current?.username || suggest(person.email)}
+      suggestionAr={current?.usernameAr ?? ""}
+      next={next}
+    />
+  );
 }
