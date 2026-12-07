@@ -381,9 +381,6 @@ Municipality report text uses the cached translation service when Arabic is sele
 - `moderation.ts` `assertNotOwnReport`: approving or rejecting a report, and approving or rejecting its evidence, returns 403 when `reporter.id` is the acting admin. Other admins may still decide.
 - Frontend changes (needed by the above): admin nav lists the resident pages, the console sidebar links to them, and the review/evidence buttons are replaced by a note on an admin's own reports.
 
-## Demo username + password sign-in (development only)
-- `DEMO_LOGIN=1` (never in production) adds an Auth.js Credentials provider (`src/auth.ts`, `src/server/auth/demo-login.ts`) for machines where Google cannot call back (forwarded ports). Users: Abbas (admin), Fatima (resident), Hussein (municipality), Afif (resident); passwords `Abbas123`, `Fatima123`, `Hussein123`, `Afif123` (a space before the digits is accepted). Accounts are created as `<name>@demo.baladeye.test` on first sign-in. Server action `signInDemo`.
-- Frontend change (needed by the above): `/login` shows a small username/password form only when the flag is on, plus the `DemoLogin` error message.
 
 ## Delete reports, change staff roles, municipality bell (7 December 2026, branch `testing`)
 - `moderation.ts` `deleteReport`: removes the report (any status), its flags and notifications, and its report and evidence photos (photo deletion is best effort). Support messages that name the report are kept. `DELETE /api/admin/reports/[id]` and `deleteReportAction` call it.
@@ -416,9 +413,8 @@ or email; passwords of 8+ characters with a letter and a number.
   and sets a new one there.
 - **Seed:** `npm run seed` still removes hashes from the old (pre-Google) password system, but keeps
   current `scrypt$` ones. Seeded demo accounts have no password, so they set one on first sign-in.
-  The demo sign-in (`DEMO_LOGIN=1`) stores a hash of its demo password so those users skip the step.
 - **Fix:** a refused password was detected by `error.name === "CredentialsSignin"`, which the
-  production build minifies; it is now checked by the error's `type` (also for the demo sign-in).
+  production build minifies; it is now checked by the error's `type`.
 - Frontend changes (needed by the above): new `PasswordSignInForm.tsx` and `ChangePasswordForm.tsx`
   (existing `Input`, `Button`, `ErrorMessage`); login and admin login pages gain the form, an "or"
   divider and the sign-up note; `WelcomeForm.tsx` gains the password fields, a new heading and a
@@ -426,8 +422,8 @@ or email; passwords of 8+ characters with a letter and a number.
   `AdminShell.tsx` and `MunicipalityShell.tsx`. New Arabic dictionary entries.
 - Tests: new `password-sign-in.spec.ts` (6 tests). Test accounts from `createUser` get the password
   `Password123` (`password: null` for an account from before passwords); the welcome steps in
-  `auth.spec.ts` and `seed.spec.ts` now fill in a password; `demo-login-off.spec.ts` expects the
-  providers `google` and `password`. Full suite: 304 passed, 5 skipped. Offline checks: 276 passed,
+  `auth.spec.ts` and `seed.spec.ts` now fill in a password; `password-sign-in.spec.ts` checks the
+  providers are exactly `google` and `password`. Full suite: 304 passed, 5 skipped. Offline checks: 276 passed,
   4 failed, the same 4 as on main (a mongoose `Schema` mock problem in those files).
 
 ## One username, English or Arabic (7 December 2026, branch `sign-in-testing`)
@@ -447,3 +443,11 @@ or email; passwords of 8+ characters with a letter and a number.
   `password-sign-in.spec.ts` (Arabic username sign-up and sign-in; older Arabic username signs in);
   welcome steps in `auth`, `password-sign-in` and `seed` specs no longer fill an Arabic field.
   Run: `auth`, `password-sign-in`, `seed`, `arabic` specs, 31 passed.
+
+## Demo sign-in removed (7 December 2026, branch `sign-in-testing`)
+- The development-only demo username/password sign-in (`DEMO_LOGIN=1`) is gone (owner's request):
+  `server/auth/demo-login.ts`, `components/auth/DemoSignInForm.tsx`, the `signInDemo` action, the
+  demo Credentials provider in `src/auth.ts`, the `DemoLogin` error message, its Arabic entries,
+  `DEMO_LOGIN` in `.env.example` and `demo-login-off.spec.ts`. Real username/password sign-in
+  replaces it. Demo accounts created by it (`<name>@demo.baladeye.test`) are not deleted.
+- Frontend change (needed by the above): `/login` no longer renders the demo form.

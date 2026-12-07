@@ -1,6 +1,5 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { ZodError } from "zod";
 import { signIn, unstable_update } from "@/auth";
 import { ROLE_HOME, safeNextPath } from "@/lib/navigation";
@@ -16,22 +15,6 @@ const isCredentialsError = (error: unknown): error is { code?: string } =>
 export async function signInWithGoogle(form: FormData) {
   const next = safeNextPath(String(form.get("next") ?? ""));
   await signIn("google", { redirectTo: next ? `/continue?next=${encodeURIComponent(next)}` : "/continue" });
-}
-
-/** DEMO ONLY (DEMO_LOGIN=1): username + password sign-in. */
-export async function signInDemo(form: FormData) {
-  const next = safeNextPath(String(form.get("next") ?? ""));
-  try {
-    await signIn("credentials", {
-      username: String(form.get("username") ?? ""),
-      password: String(form.get("password") ?? ""),
-      redirectTo: next ? `/continue?next=${encodeURIComponent(next)}` : "/continue",
-    });
-  } catch (error) {
-    // A wrong password comes back as an Auth.js error; a successful sign-in is a redirect, which must pass.
-    if (isCredentialsError(error)) redirect("/login?error=DemoLogin");
-    throw error;
-  }
 }
 
 export type PasswordSignInResult = { ok: true; to: string } | { ok: false; error: string };

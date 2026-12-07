@@ -36,7 +36,10 @@ async function setPassword(page: Page, password: string, confirm = password) {
 const storedHash = async (email: string) =>
   (await UserModel.findOne({ email }).select("+passwordHash").lean())?.passwordHash;
 
-test("the login page offers both ways in and tells newcomers to sign up with Google", async ({ page }) => {
+test("the login page offers both ways in and tells newcomers to sign up with Google", async ({ page, request }) => {
+  // Exactly two ways to sign in: no demo sign-in any more.
+  const providers = (await (await request.get("/api/auth/providers")).json()) as Record<string, unknown>;
+  expect(Object.keys(providers).sort()).toEqual(["google", "password"]);
   await page.goto("/login", { waitUntil: "networkidle" });
   await expect(page.getByTestId("signup-hint")).toContainText("New to BaladEye? Sign up with Google below.");
   await expect(page.getByLabel("Username or email")).toBeVisible();

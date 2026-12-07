@@ -6,8 +6,6 @@ import { signInError } from "@/components/auth/SignInErrors";
 import { ErrorMessage } from "@/components/ui";
 import { T } from "@/lib/i18n/T";
 import { safeNextPath } from "@/lib/navigation";
-import { DemoSignInForm } from "@/components/auth/DemoSignInForm";
-import { demoLoginEnabled } from "@/server/auth/demo-login";
 import { getSignInState } from "@/server/auth/session";
 
 export const metadata: Metadata = { title: "Login" };
@@ -37,7 +35,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <span className="h-px flex-1 bg-line" /><T>{"or"}</T><span className="h-px flex-1 bg-line" />
         </div>
         <GoogleSignInButton next={next} />
-        {demoLoginEnabled() && <DemoSignInForm next={next} />}
         <p className="text-small font-normal text-muted">
           <T>{"We only use your name and email address from Google."}</T>
         </p>
