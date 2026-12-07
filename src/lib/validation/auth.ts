@@ -14,35 +14,33 @@ const RESERVED = new Set([
 const RESERVED_PARTS = ["baladeye", "admin", "عين_البلد", "عينالبلد", "مشرف", "ادارة", "إدارة"];
 const available = (v: string) => !RESERVED.has(v) && !RESERVED_PARTS.some((part) => v.includes(part));
 
-const ENGLISH_LETTERS = "Use 3 to 20 English letters, numbers or _";
-const ARABIC_LETTERS = "Use 3 to 20 Arabic letters, numbers or _";
-
-/** The English username: 3-20 letters a-z, digits or _, stored lowercase. Shown in English. */
-export const usernameField = z
-  .string({ error: "Choose a username" })
-  .trim()
-  .toLowerCase()
-  .min(3, ENGLISH_LETTERS)
-  .max(20, ENGLISH_LETTERS)
-  .regex(/^[a-z0-9_]+$/, ENGLISH_LETTERS)
-  .refine(available, "This username is not available");
+const USERNAME_RULE = "Use 3 to 20 English or Arabic letters, numbers or _ (not both)";
 
 /**
- * The Arabic username, shown when Arabic is chosen: 3-20 Arabic letters, digits or _. No
- * diacritics or tatweel, and presentation forms and Arabic digits are normalized (٢ is stored as
- * 2), so two usernames can't differ only in ways nobody can see.
+ * How a username is compared and stored: trimmed, lowercase, and for Arabic no presentation
+ * forms and Arabic digits written 0-9 (٢ is stored as 2), so two usernames can't differ only in
+ * ways nobody can see. Also used for the username typed on the sign-in form.
  */
-export const usernameArField = z
-  .string({ error: "Choose an Arabic username" })
-  .trim()
-  .overwrite((v) =>
-    v
-      .normalize("NFKC")
-      .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-      .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0)),
-  )
-  .min(1, "Choose an Arabic username")
-  .refine((v) => v.length >= 3 && v.length <= 20 && /^[ء-غف-ي0-9_]+$/.test(v), ARABIC_LETTERS)
+export const normalizeUsername = (value: string) =>
+  value
+    .trim()
+    .normalize("NFKC")
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .toLowerCase();
+
+const ENGLISH = /^[a-z0-9_]+$/;
+/** Arabic letters only: no diacritics or tatweel. */
+const ARABIC = /^[ء-غف-ي0-9_]+$/;
+
+/**
+ * The one username, in English OR Arabic (the person chooses): 3-20 letters, digits or _ of one
+ * script. Unique across every account, whichever script (services/accounts.ts checks).
+ */
+export const usernameField = z
+  .string({ error: "Choose a username" })
+  .overwrite(normalizeUsername)
+  .refine((v) => v.length >= 3 && v.length <= 20 && (ENGLISH.test(v) || ARABIC.test(v)), USERNAME_RULE)
   .refine(available, "This username is not available");
 
 const PASSWORD_RULE = "Use at least 8 characters, with a letter and a number";
@@ -65,7 +63,7 @@ export type PasswordChangeValues = z.input<typeof passwordChangeSchema>;
 
 /** The username + password form on the login pages. */
 export const passwordSignInSchema = z.object({
-  identifier: z.string({ error: "Enter your username or email" }).trim().toLowerCase().min(1, "Enter your username or email").max(254),
+  identifier: z.string({ error: "Enter your username or email" }).overwrite(normalizeUsername).min(1, "Enter your username or email").max(254),
   password: z.string({ error: "Enter your password" }).min(1, "Enter your password").max(128),
 });
 export type PasswordSignInValues = z.input<typeof passwordSignInSchema>;
@@ -76,7 +74,6 @@ export type PasswordSignInValues = z.input<typeof passwordSignInSchema>;
  */
 export const welcomeSchema = z.object({
   username: usernameField,
-  usernameAr: usernameArField,
   // "" is the form's "Choose your district" option: not chosen.
   district: z
     .union([z.enum(DISTRICTS as [string, ...string[]], { error: "Choose a district from the list" }), z.literal("")])

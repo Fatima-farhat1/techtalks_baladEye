@@ -112,7 +112,7 @@ Admin endpoints: `docs/admin-api-contract.md`. Errors are `{ message, attemptsLe
 | Server action `signInWithPassword` (`/login`, `/admin/login`); Auth.js provider `password` (`/api/auth/callback/password`) | anyone | `{identifier: username or email, password}`; 10 tries per account and 50 per network per 15 minutes; one message for any wrong combination |
 | Server action `changeMyPassword` (`/account/password`) | signed in | `{password, confirmPassword}` |
 | `GET /api/auth/me` | signed in | `{user: {id, fullName, username, email, role, district}}`, read from the database; 401 when signed out or before the username step |
-| Server action `saveWelcome` (`/welcome`) | signed in with Google | `{username, usernameAr, password, confirmPassword, district?, terms}`; stores a newcomer's resident account, or completes an older account or staff invite |
+| Server action `saveWelcome` (`/welcome`) | signed in with Google | `{username (English or Arabic), password, confirmPassword, district?, terms}`; stores a newcomer's resident account, or completes an older account or staff invite |
 | Server actions `addStaffAction`, `removeStaffAction` (`/admin/staff`) | admin | `{email, role: admin or municipality, municipalityId?}`; removal takes effect at once; not yourself, not the last admin |
 | Server action `changeStaffRoleAction` (`/admin/staff`) | admin | `(id, {role, municipalityId?})`; admin <-> municipality staff or another municipality, at once; not yourself, not the last admin, 409 if unchanged |
 | `DELETE /api/admin/reports/[id]`, server action `deleteReportAction` | admin | Deletes the report in any status, with its flags, notifications and GridFS photos; 404 when already gone |
@@ -429,3 +429,21 @@ or email; passwords of 8+ characters with a letter and a number.
   `auth.spec.ts` and `seed.spec.ts` now fill in a password; `demo-login-off.spec.ts` expects the
   providers `google` and `password`. Full suite: 304 passed, 5 skipped. Offline checks: 276 passed,
   4 failed, the same 4 as on main (a mongoose `Schema` mock problem in those files).
+
+## One username, English or Arabic (7 December 2026, branch `sign-in-testing`)
+- `/welcome` has a single Username field (owner's request: no longer both). It takes 3-20 English
+  letters, digits or _ OR 3-20 Arabic letters, digits or _ (not mixed; no diacritics or tatweel).
+  `normalizeUsername` (`lib/validation/auth.ts`) stores it lowercase with presentation forms and
+  Arabic digits normalized (`ليلى_٧` is stored as `ليلى_7`); the sign-in form normalizes what is
+  typed the same way.
+- **Unique across both scripts:** `completeWelcome` refuses a username that is any account's
+  `username` or older `usernameAr`. Sign-in by username matches either field.
+- **Older accounts** keep `usernameAr` (shown in Arabic) if they keep their username; a changed
+  username removes it, so both languages show the new one. New accounts have no `usernameAr`; an
+  Arabic username is shown in both languages.
+- Frontend change (needed by the above): `WelcomeForm.tsx` drops the "Username in Arabic" field;
+  the Username hint now says English or Arabic.
+- Tests: `auth.spec.ts` (one username, English or Arabic, unique across both),
+  `password-sign-in.spec.ts` (Arabic username sign-up and sign-in; older Arabic username signs in);
+  welcome steps in `auth`, `password-sign-in` and `seed` specs no longer fill an Arabic field.
+  Run: `auth`, `password-sign-in`, `seed`, `arabic` specs, 31 passed.

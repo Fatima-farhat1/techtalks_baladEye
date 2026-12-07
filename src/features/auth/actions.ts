@@ -76,7 +76,7 @@ export async function changeMyPassword(input: unknown): Promise<PasswordChangeRe
   }
 }
 
-type WelcomeField = "username" | "usernameAr" | "district" | "terms" | "password" | "confirmPassword";
+type WelcomeField = "username" | "district" | "terms" | "password" | "confirmPassword";
 export type WelcomeResult = { ok: true; to: string } | { ok: false; error: string; field?: WelcomeField };
 
 /** The "choose your username and password" step. Stores a newcomer's account, or completes an existing one. */
@@ -92,7 +92,7 @@ export async function saveWelcome(input: unknown, next?: string): Promise<Welcom
       return { ok: false, error: issue.message, field: issue.path[0] as WelcomeField };
     }
     if (error instanceof HttpError && error.status < 500) {
-      const field = error.message.includes("Arabic username") ? "usernameAr" : error.status === 409 ? "username" : "terms";
+      const field = error.status === 409 ? "username" : "terms";
       return { ok: false, error: error.message, field };
     }
     throw error;

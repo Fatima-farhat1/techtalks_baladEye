@@ -50,7 +50,6 @@ test("seeds accounts and demo data that the screens can show", async ({ page }) 
   expect(await googleSignIn(page.request, "boss@gmail.test")).toBe("/welcome");
   await page.goto("/welcome", { waitUntil: "networkidle" });
   await page.getByLabel("Username", { exact: true }).fill("the_boss");
-  await page.getByLabel("Username in Arabic").fill("الرئيس");
   await page.getByLabel("Password", { exact: true }).fill("Secret123");
   await page.getByLabel("Confirm password").fill("Secret123");
   await page.getByRole("button", { name: "Continue" }).click();
@@ -66,7 +65,6 @@ test("seeds accounts and demo data that the screens can show", async ({ page }) 
   await page.context().clearCookies();
   expect(await googleSignIn(page.request, "resident@baladeye.test")).toBe("/welcome");
   await page.goto("/welcome", { waitUntil: "networkidle" });
-  if (!(await page.getByLabel("Username in Arabic").inputValue())) await page.getByLabel("Username in Arabic").fill("ساكن_تجريبي");
   await page.getByLabel("Password", { exact: true }).fill("Secret123");
   await page.getByLabel("Confirm password").fill("Secret123");
   if (await page.getByLabel(/I agree to the/).count()) await page.getByLabel(/I agree to the/).check();

@@ -895,6 +895,8 @@ export const AR: Record<string, string> = {
   "Remove this staff member?": "إزالة هذا الموظف؟",
   "{email} loses staff access at once. If they have signed in before, they keep a resident account.": "يفقد {email} صلاحيات الموظف فورًا. إذا كان قد سجّل الدخول من قبل، يبقى له حساب ساكن.",
   "Removing…": "جارٍ الإزالة…",
+  "Use 3 to 20 English or Arabic letters, numbers or _ (not both)": "استخدم من 3 إلى 20 حرفًا إنجليزيًا أو عربيًا أو أرقامًا أو _ (وليس الاثنين معًا)",
+  "3 to 20 English or Arabic letters, numbers or _. Others see it instead of your name.": "من 3 إلى 20 حرفًا إنجليزيًا أو عربيًا أو أرقامًا أو _. يراه الآخرون بدلًا من اسمك.",
   "New to BaladEye? Sign up with Google below. It only takes a moment: you then choose a username and password, and can sign in either way.": "جديد على عين البلد؟ أنشئ حسابك عبر Google في الأسفل. لن يستغرق الأمر سوى لحظة: بعدها تختار اسم مستخدم وكلمة مرور، ويمكنك تسجيل الدخول بأيّ من الطريقتين.",
   "or": "أو",
   "We only use your name and email address from Google.": "نستخدم من Google اسمك وبريدك الإلكتروني فقط.",

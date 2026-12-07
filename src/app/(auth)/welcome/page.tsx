@@ -34,7 +34,6 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
     <WelcomeForm
       {...person}
       suggestion={current?.username || suggest(person.email)}
-      suggestionAr={current?.usernameAr ?? ""}
       next={next}
     />
   );

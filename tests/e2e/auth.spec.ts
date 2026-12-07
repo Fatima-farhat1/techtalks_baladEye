@@ -43,7 +43,6 @@ test("a newcomer chooses a username before their account is stored", async ({ pa
   expect((await page.request.get("/api/auth/me")).status()).toBe(401);
 
   const username = page.getByLabel("Username", { exact: true });
-  await page.getByLabel("Username in Arabic").fill("نادية_خ");
   await page.getByLabel("Password", { exact: true }).fill("Secret123");
   await page.getByLabel("Confirm password").fill("Secret123");
   const submit = () => page.getByRole("button", { name: "Continue" }).click();
@@ -69,7 +68,7 @@ test("a newcomer chooses a username before their account is stored", async ({ pa
   await expect(page).toHaveURL("/dashboard");
 
   const user = await UserModel.findOne({ email: "nadia@e2e.test" }).lean();
-  expect(user).toMatchObject({ username: "nadia_k", usernameAr: "نادية_خ", fullName: "Nadia Khoury", role: "resident", district: "Tripoli", googleId: fakeGoogleSub("nadia@e2e.test") });
+  expect(user).toMatchObject({ username: "nadia_k", fullName: "Nadia Khoury", role: "resident", district: "Tripoli", googleId: fakeGoogleSub("nadia@e2e.test") });
   expect(user?.acceptedTermsAt).toBeInstanceOf(Date);
   const me = await (await page.request.get("/api/auth/me")).json();
   expect(me.user).toMatchObject({ username: "nadia_k", role: "resident" });
@@ -81,43 +80,59 @@ test("a newcomer chooses a username before their account is stored", async ({ pa
   await expect(page).toHaveURL("/dashboard");
 });
 
-test("the Arabic username is shown when the site is in Arabic", async ({ page }) => {
+test("one username, in English or Arabic, unique across both", async ({ page }) => {
+  // An older account's Arabic username counts too.
   await createUser({ email: "taken.ar@e2e.test", usernameAr: "سمير" });
+  await createUser({ email: "taken.en@e2e.test", username: "samir" });
   await googleSignIn(page.request, "samir@e2e.test", { name: "Samir" });
   await page.goto("/welcome", { waitUntil: "networkidle" });
-  await page.getByLabel("Username", { exact: true }).fill("samir_20");
+  // A single username field: no separate Arabic one.
+  await expect(page.getByLabel("Username in Arabic")).toHaveCount(0);
   await page.getByLabel(/I agree to the/).check();
   await page.getByLabel("Password", { exact: true }).fill("Secret123");
   await page.getByLabel("Confirm password").fill("Secret123");
-  const arabic = page.getByLabel("Username in Arabic");
-  // Arabic letters only: not English, not mixed, no marks or tatweel, nothing reserved, not taken.
+  const username = page.getByLabel("Username", { exact: true });
+  const RULE = "Use 3 to 20 English or Arabic letters, numbers or _ (not both)";
   for (const [bad, message] of [
-    ["samir", "Use 3 to 20 Arabic letters, numbers or _"],
-    ["سميرsamir", "Use 3 to 20 Arabic letters, numbers or _"],
-    ["سَمير", "Use 3 to 20 Arabic letters, numbers or _"],
-    ["سـمير", "Use 3 to 20 Arabic letters, numbers or _"],
+    ["سميرsamir", RULE], // mixed scripts
+    ["سَمير", RULE], // diacritics
+    ["سـمير", RULE], // tatweel
     ["مشرف_بيروت", "This username is not available"],
-    ["سمير", "This Arabic username is taken. Try another one."],
+    ["سمير", "This username is taken. Try another one."], // someone's Arabic username
+    ["SAMIR", "This username is taken. Try another one."], // someone's English one, any case
   ]) {
-    await arabic.fill(bad);
+    await username.fill(bad);
     await page.getByRole("button", { name: "Continue" }).click();
-    await expect(page.getByText(message), bad).toBeVisible();
+    await expect(page.getByText(message).first(), bad).toBeVisible();
     expect(await UserModel.exists({ email: "samir@e2e.test" })).toBeNull();
   }
-  await arabic.fill("سمير_٢٠");
+  // An Arabic username: Arabic digits are stored as 0-9.
+  await username.fill("سمير_٢٠");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL("/dashboard");
-  // Arabic digits are stored as 0-9, so "سمير_20" is the same username.
-  expect(await UserModel.findOne({ email: "samir@e2e.test" }).lean()).toMatchObject({ username: "samir_20", usernameAr: "سمير_20" });
+  const user = await UserModel.findOne({ email: "samir@e2e.test" }).lean();
+  expect(user).toMatchObject({ username: "سمير_20" });
+  expect(user?.usernameAr).toBeUndefined();
 
-  // The header and greeting follow the language switch.
-  await expect(page.getByRole("button", { name: /samir_20/ })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("samir_20");
+  // Shown as chosen, whatever the site's language.
+  await expect(page.getByRole("button", { name: /سمير_20/ })).toBeVisible();
   await page.evaluate(() => localStorage.setItem("baladeye.lang", "ar"));
   await page.reload({ waitUntil: "networkidle" });
   await expect(page.getByRole("button", { name: /سمير_20/ })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("سمير_20");
-  await expect(page.getByText("samir_20")).toHaveCount(0);
+
+  // Nobody else can take it now.
+  await page.evaluate(() => localStorage.setItem("baladeye.lang", "en"));
+  await page.goto("about:blank");
+  await page.context().clearCookies();
+  await googleSignIn(page.request, "copycat@e2e.test", { name: "Copy Cat" });
+  await page.goto("/welcome", { waitUntil: "networkidle" });
+  await page.getByLabel("Username", { exact: true }).fill("سمير_20");
+  await page.getByLabel(/I agree to the/).check();
+  await page.getByLabel("Password", { exact: true }).fill("Secret123");
+  await page.getByLabel("Confirm password").fill("Secret123");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByText("This username is taken. Try another one.").first()).toBeVisible();
+  expect(await UserModel.exists({ email: "copycat@e2e.test" })).toBeNull();
 });
 
 test("an account from before Google sign-in is linked by email and keeps its reports", async ({ page }) => {
@@ -127,7 +142,6 @@ test("an account from before Google sign-in is linked by email and keeps its rep
   expect(await googleSignIn(page.request, "Old.Timer@e2e.test")).toBe("/welcome");
   await page.goto("/welcome", { waitUntil: "networkidle" });
   await page.getByLabel("Username", { exact: true }).fill("old_timer");
-  await page.getByLabel("Username in Arabic").fill("القديم");
   await page.getByLabel("Password", { exact: true }).fill("Secret123");
   await page.getByLabel("Confirm password").fill("Secret123");
   await page.getByLabel(/I agree to the/).check();
@@ -160,7 +174,6 @@ test("an admin adds staff by Google email; removing them takes effect at once", 
   await expect(staffPage.getByLabel(/I agree to the/)).toHaveCount(0);
   await expect(staffPage.getByLabel("District (optional)")).toHaveCount(0);
   await staffPage.getByLabel("Username", { exact: true }).fill("tripoli_crew");
-  await staffPage.getByLabel("Username in Arabic").fill("فرقة_طرابلس");
   await staffPage.getByLabel("Password", { exact: true }).fill("Secret123");
   await staffPage.getByLabel("Confirm password").fill("Secret123");
   await staffPage.getByRole("button", { name: "Continue" }).click();
