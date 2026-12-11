@@ -489,3 +489,4 @@ name, with only one language mandatory).
 
 ## TB-119 follow-up
 - Frontend change (needed so a resident can judge the fix before rating): the rating panel (`RatingPanel`) now shows `BeforeAfter` (report photo and the municipality's after-repair photo, from the existing photo routes; a photo the viewer may not see is simply left out). The after photo is uploaded by the fixers in the existing municipality "After-repair evidence" form. No backend change.
+- Performance (frontend, no design change): `LanguageProvider` loads the Arabic dictionary only when Arabic is chosen (English pages no longer ship and parse it); strings are not sent for machine translation until it has loaded.

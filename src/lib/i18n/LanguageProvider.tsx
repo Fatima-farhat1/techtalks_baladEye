@@ -1,7 +1,6 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { AR } from "./dictionary";
 
 export type Lang = "en" | "ar";
 const KEY = "baladeye.lang";
@@ -21,6 +20,8 @@ const LanguageContext = createContext<LanguageContextValue>({ lang: "en", setLan
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
+  // The hand-written Arabic dictionary is large and unused in English: load it only when needed.
+  const [AR, setAR] = useState<Record<string, string> | null>(null);
   const [auto, setAuto] = useState<Record<string, string>>({});
   const queue = useRef(new Set<string>());
   const asked = useRef(new Set<string>());
@@ -72,6 +73,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     timer.current ??= setTimeout(flush, 150);
   }, [flush]);
 
+  useEffect(() => {
+    if (lang === "ar" && !AR) void import("./dictionary").then((m) => setAR(m.AR));
+  }, [lang, AR]);
+
   // Keep <html lang dir> in sync: Arabic is right-to-left.
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -85,7 +90,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const t = useCallback(
     (text: string) => {
-      if (lang !== "ar") return text;
+      if (lang !== "ar" || !AR) return text; // English, or the dictionary is still loading
       // The hand-written dictionary wins; machine translation only fills the gaps.
       const known = AR[text] ?? auto[text];
       if (known) return known;
@@ -94,7 +99,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       request(text);
       return text;
     },
-    [lang, auto, request],
+    [lang, AR, auto, request],
   );
   const value = useMemo(() => ({ lang, setLang, t }), [lang, setLang, t]);
 
