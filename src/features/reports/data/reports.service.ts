@@ -1,6 +1,6 @@
 import { dbConnect } from "@/server/db";
 import type { ReportDoc } from "@/server/models/report";
-import { findReport, listPublicReports } from "@/server/services/reports";
+import { findReport, listPublicReportsLean } from "@/server/services/reports";
 import { withoutCity } from "@/server/domain/address";
 import {
   PUBLIC_REPORT_STATUSES,
@@ -61,7 +61,7 @@ function toPublicReport(
 /** All publicly visible reports, newest first. */
 export async function getPublicReports(): Promise<PublicReport[]> {
   await dbConnect();
-  const records = (await listPublicReports()).map(toRecord);
+  const records = (await listPublicReportsLean()).map(toRecord);
   return records.filter(isPubliclyVisible).map(toPublicReport);
 }
 

@@ -69,3 +69,21 @@ test("TB-122: card numbers are centred on a single line", async ({ page }) => {
     expect(m.align).toBe("center");
   }
 });
+
+test("perf: a sized photo is smaller, valid, and never widens access", async ({ playwright }) => {
+  const admin = await apiAs(playwright, "admin@e2e.test");
+  const anon = await playwright.request.newContext({ baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3417" });
+  const pub = await createReport({ status: "approved", photo: true });
+  const full = await anon.get(`/api/reports/${pub.code}/photo`);
+  const small = await anon.get(`/api/reports/${pub.code}/photo?w=160`);
+  expect(full.status()).toBe(200);
+  expect(small.status()).toBe(200);
+  expect(small.headers()["content-type"]).toBe("image/jpeg");
+  expect((await small.body()).length).toBeLessThanOrEqual((await full.body()).length);
+  // Unknown widths fall back to the full photo; private photos stay private.
+  expect((await anon.get(`/api/reports/${pub.code}/photo?w=7`)).headers()["content-length"]).toBe(full.headers()["content-length"]);
+  const hidden = await createReport({ status: "pending", photo: true });
+  expect((await anon.get(`/api/reports/${hidden.code}/photo?w=160`)).status()).toBe(404);
+  expect((await admin.get(`/api/reports/${hidden.code}/photo?w=160`)).status()).toBe(200);
+  await anon.dispose();
+});

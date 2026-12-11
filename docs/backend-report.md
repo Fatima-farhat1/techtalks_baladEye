@@ -481,3 +481,8 @@ name, with only one language mandatory).
 - TB-119 (frontend change, needed so the resident can see the evidence the backend already serves): `ReportDetails` gets a `showRepairComparison` prop; the resident report page shows BEFORE (report photo) and AFTER (evidence photo) when evidence is pending or approved.
 - TB-121: no change. Delete is already admin-only (`adminChange` role check, 403 otherwise), covered by `tb119-122-fixes.spec.ts`.
 - TB-122 (frontend, requested): stat card numbers on the resident dashboard, admin home and municipality assigned reports are centred, `nowrap`, `tabular-nums`.
+
+## Performance pass
+- Photo routes accept `?w=160|480|960` and return a resized JPEG (`server/storage/respond.ts`, `PHOTO_WIDTHS`); the same access check applies, other values return the full photo. Lists, cards, thumbnails and the before/after panel use `lib/photo.ts` `sized()`; thumbnails are lazy.
+- Explore and home read reports without `history`, `evidence`, `assignment` (`listPublicReportsLean`).
+- Frontend change (needed by the above): image `src` values only; no layout or design change.

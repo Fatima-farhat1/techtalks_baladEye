@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronRight, MapPin } from "lucide-react";
 import { Card, CardTitle, ErrorMessage, StatusBadge } from "@/components/ui";
 import { CATEGORY_META } from "@/lib/constants";
+import { sized } from "@/lib/photo";
 import { formatCoords, } from "@/lib/format";
 import type { Report } from "@/types";
 import { RatingPanel } from "./RatingPanel";
@@ -76,13 +77,13 @@ export function ReportDetails({ report, backHref, backLabel, sample = false, sho
               <div className="grid gap-4 sm:grid-cols-2">
                 <figure className="m-0">
                   <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-line">
-                    {report.photoUrl && <img src={report.photoUrl} alt={t("Before the repair")} className="size-full object-cover" />}
+                    {report.photoUrl && <img src={sized(report.photoUrl, 960)} alt={t("Before the repair")} className="size-full object-cover" />}
                     <span className="absolute left-2 top-2 rounded bg-black/65 px-2 py-1 text-xs font-bold tracking-wide text-white"><T>{"BEFORE"}</T></span>
                   </div>
                 </figure>
                 <figure className="m-0">
                   <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-line">
-                    {report.repairEvidence.photoUrl && <img src={report.repairEvidence.photoUrl} alt={t("After the repair")} className="size-full object-cover" />}
+                    {report.repairEvidence.photoUrl && <img src={sized(report.repairEvidence.photoUrl, 960)} alt={t("After the repair")} className="size-full object-cover" />}
                     <span className="absolute left-2 top-2 rounded bg-emerald-600 px-2 py-1 text-xs font-bold tracking-wide text-white"><T>{"AFTER"}</T></span>
                   </div>
                   <figcaption className="mt-2 text-small text-muted"><LocalDate iso={report.repairEvidence.submittedAt} /></figcaption>
