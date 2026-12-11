@@ -475,3 +475,9 @@ name, with only one language mandatory).
 - Tests: `auth.spec.ts` (English, Arabic or both; at least one; each unique across both),
   `password-sign-in.spec.ts` (Arabic-only sign-up; older account's both usernames prefilled).
   Run: `auth`, `password-sign-in`, `seed`, `arabic` specs, 32 passed.
+
+## TB-119 to TB-122 (fixes)
+- TB-120 (backend): new notification type `repair_confirmed`. `notifyStaff` sends it to the assigned municipality when admin approval pushes the `resolved` history event ("Repair confirmed and marked as repaired", link to the municipality report).
+- TB-119 (frontend change, needed so the resident can see the evidence the backend already serves): `ReportDetails` gets a `showRepairComparison` prop; the resident report page shows BEFORE (report photo) and AFTER (evidence photo) when evidence is pending or approved.
+- TB-121: no change. Delete is already admin-only (`adminChange` role check, 403 otherwise), covered by `tb119-122-fixes.spec.ts`.
+- TB-122 (frontend, requested): stat card numbers on the resident dashboard, admin home and municipality assigned reports are centred, `nowrap`, `tabular-nums`.

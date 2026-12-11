@@ -15,6 +15,7 @@ export const NOTIFICATION_TYPES = [
   "evidence_submitted",
   "report_assigned",
   "evidence_rejected",
+  "repair_confirmed",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

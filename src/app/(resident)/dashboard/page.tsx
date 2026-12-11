@@ -68,13 +68,13 @@ export default function DashboardPage() {
 
       <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
         <div className="rounded-xl bg-ink p-4 text-white">
-          <p className="flex items-center gap-2 text-small"><FileText className="size-4" aria-hidden /> <T>{"My Reports"}</T></p>
-          <p className="mt-2 text-3xl font-bold">{loading ? "–" : total}</p>
+          <p className="flex items-center justify-center gap-2 text-small"><FileText className="size-4" aria-hidden /> <T>{"My Reports"}</T></p>
+          <p className="mt-2 whitespace-nowrap text-center text-3xl font-bold tabular-nums">{loading ? "–" : total}</p>
         </div>
         {STATUSES.map((s) => (
           <Card key={s} padding="md">
-            <p className="flex items-center gap-2 text-small text-muted"><span className={cn("size-2 rounded-full", STATUS_META[s].dot)} aria-hidden /> <T>{STATUS_META[s].label}</T></p>
-            <p className="mt-2 text-3xl font-bold">{loading ? "–" : count(s)}</p>
+            <p className="flex items-center justify-center gap-2 text-small text-muted"><span className={cn("size-2 rounded-full", STATUS_META[s].dot)} aria-hidden /> <T>{STATUS_META[s].label}</T></p>
+            <p className="mt-2 whitespace-nowrap text-center text-3xl font-bold tabular-nums">{loading ? "–" : count(s)}</p>
           </Card>
         ))}
       </div>

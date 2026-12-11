@@ -1,0 +1,71 @@
+/**
+ * TB-119 resident sees before/after repair photos, TB-120 the municipality hears the repair is
+ * confirmed, TB-121 only admins delete, TB-122 stat card numbers are centred on one line.
+ */
+import { expect, test } from "@playwright/test";
+import { NotificationModel } from "@/server/models/notification";
+import { apiAs, loginAs } from "./helpers/auth";
+import { resetDb } from "./helpers/db";
+import { createReport, createUser } from "./helpers/factories";
+
+test.beforeAll(async () => {
+  await resetDb();
+  await createUser({ email: "admin@e2e.test", role: "admin" });
+  await createUser({ email: "beirut@e2e.test", role: "municipality", municipalityId: "m-beirut" });
+});
+
+test("TB-119: the resident sees the before and after photos, both loading", async ({ page }) => {
+  const owner = await createUser({ email: "owner@e2e.test" });
+  const report = await createReport({ reporter: owner, status: "in_progress", evidence: "pending", photo: true, title: "Cracked road" });
+  await loginAs(page, "owner@e2e.test", "resident");
+  await page.goto(`/report/${report.code}`);
+  const before = page.getByRole("img", { name: "Before the repair" });
+  const after = page.getByRole("img", { name: "After the repair" });
+  await expect(before).toBeVisible();
+  await expect(after).toBeVisible();
+  for (const img of [before, after]) {
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  }
+});
+
+test("TB-120: approving evidence notifies the assigned municipality only", async ({ playwright }) => {
+  const admin = await apiAs(playwright, "admin@e2e.test");
+  const beirut = await apiAs(playwright, "beirut@e2e.test");
+  const report = await createReport({ status: "in_progress", evidence: "pending" }); // assigned to m-beirut
+  expect((await admin.post(`/api/admin/evidence/${report.code}/approve`)).status()).toBe(200);
+  const { items } = (await (await beirut.get("/api/notifications")).json()) as { items: { type: string; code: string; text: string; link: string }[] };
+  expect(items.find((i) => i.type === "repair_confirmed")).toMatchObject({
+    code: report.code,
+    text: "Repair confirmed and marked as repaired",
+    link: `/municipality/reports/${report.code}`,
+  });
+  expect(await NotificationModel.countDocuments({ type: "repair_confirmed" })).toBe(1);
+});
+
+test("TB-121: a resident cannot delete a report, an admin can", async ({ playwright }) => {
+  await createUser({ email: "res@e2e.test" });
+  const resident = await apiAs(playwright, "res@e2e.test");
+  const admin = await apiAs(playwright, "admin@e2e.test");
+  const report = await createReport({ status: "approved" });
+  expect((await resident.delete(`/api/admin/reports/${report.code}`)).status()).toBe(403);
+  expect((await admin.delete(`/api/admin/reports/${report.code}`)).status()).toBe(200);
+});
+
+test("TB-122: card numbers are centred on a single line", async ({ page }) => {
+  await createUser({ email: "cards@e2e.test" });
+  await loginAs(page, "cards@e2e.test", "resident");
+  await page.goto("/dashboard");
+  const numbers = page.locator("p.text-3xl");
+  await expect(numbers.first()).toBeVisible();
+  for (const n of await numbers.all()) {
+    const m = await n.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const p = el.parentElement!.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      return { centreOffset: Math.abs(r.left + r.width / 2 - (p.left + p.width / 2)), oneLine: r.height <= parseFloat(cs.lineHeight) * 1.5, align: cs.textAlign };
+    });
+    expect(m.centreOffset).toBeLessThan(2);
+    expect(m.oneLine).toBe(true);
+    expect(m.align).toBe("center");
+  }
+});
