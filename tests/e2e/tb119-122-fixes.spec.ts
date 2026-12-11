@@ -102,3 +102,34 @@ test("perf: a sized photo is smaller, valid, and never widens access", async ({ 
   expect((await admin.get(`/api/reports/${hidden.code}/photo?w=160`)).status()).toBe(200);
   await anon.dispose();
 });
+
+test("TB-122: card numbers sit on one line across a row, even when a label wraps", async ({ page }) => {
+  await createUser({ email: "rows@e2e.test" });
+  for (const width of [1280, 1000, 760]) {
+    await page.setViewportSize({ width, height: 900 });
+    await loginAs(page, "rows@e2e.test", "resident");
+    await page.goto("/dashboard");
+    await expect(page.locator("p.text-3xl").first()).toBeVisible();
+    const rows = await page.locator("p.text-3xl").evaluateAll((els) => {
+      const byRow = new Map<number, number[]>();
+      for (const el of els) {
+        const card = el.parentElement!.getBoundingClientRect();
+        const bottom = Math.round(el.getBoundingClientRect().bottom - card.top);
+        const row = Math.round(card.top);
+        byRow.set(row, [...(byRow.get(row) ?? []), bottom]);
+      }
+      return [...byRow.values()];
+    });
+    for (const bottoms of rows) expect(new Set(bottoms).size, `width ${width}: ${bottoms}`).toBe(1);
+  }
+});
+
+test("TB-122: admin home cards keep their numbers on one line too", async ({ page }) => {
+  await loginAs(page, "admin@e2e.test", "admin");
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await page.goto("/admin");
+  const numbers = page.locator('ul > li p[class*="text-[28px]"]');
+  await expect(numbers.first()).toBeVisible();
+  const tops = await numbers.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().bottom - el.parentElement!.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(1);
+});

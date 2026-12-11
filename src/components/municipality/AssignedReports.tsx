@@ -24,16 +24,16 @@ function StatCard({ label, count, dot, active, dark, onClick }: { label: string;
     <button
       type="button" aria-pressed={active} onClick={onClick}
       className={cn(
-        "rounded-xl border p-4 text-center transition-shadow hover:shadow-sm",
+        "flex flex-col rounded-xl border p-4 text-center transition-shadow hover:shadow-sm",
         dark ? "border-ink bg-ink text-white" : "border-line bg-white",
         active && "ring-2 ring-ink ring-offset-2",
       )}
     >
-      <p className={cn("flex items-center justify-center gap-2 text-small", dark ? "text-white" : "text-muted")}>
+      <p className={cn("flex min-h-11 items-center justify-center gap-2 text-small", dark ? "text-white" : "text-muted")}>
         {dark ? <FileText className="size-4" aria-hidden /> : <span className={cn("size-2 shrink-0 rounded-full", dot)} aria-hidden />}
         {t(label)}
       </p>
-      <p className="mt-2 whitespace-nowrap text-3xl font-bold tabular-nums">{count}</p>
+      <p className="mt-auto w-full whitespace-nowrap pt-2 text-center text-3xl font-bold tabular-nums">{count}</p>
     </button>
   );
 }
