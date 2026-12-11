@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ExploreReports } from "@/features/reports/components/ExploreReports";
-import { getPublicReports } from "@/features/reports/data/reports.service";
+import { getPublicReportsFresh } from "@/features/reports/data/reports.service";
 
 export const metadata: Metadata = { title: "Map view" };
 
@@ -9,6 +9,6 @@ export const dynamic = "force-dynamic";
 
 /** Map inside the municipality shell (no public header/login). */
 export default async function MunicipalityMapPage() {
-  const reports = await getPublicReports();
+  const reports = await getPublicReportsFresh();
   return <ExploreReports reports={reports} detailsBase="/explore" />;
 }

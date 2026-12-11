@@ -1,5 +1,6 @@
 "use client";
 
+import { FreshnessNote } from "@/components/home/FreshnessNote";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { GEOAPIFY_KEY } from "@/components/maps/MapCanvas";
 import {
@@ -141,6 +142,7 @@ function ExploreReportsView({
   return (
     <>
       <h1 className="sr-only"><T>{"Explore Reports"}</T></h1>
+      <FreshnessNote className="mx-auto max-w-[1280px] px-4 pt-3 sm:px-6" />
       <ReportFilters
         filters={filters}
         onChange={setFilters}

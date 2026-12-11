@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { dbConnect } from "@/server/db";
 import type { ReportDoc } from "@/server/models/report";
 import { findReport, listPublicReportsLean } from "@/server/services/reports";
@@ -58,15 +59,41 @@ function toPublicReport(
   };
 }
 
-/** All publicly visible reports, newest first. */
-export async function getPublicReports(): Promise<PublicReport[]> {
+/**
+ * How long the public pages may show data read earlier (seconds). Shared by every visitor, so
+ * the database is read once per window instead of once per page view. 0 turns it off (tests).
+ * The site tells visitors about the delay: see FreshnessNote.
+ */
+export const PUBLIC_CACHE_SECONDS = Number(process.env.PUBLIC_CACHE_SECONDS ?? 30);
+
+function cached<A extends unknown[], R>(keys: string[], read: (...args: A) => Promise<R>) {
+  if (PUBLIC_CACHE_SECONDS <= 0) return read;
+  const store = unstable_cache(read, keys, { revalidate: PUBLIC_CACHE_SECONDS });
+  return async (...args: A): Promise<R> => {
+    try {
+      return await store(...args);
+    } catch (error) {
+      // Outside a Next request (scripts, offline checks) there is no cache to use: read directly.
+      if (/incrementalCache|static generation store/i.test(String(error))) return read(...args);
+      throw error;
+    }
+  };
+}
+
+export async function readPublicReports(): Promise<PublicReport[]> {
   await dbConnect();
   const records = (await listPublicReportsLean()).map(toRecord);
   return records.filter(isPubliclyVisible).map(toPublicReport);
 }
 
+/** The same, read from the database every time (staff screens). */
+export const getPublicReportsFresh = readPublicReports;
+
+/** All publicly visible reports, newest first. */
+export const getPublicReports = cached(["public-reports"], readPublicReports);
+
 /** One public report, or null if missing OR not public (never leaks existence). */
-export async function getPublicReportById(
+async function readPublicReportById(
   id: string,
 ): Promise<PublicReport | null> {
   await dbConnect();
@@ -75,3 +102,5 @@ export async function getPublicReportById(
   const record = toRecord(report);
   return isPubliclyVisible(record) ? toPublicReport(record) : null;
 }
+
+export const getPublicReportById = cached(["public-report"], readPublicReportById);

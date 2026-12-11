@@ -301,6 +301,7 @@ export const AR: Record<string, string> = {
   "Repair evidence will appear here when municipalities submit it.": "ستظهر أدلة الإصلاح هنا عندما ترسلها البلديات.",
   "BEFORE": "قبل",
   "Repair evidence": "دليل الإصلاح",
+  "New and updated reports can take up to 30 seconds to appear here.": "قد يستغرق ظهور البلاغات الجديدة والمحدّثة هنا حتى 30 ثانية.",
   "Before the repair": "قبل الإصلاح",
   "After the repair": "بعد الإصلاح",
   "AFTER": "بعد",

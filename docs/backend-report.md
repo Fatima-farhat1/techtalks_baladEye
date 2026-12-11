@@ -490,3 +490,9 @@ name, with only one language mandatory).
 ## TB-119 follow-up
 - Frontend change (needed so a resident can judge the fix before rating): the rating panel (`RatingPanel`) now shows `BeforeAfter` (report photo and the municipality's after-repair photo, from the existing photo routes; a photo the viewer may not see is simply left out). The after photo is uploaded by the fixers in the existing municipality "After-repair evidence" form. No backend change.
 - Performance (frontend, no design change): `LanguageProvider` loads the Arabic dictionary only when Arabic is chosen (English pages no longer ship and parse it); strings are not sent for machine translation until it has loaded.
+
+## Public page caching and route speed
+- Backend: `getPublicReports` / `getPublicReportById` (home, Explore, report page) are cached for `PUBLIC_CACHE_SECONDS` (default 30, `0` = off; e2e sets 0) with `unstable_cache`, so the database is read once per window for all visitors. Admin and municipality maps use `getPublicReportsFresh`. A report unpublished or deleted can stay visible on the public pages for up to 30 s.
+- Frontend (needed by the cache): `FreshnessNote` on Home and Explore tells visitors updates can take up to 30 seconds (Arabic entry added).
+- Frontend (speed, no design change): `loading.tsx` skeletons for the public, resident and municipality route groups, so a click answers at once; `fetchCurrentUser` shares one request per page (signed-in answers reused 5 s); report cards use `content-visibility: auto` to make scrolling cheaper.
+- Footer routes (About, Contact, Privacy Policy, FAQ, Community guidelines, Report misuse) checked: all open with content; spec `public-pages-footer-cache.spec.ts`.
