@@ -37,7 +37,7 @@ test("a resident submits a report in the browser and sees it with its photo", as
 
   await page.goto("/my-reports");
   await expect(page.getByText(`#${code}`)).toBeVisible();
-  const image = page.locator(`img[src="/api/reports/${code}/photo"]`);
+  const image = page.locator(`img[src^="/api/reports/${code}/photo"]`);
   await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 
   await page.getByRole("link", { name: "View Report" }).click();
