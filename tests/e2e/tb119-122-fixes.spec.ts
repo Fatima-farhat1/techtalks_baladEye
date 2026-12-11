@@ -28,6 +28,21 @@ test("TB-119: the resident sees the before and after photos, both loading", asyn
   }
 });
 
+test("TB-119: the rating panel shows before and after so the resident can rate the fix", async ({ page }) => {
+  const owner = await createUser({ email: "rater@e2e.test" });
+  const report = await createReport({ reporter: owner, status: "resolved", evidence: "approved", photo: true, title: "Fixed lamp" });
+  await loginAs(page, "rater@e2e.test", "resident");
+  await page.goto(`/report/${report.code}`);
+  const panel = page.getByTestId("before-after");
+  await expect(panel).toBeVisible();
+  for (const name of ["Before the repair", "After the repair"]) {
+    const img = panel.getByRole("img", { name });
+    await expect(img).toBeVisible();
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  }
+  await expect(page.getByRole("radiogroup", { name: "Your rating" })).toBeVisible();
+});
+
 test("TB-120: approving evidence notifies the assigned municipality only", async ({ playwright }) => {
   const admin = await apiAs(playwright, "admin@e2e.test");
   const beirut = await apiAs(playwright, "beirut@e2e.test");

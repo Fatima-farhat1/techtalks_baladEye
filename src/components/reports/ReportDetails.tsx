@@ -71,7 +71,7 @@ export function ReportDetails({ report, backHref, backLabel, sample = false, sho
             </div>
           </Card>
           {children}
-          {showRepairComparison && report.repairEvidence && report.repairEvidence.status !== "rejected" && (
+          {showRepairComparison && report.status !== "resolved" && report.repairEvidence && report.repairEvidence.status !== "rejected" && (
             <Card>
               <CardTitle className="mb-4"><T>{"Repair evidence"}</T></CardTitle>
               <div className="grid gap-4 sm:grid-cols-2">

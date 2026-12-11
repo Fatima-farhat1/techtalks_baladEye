@@ -486,3 +486,6 @@ name, with only one language mandatory).
 - Photo routes accept `?w=160|480|960` and return a resized JPEG (`server/storage/respond.ts`, `PHOTO_WIDTHS`); the same access check applies, other values return the full photo. Lists, cards, thumbnails and the before/after panel use `lib/photo.ts` `sized()`; thumbnails are lazy.
 - Explore and home read reports without `history`, `evidence`, `assignment` (`listPublicReportsLean`).
 - Frontend change (needed by the above): image `src` values only; no layout or design change.
+
+## TB-119 follow-up
+- Frontend change (needed so a resident can judge the fix before rating): the rating panel (`RatingPanel`) now shows `BeforeAfter` (report photo and the municipality's after-repair photo, from the existing photo routes; a photo the viewer may not see is simply left out). The after photo is uploaded by the fixers in the existing municipality "After-repair evidence" form. No backend change.
