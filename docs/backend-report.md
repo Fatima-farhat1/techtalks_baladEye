@@ -109,8 +109,10 @@ Admin endpoints: `docs/admin-api-contract.md`. Errors are `{ message, attemptsLe
 |---|---|---|
 | `/api/auth/signin/google`, `/api/auth/callback/google`, `/api/auth/csrf`, `/api/auth/session`, `/api/auth/signout` | anyone | Auth.js (Google). Sign-in needs Auth.js's CSRF token; only Google-verified emails are accepted |
 | `POST /api/auth/logout` | anyone | Ends the session (clears the cookie) |
+| Server action `signInWithPassword` (`/login`, `/admin/login`); Auth.js provider `password` (`/api/auth/callback/password`) | anyone | `{identifier: username or email, password}`; 10 tries per account and 50 per network per 15 minutes; one message for any wrong combination |
+| Server action `changeMyPassword` (`/account/password`) | signed in | `{password, confirmPassword}` |
 | `GET /api/auth/me` | signed in | `{user: {id, fullName, username, email, role, district}}`, read from the database; 401 when signed out or before the username step |
-| Server action `saveWelcome` (`/welcome`) | signed in with Google | `{username, district?, terms}`; stores a newcomer's resident account, or completes an older account or staff invite |
+| Server action `saveWelcome` (`/welcome`) | signed in with Google | `{username (English), usernameAr (Arabic): at least one, password, confirmPassword, district?, terms}`; stores a newcomer's resident account, or completes an older account or staff invite |
 | Server actions `addStaffAction`, `removeStaffAction` (`/admin/staff`) | admin | `{email, role: admin or municipality, municipalityId?}`; removal takes effect at once; not yourself, not the last admin |
 | Server action `changeStaffRoleAction` (`/admin/staff`) | admin | `(id, {role, municipalityId?})`; admin <-> municipality staff or another municipality, at once; not yourself, not the last admin, 409 if unchanged |
 | `DELETE /api/admin/reports/[id]`, server action `deleteReportAction` | admin | Deletes the report in any status, with its flags, notifications and GridFS photos; 404 when already gone |
@@ -379,9 +381,6 @@ Municipality report text uses the cached translation service when Arabic is sele
 - `moderation.ts` `assertNotOwnReport`: approving or rejecting a report, and approving or rejecting its evidence, returns 403 when `reporter.id` is the acting admin. Other admins may still decide.
 - Frontend changes (needed by the above): admin nav lists the resident pages, the console sidebar links to them, and the review/evidence buttons are replaced by a note on an admin's own reports.
 
-## Demo username + password sign-in (development only)
-- `DEMO_LOGIN=1` (never in production) adds an Auth.js Credentials provider (`src/auth.ts`, `src/server/auth/demo-login.ts`) for machines where Google cannot call back (forwarded ports). Users: Abbas (admin), Fatima (resident), Hussein (municipality), Afif (resident); passwords `Abbas123`, `Fatima123`, `Hussein123`, `Afif123` (a space before the digits is accepted). Accounts are created as `<name>@demo.baladeye.test` on first sign-in. Server action `signInDemo`.
-- Frontend change (needed by the above): `/login` shows a small username/password form only when the flag is on, plus the `DemoLogin` error message.
 
 ## Delete reports, change staff roles, municipality bell (7 December 2026, branch `testing`)
 - `moderation.ts` `deleteReport`: removes the report (any status), its flags and notifications, and its report and evidence photos (photo deletion is best effort). Support messages that name the report are kept. `DELETE /api/admin/reports/[id]` and `deleteReportAction` call it.
@@ -389,3 +388,112 @@ Municipality report text uses the cached translation service when Arabic is sele
 - Municipality notifications were already stored (`notifyStaff`), but the municipality frame had no bell, so nothing appeared.
 - Frontend changes (needed by the above): a "Delete report" card and confirm dialog on `/admin/reviews/[id]` (`DeleteReportButton` in `ActionButtons.tsx`); a "Change role" button and dialog on each Staff row (`ChangeRoleButton` in `StaffControls.tsx`); `MunicipalityShell.tsx` shows the existing `NotificationsMenu` next to the language switch. New Arabic dictionary entries for the new text.
 - Test: `tests/e2e/admin-delete-role-bell.spec.ts` (3 tests). Full suite: 298 passed, 5 skipped.
+
+## Username + password sign-in (7 December 2026, branch `sign-in-testing`)
+Owner's choices: older accounts keep (or change) their username; every role sets a password; a
+forgotten password is replaced after signing in with Google (no reset emails); sign in with username
+or email; passwords of 8+ characters with a letter and a number.
+- **Sign-in:** `/login` and `/admin/login` show a username-or-email + password form above "Continue
+  with Google", and a note that newcomers sign up with Google and then choose a username and
+  password. An Auth.js Credentials provider with id `password` (`src/auth.ts`) checks
+  `services/accounts.ts` `authorizePassword`: username (lowercase) or email, scrypt comparison in
+  constant time (a dummy hash is checked when there is no such user), and only for accounts that
+  are fully set up. Too many tries (10 per account, 50 per network, per 15 minutes, in the existing
+  MongoDB rate-limit store) give "Too many sign-in attempts". The session is the same JWT cookie.
+- **Storage:** `users.passwordHash` (`scrypt$N$r$p$salt$hash`, `server/auth/password.ts`, Node's
+  scrypt, no new dependency) and `passwordSetAt`. The hash has `select: false`: only the session
+  lookup and the password check read it, and it never leaves the server.
+- **Sign-up and older accounts:** `/welcome` now also asks for a password and its confirmation.
+  `needsWelcome` is true until an account has a username AND a scrypt hash, so every account made
+  before this (residents and staff) is sent there once on its next Google sign-in, with its
+  English and Arabic usernames filled in (it may keep or change them). Until then pages send it to
+  `/welcome`, APIs answer 401 and the password form refuses it.
+- **Change password:** `/account/password` (any signed-in role), linked from the account menu, the
+  mobile menu, and the admin and municipality sidebars. Someone who forgot it signs in with Google
+  and sets a new one there.
+- **Seed:** `npm run seed` still removes hashes from the old (pre-Google) password system, but keeps
+  current `scrypt$` ones. Seeded demo accounts have no password, so they set one on first sign-in.
+- **Fix:** a refused password was detected by `error.name === "CredentialsSignin"`, which the
+  production build minifies; it is now checked by the error's `type`.
+- Frontend changes (needed by the above): new `PasswordSignInForm.tsx` and `ChangePasswordForm.tsx`
+  (existing `Input`, `Button`, `ErrorMessage`); login and admin login pages gain the form, an "or"
+  divider and the sign-up note; `WelcomeForm.tsx` gains the password fields, a new heading and a
+  note for older accounts; "Change password" links in `AccountMenu.tsx`, `Navbar.tsx` (mobile),
+  `AdminShell.tsx` and `MunicipalityShell.tsx`. New Arabic dictionary entries.
+- Tests: new `password-sign-in.spec.ts` (6 tests). Test accounts from `createUser` get the password
+  `Password123` (`password: null` for an account from before passwords); the welcome steps in
+  `auth.spec.ts` and `seed.spec.ts` now fill in a password; `password-sign-in.spec.ts` checks the
+  providers are exactly `google` and `password`. Full suite: 304 passed, 5 skipped. Offline checks: 276 passed,
+  4 failed, the same 4 as on main (a mongoose `Schema` mock problem in those files).
+
+## One username, English or Arabic (7 December 2026, branch `sign-in-testing`)
+- `/welcome` has a single Username field (owner's request: no longer both). It takes 3-20 English
+  letters, digits or _ OR 3-20 Arabic letters, digits or _ (not mixed; no diacritics or tatweel).
+  `normalizeUsername` (`lib/validation/auth.ts`) stores it lowercase with presentation forms and
+  Arabic digits normalized (`ليلى_٧` is stored as `ليلى_7`); the sign-in form normalizes what is
+  typed the same way.
+- **Unique across both scripts:** `completeWelcome` refuses a username that is any account's
+  `username` or older `usernameAr`. Sign-in by username matches either field.
+- **Older accounts** keep `usernameAr` (shown in Arabic) if they keep their username; a changed
+  username removes it, so both languages show the new one. New accounts have no `usernameAr`; an
+  Arabic username is shown in both languages.
+- Frontend change (needed by the above): `WelcomeForm.tsx` drops the "Username in Arabic" field;
+  the Username hint now says English or Arabic.
+- Tests: `auth.spec.ts` (one username, English or Arabic, unique across both),
+  `password-sign-in.spec.ts` (Arabic username sign-up and sign-in; older Arabic username signs in);
+  welcome steps in `auth`, `password-sign-in` and `seed` specs no longer fill an Arabic field.
+  Run: `auth`, `password-sign-in`, `seed`, `arabic` specs, 31 passed.
+
+## Demo sign-in removed (7 December 2026, branch `sign-in-testing`)
+- The development-only demo username/password sign-in (`DEMO_LOGIN=1`) is gone (owner's request):
+  `server/auth/demo-login.ts`, `components/auth/DemoSignInForm.tsx`, the `signInDemo` action, the
+  demo Credentials provider in `src/auth.ts`, the `DemoLogin` error message, its Arabic entries,
+  `DEMO_LOGIN` in `.env.example` and `demo-login-off.spec.ts`. Real username/password sign-in
+  replaces it. Demo accounts created by it (`<name>@demo.baladeye.test`) are not deleted.
+- Frontend change (needed by the above): `/login` no longer renders the demo form.
+
+## One Login / Sign Up button (7 December 2026, branch `sign-in-testing`)
+- Frontend change (owner's request; sign-in and sign-up are the same page): the public headers
+  (`Navbar.tsx`, `SiteChrome.tsx`) and the mobile menu show one "Login / Sign Up" button to `/login`
+  instead of separate Login and Sign Up links. `/signup` still redirects to `/login`.
+- Test: `password-sign-in.spec.ts` (one button, opens the sign-in page).
+
+## English and/or Arabic username (7 December 2026, branch `sign-in-testing`)
+Replaces "One username, English or Arabic" above (owner's request: let users also choose an Arabic
+name, with only one language mandatory).
+- `/welcome` has an "English username" and an "Arabic username" field. Either may be left empty,
+  not both ("Choose a username in English, Arabic or both"). Each takes only its own script (rules
+  and normalization as before: `normalizeUsername`, `usernameEnField`, `usernameArField`).
+- **Stored:** `username` = the English one, or the Arabic one when it is the only one;
+  `usernameAr` = the Arabic one when both are chosen (shown when the site is in Arabic). Older
+  accounts get both fields filled in on the setup step; whatever they submit replaces them.
+- **Unique:** each chosen name is checked against every other account's `username` and
+  `usernameAr`; a taken Arabic one is marked on the Arabic field. Sign-in by username accepts
+  either.
+- Frontend change (needed by the above): `WelcomeForm.tsx` shows the two fields and a note that one
+  is enough.
+- Tests: `auth.spec.ts` (English, Arabic or both; at least one; each unique across both),
+  `password-sign-in.spec.ts` (Arabic-only sign-up; older account's both usernames prefilled).
+  Run: `auth`, `password-sign-in`, `seed`, `arabic` specs, 32 passed.
+
+## TB-119 to TB-122 (fixes)
+- TB-120 (backend): new notification type `repair_confirmed`. `notifyStaff` sends it to the assigned municipality when admin approval pushes the `resolved` history event ("Repair confirmed and marked as repaired", link to the municipality report).
+- TB-119 (frontend change, needed so the resident can see the evidence the backend already serves): `ReportDetails` gets a `showRepairComparison` prop; the resident report page shows BEFORE (report photo) and AFTER (evidence photo) when evidence is pending or approved.
+- TB-121: no change. Delete is already admin-only (`adminChange` role check, 403 otherwise), covered by `tb119-122-fixes.spec.ts`.
+- TB-122 (frontend, requested): stat card numbers on the resident dashboard, admin home and municipality assigned reports are centred, `nowrap`, `tabular-nums`.
+
+## Performance pass
+- Photo routes accept `?w=160|480|960` and return a resized JPEG (`server/storage/respond.ts`, `PHOTO_WIDTHS`); the same access check applies, other values return the full photo. Lists, cards, thumbnails and the before/after panel use `lib/photo.ts` `sized()`; thumbnails are lazy.
+- Explore and home read reports without `history`, `evidence`, `assignment` (`listPublicReportsLean`).
+- Frontend change (needed by the above): image `src` values only; no layout or design change.
+
+## TB-119 follow-up
+- Frontend change (needed so a resident can judge the fix before rating): the rating panel (`RatingPanel`) now shows `BeforeAfter` (report photo and the municipality's after-repair photo, from the existing photo routes; a photo the viewer may not see is simply left out). The after photo is uploaded by the fixers in the existing municipality "After-repair evidence" form. No backend change.
+- Performance (frontend, no design change): `LanguageProvider` loads the Arabic dictionary only when Arabic is chosen (English pages no longer ship and parse it); strings are not sent for machine translation until it has loaded.
+
+## Public page caching and route speed
+- Backend: `getPublicReports` / `getPublicReportById` (home, Explore, report page) are cached for `PUBLIC_CACHE_SECONDS` (default 30, `0` = off; e2e sets 0) with `unstable_cache`, so the database is read once per window for all visitors. Admin and municipality maps use `getPublicReportsFresh`. A report unpublished or deleted can stay visible on the public pages for up to 30 s.
+- Frontend (needed by the cache): `FreshnessNote` on Home and Explore tells visitors updates can take up to 30 seconds (Arabic entry added).
+- Frontend (speed, no design change): `loading.tsx` skeletons for the public, resident and municipality route groups, so a click answers at once; `fetchCurrentUser` shares one request per page (signed-in answers reused 5 s); report cards use `content-visibility: auto` to make scrolling cheaper.
+- Footer routes (About, Contact, Privacy Policy, FAQ, Community guidelines, Report misuse) checked: all open with content; spec `public-pages-footer-cache.spec.ts`.
+- TB-122 follow-up (frontend, requested design fix): in every stat-card row (resident dashboard, admin home, municipality assigned reports) the label has a two-line minimum height and the number is pinned to the bottom of the card, so numbers align even when a label such as "Waiting Confirmation" wraps. The dark "My Reports" card got a matching border so its content lines up with the others.

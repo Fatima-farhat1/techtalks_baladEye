@@ -58,12 +58,12 @@ export default async function AdminOverviewPage() {
 
       <ul className="grid grid-cols-2 gap-3 min-[700px]:grid-cols-4 xl:grid-cols-7">
         {stats.map(([label, n, dot]) => (
-          <li key={label} className={`${card} p-4`}>
-            <p className="flex items-center gap-2 text-[13px] text-[color:var(--muted)]">
-              <span aria-hidden="true" className={`size-2 rounded-full ${dot}`} />
+          <li key={label} className={`${card} flex flex-col p-4`}>
+            <p className="flex min-h-10 items-center justify-center gap-2 text-center text-[13px] text-[color:var(--muted)]">
+              <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${dot}`} />
               <T>{label}</T>
             </p>
-            <p className="mt-1 text-[28px] font-bold leading-tight">{n}</p>
+            <p className="mt-auto whitespace-nowrap pt-1 text-center text-[28px] font-bold leading-tight tabular-nums">{n}</p>
           </li>
         ))}
       </ul>

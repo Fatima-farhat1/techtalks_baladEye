@@ -23,8 +23,8 @@ test.beforeAll(resetDb);
 test("seeds accounts and demo data that the screens can show", async ({ page }) => {
   // Left over from before Google sign-in: a password hash and the old demo admin on a real domain.
   await UserModel.collection.insertMany([
-    { email: "old@e2e.test", fullName: "Old Account", role: "resident", passwordHash: "scrypt$x" },
-    { email: "taken@admin.com", fullName: "Admin User", role: "admin", passwordHash: "scrypt$y" },
+    { email: "old@e2e.test", fullName: "Old Account", role: "resident", passwordHash: "$2b$10$oldBcryptHashFromBefore" },
+    { email: "taken@admin.com", fullName: "Admin User", role: "admin", passwordHash: "$2b$10$anotherOldBcryptHash" },
   ]);
   const out = seed("--demo", "--admin", "Boss@Gmail.test");
   expect(out).toContain("boss@gmail.test (admin: sign in with this Google account)");
@@ -49,8 +49,9 @@ test("seeds accounts and demo data that the screens can show", async ({ page }) 
   // The invited admin signs in with Google, picks a username and reaches the console.
   expect(await googleSignIn(page.request, "boss@gmail.test")).toBe("/welcome");
   await page.goto("/welcome", { waitUntil: "networkidle" });
-  await page.getByLabel("Username", { exact: true }).fill("the_boss");
-  await page.getByLabel("Username in Arabic").fill("الرئيس");
+  await page.getByLabel("English username").fill("the_boss");
+  await page.getByLabel("Password", { exact: true }).fill("Secret123");
+  await page.getByLabel("Confirm password").fill("Secret123");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL("/admin");
   for (const path of ["/admin/reviews", "/admin/assignments", "/admin/evidence", "/admin/flagged"]) {
@@ -60,8 +61,14 @@ test("seeds accounts and demo data that the screens can show", async ({ page }) 
   }
 
   // Demo data belongs to the demo resident (a .test address: only the fake Google can sign in as it).
-  await googleSignIn(page.request, "resident@baladeye.test");
-  await page.goto("/dashboard");
+  // Seeded accounts have no password yet, so the first sign-in sets one.
+  await page.context().clearCookies();
+  expect(await googleSignIn(page.request, "resident@baladeye.test")).toBe("/welcome");
+  await page.goto("/welcome", { waitUntil: "networkidle" });
+  await page.getByLabel("Password", { exact: true }).fill("Secret123");
+  await page.getByLabel("Confirm password").fill("Secret123");
+  if (await page.getByLabel(/I agree to the/).count()) await page.getByLabel(/I agree to the/).check();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL("/dashboard");
   await page.goto("/my-reports", { waitUntil: "networkidle" });
   await expect(page.getByText(/#BE-\d+/).first()).toBeVisible();

@@ -122,6 +122,8 @@ export async function notifyStaff(report: ReportDoc, entry: HistoryItem | undefi
     await notifyMunicipality(municipalityId, { type: "report_assigned", text: "New report assigned to you", ...forMunicipality });
   } else if (entry.event === "evidence_rejected" && municipalityId) {
     await notifyMunicipality(municipalityId, { type: "evidence_rejected", text: "Repair evidence rejected", ...forMunicipality });
+  } else if (entry.event === "resolved" && municipalityId) {
+    await notifyMunicipality(municipalityId, { type: "repair_confirmed", text: "Repair confirmed and marked as repaired", ...forMunicipality });
   }
 }
 

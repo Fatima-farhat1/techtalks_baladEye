@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, LogOut } from "lucide-react";
+import Link from "next/link";
+import { ChevronDown, Lock, LogOut } from "lucide-react";
 import { getInitials } from "@/lib/utils";
 import { T } from "@/lib/i18n/T";
 
@@ -30,6 +31,12 @@ export function AccountMenu({ user, onLogout }: { user: { name: string; subtitle
       </button>
       {open && (
         <div role="menu" className="absolute right-0 top-full z-50 mt-2 w-48 rounded-xl border border-line bg-white p-1.5 shadow-lg">
+          <Link
+            role="menuitem" href="/account/password" onClick={() => setOpen(false)}
+            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-semibold text-ink hover:bg-paper"
+          >
+            <Lock className="size-4" aria-hidden /> <T>{"Change password"}</T>
+          </Link>
           <button
             role="menuitem" type="button"
             onClick={() => { setOpen(false); onLogout?.(); }}

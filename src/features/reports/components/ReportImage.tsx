@@ -1,7 +1,14 @@
 import Image from "next/image";
 import { CategoryIcon } from "./Icon";
+import { sized } from "@/lib/photo";
 import { reportTitle } from "../lib/format";
 import type { PublicReport } from "../types";
+
+/** Smallest stored copy that still looks sharp for the slot the image fills. */
+function widthFor(sizes: string): 160 | 480 | 960 {
+  if (sizes === "74px") return 160;
+  return /^(\(min-width: 1024px\) 400px|300px)/.test(sizes) || sizes.endsWith("300px") ? 480 : 960;
+}
 
 /**
  * Report photo, or a neutral striped placeholder when the report has no photo.
@@ -24,7 +31,7 @@ export function ReportImage({
   if (report.imageUrl) {
     return (
       <Image
-        src={report.imageUrl}
+        src={sized(report.imageUrl, widthFor(sizes))!}
         alt={reportTitle(report)}
         fill
         sizes={sizes}

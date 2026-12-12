@@ -66,14 +66,14 @@ function statusClause(status: ResidentStatus) {
   return { status };
 }
 
-function listReports(base: object, { statuses, categories }: ReportFilter) {
+function listReports(base: object, { statuses, categories }: ReportFilter, projection?: Record<string, 0>) {
   return ReportModel.find({
     $and: [
       base,
       categories ? { category: { $in: categories } } : {},
       statuses ? { $or: statuses.map(statusClause) } : {},
     ],
-  })
+  }, projection)
     .sort({ submittedAt: -1 })
     .lean<ReportDoc[]>();
 }
@@ -88,3 +88,7 @@ export const listAssignedReports = (municipalityId: string) =>
 /** Pending, under review and rejected reports can never be returned, whatever the filter says. */
 export const listPublicReports = (filter: ReportFilter = {}) =>
   listReports({ status: { $in: PUBLIC_REPORT_STATUSES } }, filter);
+
+/** The Explore page only needs the report itself: skip history, evidence and assignment. */
+export const listPublicReportsLean = () =>
+  listReports({ status: { $in: PUBLIC_REPORT_STATUSES } }, {}, { history: 0, evidence: 0, assignment: 0 });

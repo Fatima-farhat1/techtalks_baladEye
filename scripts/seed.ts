@@ -3,7 +3,7 @@
  * npm run seed -- --admin you@gmail.com        also make this Google account an admin
  * npm run seed -- --demo                       plus demo reports (empty database)
  * npm run seed -- --demo --reset               wipe everything first, then demo data
- * Every run also removes passwords left from before Google sign-in.
+ * Every run also removes passwords left from the old (pre-Google) password system.
  */
 import { loadEnvConfig } from "@next/env";
 import mongoose from "mongoose";

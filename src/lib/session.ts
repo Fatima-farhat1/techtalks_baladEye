@@ -15,6 +15,7 @@ export function getSession(): User | null {
 }
 
 export function clearSession() {
+  lastUser = null;
   try {
     localStorage.removeItem(KEY);
     sessionStorage.removeItem(KEY);
@@ -30,7 +31,23 @@ export function clearSession() {
  * brings the browser copy in line: updated when signed in, removed when the cookie is gone.
  * Returns null when signed out. If the server can't be reached, falls back to the browser copy.
  */
-export async function fetchCurrentUser(): Promise<User | null> {
+let inFlight: Promise<User | null> | null = null;
+let signedInAt = 0;
+let lastUser: User | null = null;
+/** A signed-in answer is reused this long: the header, menus and panels of one page all ask. */
+const REUSE_MS = 5000;
+
+export function fetchCurrentUser(): Promise<User | null> {
+  if (lastUser && Date.now() - signedInAt < REUSE_MS) return Promise.resolve(lastUser);
+  inFlight ??= askServer().then((user) => {
+    lastUser = user;
+    signedInAt = Date.now();
+    return user;
+  }).finally(() => { inFlight = null; });
+  return inFlight;
+}
+
+async function askServer(): Promise<User | null> {
   let res: Response;
   try {
     res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "/api"}/auth/me`, { credentials: "include", cache: "no-store" });

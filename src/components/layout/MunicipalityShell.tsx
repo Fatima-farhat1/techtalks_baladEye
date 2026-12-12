@@ -56,6 +56,9 @@ export function MunicipalityShell({ user, onLogout, children }: { user: { name: 
             <span className="text-[12.5px] text-white/65">{user.subtitle}</span>
           </span>
         </div>
+        <Link href="/account/password" className="mt-2 flex w-full items-center gap-3 rounded-[var(--r-sm)] px-3 py-2.5 text-[14.5px] font-medium text-white/80 hover:bg-white/[0.08]">
+          <Icon name="lock" size={18} /> {t("Change password")}
+        </Link>
         <button type="button" onClick={onLogout} className="mt-2 flex w-full items-center gap-3 rounded-[var(--r-sm)] px-3 py-2.5 text-[14.5px] font-medium text-white/80 hover:bg-white/[0.08]">
           <Icon name="logout" size={18} /> {t("Logout")}
         </button>

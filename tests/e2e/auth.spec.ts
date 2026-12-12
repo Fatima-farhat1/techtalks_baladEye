@@ -1,6 +1,6 @@
 /**
- * Google-only sign-in (Auth.js): every role signs in with Google, newcomers choose a username
- * before their account is stored, older accounts and staff invites are linked by verified email,
+ * Google sign-in (Auth.js): every role signs in with Google, newcomers choose a username and
+ * password before their account is stored (password sign-in: password-sign-in.spec.ts), older accounts and staff invites are linked by verified email,
  * and the password endpoints are gone. Google is helpers/fake-google.ts.
  */
 import { expect, test, type BrowserContext } from "@playwright/test";
@@ -42,8 +42,9 @@ test("a newcomer chooses a username before their account is stored", async ({ pa
   await expect(page).toHaveURL("/welcome?next=%2Fdashboard");
   expect((await page.request.get("/api/auth/me")).status()).toBe(401);
 
-  const username = page.getByLabel("Username", { exact: true });
-  await page.getByLabel("Username in Arabic").fill("نادية_خ");
+  const username = page.getByLabel("English username");
+  await page.getByLabel("Password", { exact: true }).fill("Secret123");
+  await page.getByLabel("Confirm password").fill("Secret123");
   const submit = () => page.getByRole("button", { name: "Continue" }).click();
   await expect(username).toHaveValue("nadia");
   await username.fill("Resident"); // taken by resident@e2e.test, whatever the case
@@ -67,7 +68,7 @@ test("a newcomer chooses a username before their account is stored", async ({ pa
   await expect(page).toHaveURL("/dashboard");
 
   const user = await UserModel.findOne({ email: "nadia@e2e.test" }).lean();
-  expect(user).toMatchObject({ username: "nadia_k", usernameAr: "نادية_خ", fullName: "Nadia Khoury", role: "resident", district: "Tripoli", googleId: fakeGoogleSub("nadia@e2e.test") });
+  expect(user).toMatchObject({ username: "nadia_k", fullName: "Nadia Khoury", role: "resident", district: "Tripoli", googleId: fakeGoogleSub("nadia@e2e.test") });
   expect(user?.acceptedTermsAt).toBeInstanceOf(Date);
   const me = await (await page.request.get("/api/auth/me")).json();
   expect(me.user).toMatchObject({ username: "nadia_k", role: "resident" });
@@ -79,41 +80,77 @@ test("a newcomer chooses a username before their account is stored", async ({ pa
   await expect(page).toHaveURL("/dashboard");
 });
 
-test("the Arabic username is shown when the site is in Arabic", async ({ page }) => {
+test("English, Arabic or both usernames: at least one, each unique across both", async ({ page }) => {
+  // An older account's Arabic username counts too.
   await createUser({ email: "taken.ar@e2e.test", usernameAr: "سمير" });
+  await createUser({ email: "taken.en@e2e.test", username: "samir" });
   await googleSignIn(page.request, "samir@e2e.test", { name: "Samir" });
   await page.goto("/welcome", { waitUntil: "networkidle" });
-  await page.getByLabel("Username", { exact: true }).fill("samir_20");
   await page.getByLabel(/I agree to the/).check();
-  const arabic = page.getByLabel("Username in Arabic");
-  // Arabic letters only: not English, not mixed, no marks or tatweel, nothing reserved, not taken.
-  for (const [bad, message] of [
-    ["samir", "Use 3 to 20 Arabic letters, numbers or _"],
-    ["سميرsamir", "Use 3 to 20 Arabic letters, numbers or _"],
-    ["سَمير", "Use 3 to 20 Arabic letters, numbers or _"],
-    ["سـمير", "Use 3 to 20 Arabic letters, numbers or _"],
-    ["مشرف_بيروت", "This username is not available"],
-    ["سمير", "This Arabic username is taken. Try another one."],
-  ]) {
-    await arabic.fill(bad);
-    await page.getByRole("button", { name: "Continue" }).click();
-    await expect(page.getByText(message), bad).toBeVisible();
+  await page.getByLabel("Password", { exact: true }).fill("Secret123");
+  await page.getByLabel("Confirm password").fill("Secret123");
+  const english = page.getByLabel("English username");
+  const arabic = page.getByLabel("Arabic username");
+  const submit = () => page.getByRole("button", { name: "Continue" }).click();
+
+  // Neither: refused.
+  await english.fill("");
+  await submit();
+  await expect(page.getByText("Choose a username in English, Arabic or both").first()).toBeVisible();
+  // Each field takes its own script only, and nothing reserved or taken (in either field of anyone).
+  for (const [field, bad, message] of [
+    [english, "سمير_1", "Use 3 to 20 English letters, numbers or _"],
+    [english, "SAMIR", "This username is taken. Try another one."],
+    [arabic, "samir_ar", "Use 3 to 20 Arabic letters, numbers or _"],
+    [arabic, "سَمير", "Use 3 to 20 Arabic letters, numbers or _"],
+    [arabic, "سـمير", "Use 3 to 20 Arabic letters, numbers or _"],
+    [arabic, "مشرف_بيروت", "This username is not available"],
+    [arabic, "سمير", "This Arabic username is taken. Try another one."],
+  ] as const) {
+    await english.fill("");
+    await arabic.fill("");
+    await field.fill(bad);
+    await submit();
+    await expect(page.getByText(message).first(), bad).toBeVisible();
     expect(await UserModel.exists({ email: "samir@e2e.test" })).toBeNull();
   }
-  await arabic.fill("سمير_٢٠");
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page).toHaveURL("/dashboard");
-  // Arabic digits are stored as 0-9, so "سمير_20" is the same username.
-  expect(await UserModel.findOne({ email: "samir@e2e.test" }).lean()).toMatchObject({ username: "samir_20", usernameAr: "سمير_20" });
 
-  // The header and greeting follow the language switch.
-  await expect(page.getByRole("button", { name: /samir_20/ })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("samir_20");
+  // Only an Arabic username is enough. Arabic digits are stored as 0-9.
+  await english.fill("");
+  await arabic.fill("سمير_٢٠");
+  await submit();
+  await expect(page).toHaveURL("/dashboard");
+  const user = await UserModel.findOne({ email: "samir@e2e.test" }).lean();
+  expect(user).toMatchObject({ username: "سمير_20" });
+  expect(user?.usernameAr).toBeUndefined();
+  // Shown whatever the site's language.
+  await expect(page.getByRole("button", { name: /سمير_20/ })).toBeVisible();
   await page.evaluate(() => localStorage.setItem("baladeye.lang", "ar"));
   await page.reload({ waitUntil: "networkidle" });
   await expect(page.getByRole("button", { name: /سمير_20/ })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("سمير_20");
-  await expect(page.getByText("samir_20")).toHaveCount(0);
+  await page.evaluate(() => localStorage.setItem("baladeye.lang", "en"));
+
+  // Both: the English one in English, the Arabic one in Arabic. Nobody may reuse either.
+  await page.goto("about:blank");
+  await page.context().clearCookies();
+  await googleSignIn(page.request, "nour@e2e.test", { name: "Nour" });
+  await page.goto("/welcome", { waitUntil: "networkidle" });
+  await english.fill("nour_h");
+  await arabic.fill("سمير_20"); // taken by the account above
+  await page.getByLabel(/I agree to the/).check();
+  await page.getByLabel("Password", { exact: true }).fill("Secret123");
+  await page.getByLabel("Confirm password").fill("Secret123");
+  await submit();
+  await expect(page.getByText("This Arabic username is taken. Try another one.")).toBeVisible();
+  await arabic.fill("نور_ح");
+  await submit();
+  await expect(page).toHaveURL("/dashboard");
+  expect(await UserModel.findOne({ email: "nour@e2e.test" }).lean()).toMatchObject({ username: "nour_h", usernameAr: "نور_ح" });
+  await expect(page.getByRole("button", { name: /nour_h/ })).toBeVisible();
+  await page.evaluate(() => localStorage.setItem("baladeye.lang", "ar"));
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(page.getByRole("button", { name: /نور_ح/ })).toBeVisible();
+  await page.evaluate(() => localStorage.setItem("baladeye.lang", "en"));
 });
 
 test("an account from before Google sign-in is linked by email and keeps its reports", async ({ page }) => {
@@ -122,8 +159,9 @@ test("an account from before Google sign-in is linked by email and keeps its rep
 
   expect(await googleSignIn(page.request, "Old.Timer@e2e.test")).toBe("/welcome");
   await page.goto("/welcome", { waitUntil: "networkidle" });
-  await page.getByLabel("Username", { exact: true }).fill("old_timer");
-  await page.getByLabel("Username in Arabic").fill("القديم");
+  await page.getByLabel("English username").fill("old_timer");
+  await page.getByLabel("Password", { exact: true }).fill("Secret123");
+  await page.getByLabel("Confirm password").fill("Secret123");
   await page.getByLabel(/I agree to the/).check();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL("/dashboard");
@@ -153,8 +191,9 @@ test("an admin adds staff by Google email; removing them takes effect at once", 
   await staffPage.goto(`${E2E.baseURL}/welcome`, { waitUntil: "networkidle" });
   await expect(staffPage.getByLabel(/I agree to the/)).toHaveCount(0);
   await expect(staffPage.getByLabel("District (optional)")).toHaveCount(0);
-  await staffPage.getByLabel("Username", { exact: true }).fill("tripoli_crew");
-  await staffPage.getByLabel("Username in Arabic").fill("فرقة_طرابلس");
+  await staffPage.getByLabel("English username").fill("tripoli_crew");
+  await staffPage.getByLabel("Password", { exact: true }).fill("Secret123");
+  await staffPage.getByLabel("Confirm password").fill("Secret123");
   await staffPage.getByRole("button", { name: "Continue" }).click();
   await expect(staffPage).toHaveURL(`${E2E.baseURL}/municipality`);
   await staffPage.close();
@@ -229,7 +268,7 @@ test("logout removes the session cookie", async ({ page, context }) => {
   expect((await page.request.get("/api/auth/me")).status()).toBe(401);
 });
 
-test("passwords are gone: no password endpoints, pages or stored hashes", async ({ request, page }) => {
+test("the old password system is gone: no old endpoints or pages, only scrypt hashes", async ({ request, page }) => {
   for (const path of ["/api/auth/login", "/api/auth/register", "/api/auth/forgot-password", "/api/auth/reset-password"]) {
     const response = await request.post(path, { data: { email: "resident@e2e.test", password: "Passw0rd!e2e" } });
     expect(response.status(), path).toBeGreaterThanOrEqual(400);
@@ -239,6 +278,7 @@ test("passwords are gone: no password endpoints, pages or stored hashes", async 
   await page.goto("/signup");
   await expect(page).toHaveURL("/login");
   await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
-  await expect(page.getByLabel("Password")).toHaveCount(0);
-  expect(await UserModel.collection.countDocuments({ passwordHash: { $exists: true } })).toBe(0);
+  // The new username/password form (password-sign-in.spec.ts) is there instead.
+  await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
+  expect(await UserModel.collection.countDocuments({ passwordHash: { $exists: true, $not: /^scrypt\$/ } })).toBe(0);
 });

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronRight, MapPin } from "lucide-react";
 import { Card, CardTitle, ErrorMessage, StatusBadge } from "@/components/ui";
 import { CATEGORY_META } from "@/lib/constants";
+import { sized } from "@/lib/photo";
 import { formatCoords, } from "@/lib/format";
 import type { Report } from "@/types";
 import { RatingPanel } from "./RatingPanel";
@@ -19,10 +20,12 @@ interface Props {
   backHref: string;
   backLabel: string;
   sample?: boolean;
+  /** Resident view: show the before / after photos once the municipality has sent repair evidence. */
+  showRepairComparison?: boolean;
   children?: ReactNode; // extra panels (e.g. municipality actions)
 }
 
-export function ReportDetails({ report, backHref, backLabel, sample = false, children }: Props) {
+export function ReportDetails({ report, backHref, backLabel, sample = false, showRepairComparison = false, children }: Props) {
   const category = CATEGORY_META[report.category];
   const { t } = useLanguage();
   return (
@@ -68,6 +71,27 @@ export function ReportDetails({ report, backHref, backLabel, sample = false, chi
             </div>
           </Card>
           {children}
+          {showRepairComparison && report.status !== "resolved" && report.repairEvidence && report.repairEvidence.status !== "rejected" && (
+            <Card>
+              <CardTitle className="mb-4"><T>{"Repair evidence"}</T></CardTitle>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <figure className="m-0">
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-line">
+                    {report.photoUrl && <img src={sized(report.photoUrl, 960)} alt={t("Before the repair")} className="size-full object-cover" />}
+                    <span className="absolute left-2 top-2 rounded bg-black/65 px-2 py-1 text-xs font-bold tracking-wide text-white"><T>{"BEFORE"}</T></span>
+                  </div>
+                </figure>
+                <figure className="m-0">
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-line">
+                    {report.repairEvidence.photoUrl && <img src={sized(report.repairEvidence.photoUrl, 960)} alt={t("After the repair")} className="size-full object-cover" />}
+                    <span className="absolute left-2 top-2 rounded bg-emerald-600 px-2 py-1 text-xs font-bold tracking-wide text-white"><T>{"AFTER"}</T></span>
+                  </div>
+                  <figcaption className="mt-2 text-small text-muted"><LocalDate iso={report.repairEvidence.submittedAt} /></figcaption>
+                </figure>
+              </div>
+              {report.repairEvidence.comment && <p className="mt-4 text-sm text-muted">“{report.repairEvidence.comment}”</p>}
+            </Card>
+          )}
           {report.status === "resolved" && <RatingPanel reportId={report.id} />}
         </div>
 

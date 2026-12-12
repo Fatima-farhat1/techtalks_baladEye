@@ -19,7 +19,7 @@ import { TranslatedText } from "@/components/reports/TranslatedText";
 export function ReportCard({ report }: { report: PublicReport }) {
   const hrefFor = useReportHref();
   return (
-    <li className="min-w-0">
+    <li className="min-w-0 [contain-intrinsic-size:auto_330px] [content-visibility:auto]">
       <article className="flex h-full flex-col overflow-hidden rounded-[var(--r)] border border-[color:var(--line)] bg-[color:var(--surface)] transition-shadow duration-150 hover:[box-shadow:var(--shadow)]">
         <Link
           href={hrefFor(report.id)}

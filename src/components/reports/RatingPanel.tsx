@@ -8,6 +8,7 @@ import { getRatingEligibility, getRatings, submitRating, type RatingSummary } fr
 import { } from "@/lib/format";
 import { fetchCurrentUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
+import { BeforeAfter } from "./BeforeAfter";
 import type { User } from "@/types";
 
 /** Admins can report and rate like residents. */
@@ -92,6 +93,7 @@ export function RatingPanel({ reportId }: { reportId: string }) {
   return (
     <Card className="h-fit">
       <CardTitle><T>{"Repair rating"}</T></CardTitle>
+      <BeforeAfter reportId={reportId} />
       {loadError ? (
         <p className="mt-3 text-sm font-normal text-muted">{loadError}</p>
       ) : !summary ? (

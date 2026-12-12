@@ -29,6 +29,7 @@ const env: NodeJS.ProcessEnv = {
   NEXT_PUBLIC_MUNICIPALITY_MOCKS: process.env.E2E_MUNICIPALITY_REAL === "1" ? "false" : "true",
   NEXT_PUBLIC_GEOAPIFY_KEY: process.env.E2E_MAPS_LIVE === "1" ? process.env.NEXT_PUBLIC_GEOAPIFY_KEY : "",
   NEXT_TELEMETRY_DISABLED: "1",
+  PUBLIC_CACHE_SECONDS: "0", // tests read their own writes at once
   DEEPL_API_KEY: "e2e-fake-key:fx",
   DEEPL_API_URL: `${E2E.deeplUrl}/v2/translate`,
   TRANSLATE_DAILY_CHARS: String(E2E.translateDailyChars),

@@ -2,6 +2,7 @@ import type { ReportCategory, ReportStatus } from "@/features/reports/types";
 import { nextReportCode } from "@/server/domain/codes";
 import { historyEntry } from "@/server/domain/history";
 import { ReportModel, type ReportEvidence } from "@/server/models/report";
+import { hashPassword } from "@/server/auth/password";
 import { UserModel, type UserRole } from "@/server/models/user";
 import { savePhoto } from "@/server/storage/photos";
 import { jpeg } from "./files";
@@ -9,10 +10,17 @@ import { jpeg } from "./files";
 /** "rana.h@e2e.test" -> "rana_h". */
 export const usernameFor = (email: string) => email.split("@")[0].toLowerCase().replace(/[^a-z0-9_]+/g, "_").slice(0, 20).padEnd(3, "_");
 
+/** The password every test account gets unless told otherwise. */
+export const TEST_PASSWORD = "Password123";
+let testHash: Promise<string> | undefined;
+const hashFor = (password: string) =>
+  password === TEST_PASSWORD ? (testHash ??= hashPassword(TEST_PASSWORD)) : hashPassword(password);
+
 /**
- * A complete account (username chosen). Sign-in is Google only: loginAs/apiAs sign in through
- * the fake Google with this email, which links the account. `username: null` leaves the
- * username unset, as for a staff invite or an account from before Google sign-in.
+ * A complete account (username and password set). loginAs/apiAs sign in through the fake Google
+ * with this email, which links the account. `username: null` leaves the username unset, as for
+ * a staff invite; `password: null` leaves the password unset, as for an account from before
+ * passwords existed.
  */
 export async function createUser(input: {
   email: string;
@@ -23,13 +31,15 @@ export async function createUser(input: {
   /** The Arabic username (none by default). */
   usernameAr?: string;
   district?: string;
+  password?: string | null;
 }) {
-  const { username = usernameFor(input.email), ...rest } = input;
+  const { username = usernameFor(input.email), password = TEST_PASSWORD, ...rest } = input;
   const user = await UserModel.create({
     fullName: "Test Resident",
     role: "resident",
     ...rest,
     ...(username !== null && { username }),
+    ...(password !== null && { passwordHash: await hashFor(password), passwordSetAt: new Date() }),
   });
   return { id: user._id.toString(), email: user.email, name: user.fullName };
 }

@@ -6,6 +6,7 @@ import { buttonStyles } from "@/components/ui";
 import type { PublicReport } from "@/features/reports/types";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { HeroMap } from "./HeroMap";
+import { FreshnessNote } from "./FreshnessNote";
 
 export function HomeHero({ reports }: { reports: PublicReport[] }) {
   const { t } = useLanguage();
@@ -28,7 +29,10 @@ export function HomeHero({ reports }: { reports: PublicReport[] }) {
           </Link>
         </div>
       </div>
-      <HeroMap reports={reports} />
+      <div>
+        <HeroMap reports={reports} />
+        <FreshnessNote className="mt-2" />
+      </div>
     </section>
   );
 }
