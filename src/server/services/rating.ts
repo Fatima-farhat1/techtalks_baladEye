@@ -14,6 +14,14 @@ import { findReport } from "./reports";
 
 const RECENT = 5;
 
+// The unique index is what stops double ratings: make sure it exists before the first write.
+let indexed: Promise<unknown> | undefined;
+const ensureIndexes = () =>
+  (indexed ??= RatingModel.createIndexes().catch((error) => {
+    indexed = undefined;
+    throw error;
+  }));
+
 /** The report, with an old single rating still stored on it moved across first. */
 async function findRatedReport(code: string) {
   const report = await findReport(code);
@@ -57,6 +65,12 @@ export async function rateRepair(code: string, userId: string, input: RatingInpu
   const report = await rateableReport(code, userId);
   const eligibility = checkRatingEligibility(report);
   if (!eligibility.eligible) throw new HttpError(409, eligibility.reason);
+  await ensureIndexes();
+  // Saving the same rating again changes nothing, so it can't bump itself up the recent list.
+  const current = await RatingModel.findOne({ reportCode: report.code, userId }).lean<RatingDoc>();
+  if (current && current.stars === input.stars && (current.comment ?? undefined) === input.comment) {
+    return { rating: toClientRating(current), created: false };
+  }
   try {
     const result = await RatingModel.findOneAndUpdate(
       { reportCode: report.code, userId },
@@ -104,8 +118,9 @@ export async function getRatingSummary(code: string, viewer: SessionUser | null)
 export async function migrateLegacyRatings(code?: string): Promise<number> {
   type Legacy = { code: string; rating: { stars: number; comment?: string; by: string; at: Date } };
   const legacy = await ReportModel.collection.find<Legacy>({ ...(code && { code }), rating: { $exists: true } }).toArray();
+  let moved = 0;
   for (const { code, rating } of legacy) {
-    await RatingModel.updateOne(
+    const { upsertedCount } = await RatingModel.updateOne(
       { reportCode: code, userId: rating.by },
       {
         $setOnInsert: {
@@ -117,7 +132,8 @@ export async function migrateLegacyRatings(code?: string): Promise<number> {
       },
       { upsert: true, timestamps: false },
     );
+    moved += upsertedCount;
     await ReportModel.collection.updateOne({ code }, { $unset: { rating: "" } });
   }
-  return legacy.length;
+  return moved;
 }

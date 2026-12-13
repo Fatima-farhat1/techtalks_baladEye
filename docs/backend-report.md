@@ -350,9 +350,10 @@ Branch `fix/report-limitations`.
   admins only; municipality staff did the repair. Average, count and the 5 latest comments, never who wrote
   them. Deleting a report deletes its ratings. An old rating stored on `report.rating` is moved across the
   first time that report's ratings are read, so nothing needs running after deploy (`npm run seed` moves them
-  all at once).
+  all at once). Assigning a report again deletes the earlier repair's ratings; saving an unchanged rating does
+  nothing; the unique index is created before the first write. These follow-ups were merged without tests.
 - **Contact and misuse limits** (`support-limits.spec.ts`): 5 an hour per account when signed in, per network
-  otherwise; the two forms share it.
+  otherwise; the two forms share it. All signed-in senders on one network are also capped at 30 an hour.
 - **Explore search** (`explore-search.spec.ts`): matches report IDs in the forms people copy them.
 - **Lint** (`lint-clean.spec.ts`): `npm run lint` reports 0 errors and 0 warnings. `components/explore/ExploreView.tsx`
   is unused code.

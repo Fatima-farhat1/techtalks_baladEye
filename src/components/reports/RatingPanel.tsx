@@ -71,7 +71,7 @@ export function RatingPanel({ reportId }: { reportId: string }) {
           if (s.mine) { setStars(s.mine.stars); setComment(s.mine.comment ?? ""); }
         })
         .catch((e) => setLoadError(e instanceof Error ? e.message : "Could not load ratings."));
-      if (isResident(u?.role)) getRatingEligibility(reportId).then(setEligibility).catch(() => setEligibility(null));
+      if (isResident(u?.role)) getRatingEligibility(reportId).then(setEligibility).catch(() => setEligibility({ eligible: false, reason: "We couldn't check whether you can rate. Please refresh the page." }));
     })();
   }, [reportId]);
 
