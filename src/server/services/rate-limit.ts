@@ -44,3 +44,7 @@ export async function enforceLimit(key: string, limit: number, windowMs: number,
 /** Contact and misuse forms: signed-in people get their own allowance, others share their network's. */
 export const supportLimitKey = (userId: string | undefined, ip: string) =>
   userId ? `support:user:${userId}` : `support:ip:${ip}`;
+
+/** A generous ceiling on all signed-in senders of one network, against many accounts used by one person. */
+export const enforceAccountsLimit = (ip: string) =>
+  enforceLimit(`support:accounts:${ip}`, 30, HOUR, "Too many messages from your network. Please try again in an hour.");

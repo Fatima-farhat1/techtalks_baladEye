@@ -167,7 +167,7 @@ export async function rejectReport(code: string, input: RejectionInput, admin: A
 export async function assignMunicipality(code: string, municipalityId: string, admin: Actor) {
   const municipality = findMunicipality(municipalityId);
   if (!municipality) throw new HttpError(400, "Choose a municipality first.");
-  // Evidence left from before the report was unpublished no longer applies.
+  // Evidence and ratings left from before the report was unpublished no longer apply.
   const stale = (await ReportModel.findOne({ code }, { evidence: 1 }).lean<ReportDoc>())?.evidence;
   await transition(
     code,
@@ -182,6 +182,10 @@ export async function assignMunicipality(code: string, municipalityId: string, a
     "Only approved reports can be assigned. Refresh the page.",
   );
   if (stale) await deletePhoto(stale.photoFileId).catch(() => {});
+  await Promise.all([
+    RatingModel.deleteMany({ reportCode: code }),
+    ReportModel.collection.updateOne({ code }, { $unset: { rating: "" } }),
+  ]);
   return { message: `Assigned to ${municipality.name}. The report is now In Progress.` };
 }
 
