@@ -155,7 +155,8 @@ Admin endpoints: `docs/admin-api-contract.md`. Errors are `{ message, attemptsLe
   republished an unpublished report.
 - **TB-38:** `admin.service.ts` calls the database; every admin read and action checks the admin role
   (previously nothing did); flag dismiss and unpublish APIs; mock stores deleted.
-- **TB-86 / TB-85:** only the reporter, only when resolved with approved evidence, once and final.
+- **TB-86 / TB-85:** only when resolved with approved evidence; since 13 December 2026 every resident and
+  admin, one rating each, which they can change (see [Report limitations fixed](#report-limitations-fixed-13-december-2026)).
 - **TB-64:** `GET /api/auth/me` returns the signed-in user from the database (so role or name changes
   and deleted accounts take effect at once), never the password hash, `no-store`. No frontend change:
   no screen calls it yet.
@@ -223,6 +224,9 @@ Paths are under `src/`. None of these changes the design.
 | New admin **Staff** page `app/admin/(console)/staff/page.tsx`, `features/admin/components/StaffControls.tsx`; `AdminShell.tsx` nav item | Same layout as the Messages page | Staff are added by Google email (owner's decision) |
 | `components/auth/WelcomeForm.tsx`; `RoleLayout.tsx`, `PublicLayout.tsx`, `AdminShell.tsx`, `(resident)/dashboard/page.tsx`, admin Staff page | A "Username in Arabic" field; the header, menu, greeting and sidebar show the username in the chosen language instead of the Google name | Usernames in Arabic (owner's request) |
 | `lib/session.ts`, `types/index.ts`, `features/admin/auth.ts`, `features/admin/auth-actions.ts` | `saveSession` and the password login action removed; `User` has `username` | Same |
+| `components/reports/RatingPanel.tsx`, `lib/i18n/dictionary.ts` | Any resident or admin sees the form (prefilled, "Update rating" once rated); admins no longer stay on "Loading…"; the "only the reporter" message is gone | Ratings for everyone (13 December 2026) |
+| `features/reports/lib/filters.ts` | Search also matches IDs as `#BE-1001`, `BE1001`, `be 1001`, `1001` and Arabic digits | The search box promised report IDs |
+| `components/{info/ContactForm,info/MisuseForm,municipality/RepairEvidence,reports/ReportForm}.tsx`, `ui/Modal.tsx`, `layout/{Navbar,PublicLayout,SiteChrome}.tsx`, `maps/ReportsMap.tsx`, `reports/ReportDetails.tsx`, `lib/{api/client,hooks/useAsync,i18n/LanguageProvider}`, `features/admin/components/ui.tsx` | `useWatch` instead of `watch`, state adjusted during render, unused imports removed, a few justified `eslint-disable` lines; no visible change | Zero ESLint warnings (13 December 2026) |
 
 Config: `next.config.mjs` and the new `tsconfig.e2e.json` give tests a separate build folder.
 
@@ -327,18 +331,32 @@ Municipality report text uses the cached translation service when Arabic is sele
 
 ## Limitations
 - Municipality accounts must be linked to a municipality to access their assigned reports.
-- Only the reporter can rate, so a summary has at most one rating.
 - Municipality screens and sample report text switch to Arabic. Report titles, descriptions, addresses,
   evidence comments and rejection messages use cached machine translation when needed; names remain as written.
   Translation needs `DEEPL_API_KEY` where the app runs (on Vercel too, not only in `.env.local`).
 - Sign-in needs a Google account. Someone whose Google account is deleted and recreated with the same
   email gets a new Google id and is refused (AccountConflict); an admin must clear `googleId` by hand.
 - Usernames can't be changed yet (no settings page).
-- Rate limits use the first `x-forwarded-for` address, which Vercel sets; people behind one network
-  share the contact limits. No pagination.
+- Rate limits use the first `x-forwarded-for` address, which Vercel sets; signed-out visitors behind one
+  network share the contact and misuse limit (signed-in accounts each have their own). No pagination.
 - Photos stored before 5 December 2026 keep their original size and metadata.
 - A free Atlas cluster (512 MB) holds roughly 120 photos of the maximum size.
 - A public photo may stay in a browser cache for up to 60 seconds after unpublishing.
+
+## Report limitations fixed (13 December 2026)
+Branch `fix/report-limitations`.
+- **Ratings** (`ratings-everyone.spec.ts`, `tb85`, `tb86`, `ratings-summary`): their own `ratings` collection
+  (`models/rating.ts`), one per report and account, editable (POST 201 first, 200 after). Residents and
+  admins only; municipality staff did the repair. Average, count and the 5 latest comments, never who wrote
+  them. Deleting a report deletes its ratings. **Run `npm run seed` once on each existing database** to move
+  old ratings from `report.rating` (`migrateLegacyRatings`); until then they don't show.
+- **Contact and misuse limits** (`support-limits.spec.ts`): 5 an hour per account when signed in, per network
+  otherwise; the two forms share it.
+- **Explore search** (`explore-search.spec.ts`): matches report IDs in the forms people copy them.
+- **Lint** (`lint-clean.spec.ts`): `npm run lint` reports 0 errors and 0 warnings. `components/explore/ExploreView.tsx`
+  is unused code.
+- **Offline checks:** 20 of 141 fail, the same ones as on `main` before this work (their `sharp` and
+  `photoWidth` stubs are out of date).
 
 ## Test results after Google sign-in (6 December 2026)
 - 293 of 298 Playwright tests pass against a production build on Windows (5 skipped, as before); the
@@ -372,9 +390,7 @@ Municipality report text uses the cached translation service when Arabic is sele
   Maps, login lock expiry, cookie lifetimes, performance under load.
 
 ## Existing problems left alone (frontend, not required by the backend)
-- Explore search says it matches report IDs but does not.
 - `/admin/login` alone returns to `/login`, because the console frame also reads the browser session.
-- ESLint warnings (18, stylistic React rules) remain in teammates' files.
 
 ## Admins use resident functions (final stage)
 - `POST /api/reports`, `GET /api/reports/mine` and the rating routes accept `resident` and `admin`; `(resident)/layout.tsx` lets admins in (`requirePageRole("resident", "admin")`).
