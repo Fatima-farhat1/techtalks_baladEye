@@ -40,3 +40,7 @@ export async function consume(key: string, amount: number, limit: number, window
 export async function enforceLimit(key: string, limit: number, windowMs: number, message: string) {
   if (!(await consume(key, 1, limit, windowMs))) throw new HttpError(429, message);
 }
+
+/** Contact and misuse forms: signed-in people get their own allowance, others share their network's. */
+export const supportLimitKey = (userId: string | undefined, ip: string) =>
+  userId ? `support:user:${userId}` : `support:ip:${ip}`;

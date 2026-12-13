@@ -1,7 +1,7 @@
 import { getSessionUser } from "@/server/auth/session";
 import { clientIp, readJson, route } from "@/server/http";
 import { saveMisuseReport } from "@/server/services/messages";
-import { enforceLimit, HOUR } from "@/server/services/rate-limit";
+import { enforceLimit, HOUR, supportLimitKey } from "@/server/services/rate-limit";
 import { misuseBody } from "@/server/validation/support";
 
 /**
@@ -10,7 +10,8 @@ import { misuseBody } from "@/server/validation/support";
  */
 export const POST = route(async (request) => {
   const input = misuseBody.parse(await readJson(request));
-  await enforceLimit(`support:${clientIp(request)}`, 5, HOUR, "You sent several reports already. Please try again in an hour.");
-  await saveMisuseReport(input, (await getSessionUser())?.id);
+  const user = await getSessionUser();
+  await enforceLimit(supportLimitKey(user?.id, clientIp(request)), 5, HOUR, "You sent several reports already. Please try again in an hour.");
+  await saveMisuseReport(input, user?.id);
   return Response.json({}, { status: 201 });
 });
