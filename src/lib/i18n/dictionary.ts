@@ -541,6 +541,7 @@ export const AR: Record<string, string> = {
   "Comment (optional)": "تعليق (اختياري)",
   "We couldn't save your rating.": "تعذّر حفظ تقييمك.",
   "Submit rating": "إرسال التقييم",
+  "Update rating": "تحديث التقييم",
   "Only residents can rate a repair.": "يمكن للسكان فقط تقييم الإصلاح.",
   "{login} to rate this repair.": "{login} لتقييم هذا الإصلاح.",
   "Breadcrumb": "مسار التنقل",

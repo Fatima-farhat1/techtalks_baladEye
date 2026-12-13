@@ -66,25 +66,31 @@ test("the reporter rates from the report page and the panel shows the database r
   await expect(page.getByText("Thanks, your rating was saved.")).toBeVisible();
   await expect(page.getByText("4.0 · 1 rating")).toBeVisible();
 
-  // A rating is final: afterwards the reporter sees it, with no way to change it.
+  // It can be changed: the form comes back filled in.
   await page.reload({ waitUntil: "networkidle" });
-  await expect(page.getByText("Your rating")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Submit rating|Update rating/ })).toHaveCount(0);
+  await expect(page.getByRole("radio", { name: "4 stars" })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByLabel("Comment (optional)")).toHaveValue("Works again at night.");
+  await page.getByRole("radio", { name: "2 stars" }).click();
+  await page.getByRole("button", { name: "Update rating" }).click();
+  await expect(page.getByText("Thanks, your rating was saved.")).toBeVisible();
+  await expect(page.getByText("2.0 · 1 rating")).toBeVisible();
 
   // Stored in the database: a guest sees it too.
   await page.context().clearCookies();
   await page.evaluate(() => localStorage.clear());
   await page.reload({ waitUntil: "networkidle" });
-  await expect(page.getByText("4.0 · 1 rating")).toBeVisible();
+  await expect(page.getByText("2.0 · 1 rating")).toBeVisible();
   await expect(page.getByText("Works again at night.")).toBeVisible();
 });
 
-test("another resident is told only the reporter can rate, without a form", async ({ page }) => {
+test("another resident rates too", async ({ page }) => {
   const { code } = await resolved();
+  expect((await owner.put(`/api/reports/${code}/rating`, { data: { stars: 4 } })).status()).toBe(200);
   await loginAs(page, "other@e2e.test", "resident");
   await page.goto(`/explore/${code}`, { waitUntil: "networkidle" });
-  await expect(page.getByText("Only the resident who reported this can rate the repair.")).toBeVisible();
-  await expect(page.getByRole("radio", { name: "5 stars" })).toHaveCount(0);
+  await page.getByRole("radio", { name: "2 stars" }).click();
+  await page.getByRole("button", { name: "Submit rating" }).click();
+  await expect(page.getByText("3.0 · 2 ratings")).toBeVisible();
 });
 
 test("a guest is asked to log in", async ({ page }) => {

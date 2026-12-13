@@ -3,7 +3,7 @@ import { expect, test, type APIRequestContext } from "@playwright/test";
 import { RatingModel } from "@/server/models/rating";
 import { ReportModel } from "@/server/models/report";
 import { migrateLegacyRatings } from "@/server/services/rating";
-import { apiAs } from "./helpers/auth";
+import { apiAs, loginAs } from "./helpers/auth";
 import { resetDb } from "./helpers/db";
 import { createReport, createUser } from "./helpers/factories";
 
@@ -103,4 +103,21 @@ test("the summary never names who rated", async ({ request }) => {
   await put(other, code, 4, "Good.");
   const text = JSON.stringify(await summaryOf(request, code));
   expect(text).not.toMatch(new RegExp(`${me.id}|${others.id}|Rita|Omar|reporter@|other@`));
+});
+
+test("an admin rates from the report page", async ({ page }) => {
+  const { code } = await resolved();
+  await loginAs(page, "admin@e2e.test", "admin");
+  await page.goto(`/explore/${code}`, { waitUntil: "networkidle" });
+  await page.getByRole("radio", { name: "4 stars" }).click();
+  await page.getByRole("button", { name: "Submit rating" }).click();
+  await expect(page.getByText("Thanks, your rating was saved.")).toBeVisible();
+});
+
+test("municipality staff see that only residents can rate", async ({ page }) => {
+  const { code } = await resolved();
+  await loginAs(page, "municipality@e2e.test", "municipality");
+  await page.goto(`/explore/${code}`, { waitUntil: "networkidle" });
+  await expect(page.getByText("Only residents can rate a repair.")).toBeVisible();
+  await expect(page.getByRole("radio", { name: "5 stars" })).toHaveCount(0);
 });
