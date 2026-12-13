@@ -14,9 +14,16 @@ import { findReport } from "./reports";
 
 const RECENT = 5;
 
+/** The report, with an old single rating still stored on it moved across first. */
+async function findRatedReport(code: string) {
+  const report = await findReport(code);
+  if (report && "rating" in report) await migrateLegacyRatings(report.code);
+  return report;
+}
+
 /** A report the account may ask about: public, or its own (so the reporter gets a reason, not a 404). */
 async function rateableReport(code: string, userId: string) {
-  const report = await findReport(code);
+  const report = await findRatedReport(code);
   if (!report || !(isPublicReport(report) || isReporter(report, { id: userId } as SessionUser))) {
     throw new HttpError(404, "We couldn't find this report.");
   }
@@ -68,7 +75,7 @@ export async function rateRepair(code: string, userId: string, input: RatingInpu
 
 /** The public summary shown on a resolved report. */
 export async function getRatingSummary(code: string, viewer: SessionUser | null) {
-  const report = await findReport(code);
+  const report = await findRatedReport(code);
   if (!report || !isPublicReport(report)) throw new HttpError(404, "We couldn't find this report.");
   const reportCode = report.code;
   const [totals, mine, recent] = await Promise.all([
@@ -90,10 +97,13 @@ export async function getRatingSummary(code: string, viewer: SessionUser | null)
   };
 }
 
-/** Moves the old single rating stored on a report into the ratings collection. Safe to run again. */
-export async function migrateLegacyRatings(): Promise<number> {
+/**
+ * Moves the old single rating stored on a report into the ratings collection, for every report
+ * (npm run seed) or for one (the first time it is read). Safe to run again.
+ */
+export async function migrateLegacyRatings(code?: string): Promise<number> {
   type Legacy = { code: string; rating: { stars: number; comment?: string; by: string; at: Date } };
-  const legacy = await ReportModel.collection.find<Legacy>({ rating: { $exists: true } }).toArray();
+  const legacy = await ReportModel.collection.find<Legacy>({ ...(code && { code }), rating: { $exists: true } }).toArray();
   for (const { code, rating } of legacy) {
     await RatingModel.updateOne(
       { reportCode: code, userId: rating.by },

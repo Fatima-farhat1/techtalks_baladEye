@@ -348,8 +348,9 @@ Branch `fix/report-limitations`.
 - **Ratings** (`ratings-everyone.spec.ts`, `tb85`, `tb86`, `ratings-summary`): their own `ratings` collection
   (`models/rating.ts`), one per report and account, editable (POST 201 first, 200 after). Residents and
   admins only; municipality staff did the repair. Average, count and the 5 latest comments, never who wrote
-  them. Deleting a report deletes its ratings. **Run `npm run seed` once on each existing database** to move
-  old ratings from `report.rating` (`migrateLegacyRatings`); until then they don't show.
+  them. Deleting a report deletes its ratings. An old rating stored on `report.rating` is moved across the
+  first time that report's ratings are read, so nothing needs running after deploy (`npm run seed` moves them
+  all at once).
 - **Contact and misuse limits** (`support-limits.spec.ts`): 5 an hour per account when signed in, per network
   otherwise; the two forms share it.
 - **Explore search** (`explore-search.spec.ts`): matches report IDs in the forms people copy them.

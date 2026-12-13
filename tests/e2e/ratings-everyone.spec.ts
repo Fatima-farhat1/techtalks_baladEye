@@ -121,3 +121,13 @@ test("municipality staff see that only residents can rate", async ({ page }) => 
   await expect(page.getByText("Only residents can rate a repair.")).toBeVisible();
   await expect(page.getByRole("radio", { name: "5 stars" })).toHaveCount(0);
 });
+
+test("an old rating shows before anyone has run the migration", async ({ request }) => {
+  const { code } = await resolved();
+  await ReportModel.collection.updateOne(
+    { code },
+    { $set: { rating: { stars: 4, comment: "Before", by: me.id, at: new Date("2026-12-01") } } },
+  );
+  expect(await summaryOf(request, code)).toMatchObject({ count: 1, average: 4, recent: [{ comment: "Before" }] });
+  expect(await (await owner.get(`/api/reports/${code}/rating`)).json()).toMatchObject({ rating: { stars: 4 } });
+});
