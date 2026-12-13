@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Mail } from "lucide-react";
 import { Button, ErrorMessage, Input, Notice, Select, Textarea } from "@/components/ui";
@@ -14,10 +14,10 @@ export function MisuseForm() {
   const { t } = useLanguage();
   const [sent, setSent] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-  const { register, handleSubmit, reset, watch, formState: { errors, isSubmitting } } = useForm<MisuseValues>({
+  const { register, handleSubmit, reset, control, formState: { errors, isSubmitting } } = useForm<MisuseValues>({
     resolver: zodResolver(misuseSchema), defaultValues: { type: "", reportCode: "", description: "", email: "" },
   });
-  const description = watch("description");
+  const description = useWatch({ control, name: "description" });
 
   async function onSubmit(values: MisuseValues) {
     setServerError(null); setSent(false);

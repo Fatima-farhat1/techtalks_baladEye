@@ -1,6 +1,5 @@
 // Run from the project root (the folder with package.json):  node check-project.mjs
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
 
 const must = [
   "src/app/(public)/layout.tsx",

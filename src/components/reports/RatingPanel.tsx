@@ -44,8 +44,8 @@ function StarInput({ value, onChange }: { value: number; onChange: (n: number) =
 }
 
 /**
- * Rating summary for a RESOLVED report. Only the resident who filed it can rate, once
- * (the server rules of TB-85/86); everyone else sees the summary.
+ * Rating summary for a RESOLVED report. Any resident or admin can rate, once per account,
+ * and change their rating later; everyone else sees the summary.
  */
 export function RatingPanel({ reportId }: { reportId: string }) {
   const { t } = useLanguage();
@@ -57,7 +57,7 @@ export function RatingPanel({ reportId }: { reportId: string }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  // undefined = still checking; null = not the reporter.
+  // undefined = still checking; null = this account can't rate.
   const [eligibility, setEligibility] = useState<{ eligible: boolean; reason?: string } | null | undefined>(undefined);
 
   useEffect(() => {
@@ -71,7 +71,7 @@ export function RatingPanel({ reportId }: { reportId: string }) {
           if (s.mine) { setStars(s.mine.stars); setComment(s.mine.comment ?? ""); }
         })
         .catch((e) => setLoadError(e instanceof Error ? e.message : "Could not load ratings."));
-      if (u?.role === "resident") getRatingEligibility(reportId).then(setEligibility).catch(() => setEligibility(null));
+      if (isResident(u?.role)) getRatingEligibility(reportId).then(setEligibility).catch(() => setEligibility(null));
     })();
   }, [reportId]);
 
@@ -81,7 +81,6 @@ export function RatingPanel({ reportId }: { reportId: string }) {
     setSaving(true); setError(null); setSaved(false);
     try {
       setSummary(await submitRating(reportId, user.email, { stars, comment: comment.trim() || undefined }));
-      setEligibility({ eligible: false, reason: "You already rated this repair." });
       setSaved(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Please try again.");
@@ -108,8 +107,8 @@ export function RatingPanel({ reportId }: { reportId: string }) {
           </div>
           {summary.recent.length > 0 && (
             <ul className="mt-4 space-y-3 border-t border-line pt-4">
-              {summary.recent.map((r) => (
-                <li key={r.at} className="text-sm">
+              {summary.recent.map((r, i) => (
+                <li key={`${r.at}-${i}`} className="text-sm">
                   <div className="flex items-center gap-2">
                     <Stars value={r.stars} className="size-3.5" />
                     <span className="text-small font-normal text-muted"><LocalDate iso={r.at} /></span>
@@ -121,26 +120,20 @@ export function RatingPanel({ reportId }: { reportId: string }) {
           )}
 
           <div className="mt-4 border-t border-line pt-4">
-            {isResident(user?.role) && summary.mine ? (
-              <div className="space-y-2">
-                <p className="text-sm font-semibold"><T>{"Your rating"}</T></p>
-                <Stars value={summary.mine.stars} className="size-5" />
-                {summary.mine.comment && <p className="text-sm font-normal text-muted">{summary.mine.comment}</p>}
-                {saved && <Notice title={t("Thanks, your rating was saved.")} />}
-              </div>
-            ) : isResident(user?.role) && eligibility === undefined ? (
+            {isResident(user?.role) && eligibility === undefined ? (
               <p className="text-sm font-normal text-muted"><T>{"Loading…"}</T></p>
             ) : isResident(user?.role) && eligibility === null ? (
-              <p className="text-small font-normal text-muted"><T>{"Only the resident who reported this can rate the repair."}</T></p>
+              <p className="text-small font-normal text-muted"><T>{"Only residents can rate a repair."}</T></p>
             ) : isResident(user?.role) && eligibility && !eligibility.eligible ? (
               <p className="text-small font-normal text-muted"><Tx>{eligibility.reason}</Tx></p>
             ) : isResident(user?.role) ? (
               <div className="space-y-3">
-                <p className="text-sm font-semibold"><T>{"How was the repair?"}</T></p>
+                <p className="text-sm font-semibold"><T>{summary.mine ? "Your rating" : "How was the repair?"}</T></p>
                 <StarInput value={stars} onChange={(n) => { setStars(n); setSaved(false); }} />
                 <Textarea label={t("Comment (optional)")} rows={3} maxLength={300} value={comment} onChange={(e) => setComment(e.target.value)} counter={{ current: comment.length, max: 300 }} />
                 {error && <ErrorMessage title={t("We couldn't save your rating.")} message={error} />}
-                <Button variant="secondary" loading={saving} onClick={save}><T>{"Submit rating"}</T></Button>
+                {saved && <Notice title={t("Thanks, your rating was saved.")} />}
+                <Button variant="secondary" loading={saving} onClick={save}><T>{summary.mine ? "Update rating" : "Submit rating"}</T></Button>
               </div>
             ) : user ? (
               <p className="text-small font-normal text-muted"><T>{"Only residents can rate a repair."}</T></p>

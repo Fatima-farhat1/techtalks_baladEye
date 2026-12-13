@@ -1,6 +1,6 @@
 /** TB-86: repair rating eligibility. API only: there is no rating screen. */
 import { expect, test, type APIRequestContext } from "@playwright/test";
-import { ReportModel } from "@/server/models/report";
+import { RatingModel } from "@/server/models/rating";
 import { apiAs } from "./helpers/auth";
 import { resetDb } from "./helpers/db";
 import { createReport, createUser } from "./helpers/factories";
@@ -62,23 +62,21 @@ test("resolved reports without approved evidence cannot be rated", async () => {
   }
 });
 
-test("an existing rating is returned and cannot be repeated", async () => {
+test("an existing rating is returned and the report stays eligible", async () => {
   const { code } = await mine({ status: "resolved", evidence: "approved" });
-  await ReportModel.updateOne({ code }, { rating: { stars: 4, comment: "Good job", by: me.id, at: new Date() } });
-  expect(await ratingOf(code)).toMatchObject({
-    eligible: false,
-    reason: "You already rated this repair.",
-    rating: { stars: 4, comment: "Good job" },
-  });
+  await RatingModel.create({ reportCode: code, userId: me.id, stars: 4, comment: "Good job" });
+  expect(await ratingOf(code)).toMatchObject({ eligible: true, rating: { stars: 4, comment: "Good job" } });
 });
 
-test("only the reporter may ask", async ({ playwright, request }) => {
+test("any resident or admin may ask; municipality staff may not", async ({ playwright, request }) => {
   const { code } = await mine({ status: "resolved", evidence: "approved" });
   const path = `/api/reports/${code}/rating`;
   expect((await request.get(path)).status()).toBe(401);
-  for (const email of ["other@e2e.test", "admin@e2e.test", "municipality@e2e.test"]) {
+  for (const email of ["other@e2e.test", "admin@e2e.test"]) {
     const api = await apiAs(playwright, email);
-    expect((await api.get(path)).status(), email).toBe(403);
+    expect(await (await api.get(path)).json(), email).toEqual({ eligible: true, rating: null });
   }
+  const crew = await apiAs(playwright, "municipality@e2e.test");
+  expect((await crew.get(path)).status()).toBe(403);
   expect((await owner.get("/api/reports/BE-999999/rating")).status()).toBe(404);
 });

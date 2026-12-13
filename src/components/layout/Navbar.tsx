@@ -28,7 +28,12 @@ export function Navbar({ role = "guest", user = null, onLogout }: NavbarProps) {
   const items = NAV_ITEMS[role];
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
-  useEffect(() => setOpen(false), [pathname]);
+  // Close the mobile menu on navigation (adjusted while rendering, not in an effect).
+  const [openedOn, setOpenedOn] = useState(pathname);
+  if (openedOn !== pathname) {
+    setOpenedOn(pathname);
+    setOpen(false);
+  }
 
   useEffect(() => {
     if (!open) return;

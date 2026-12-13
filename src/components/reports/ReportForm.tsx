@@ -3,7 +3,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, Eye, Info, Shield, Upload } from "lucide-react";
 import { Button, Card, ErrorMessage, Modal, Textarea } from "@/components/ui";
@@ -46,12 +46,12 @@ export function ReportForm() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const summaryRef = useRef<HTMLDivElement>(null);
-  const { control, register, handleSubmit, watch, formState: { errors, isSubmitting, isSubmitted, isDirty } } = useForm<ReportValues>({
+  const { control, register, handleSubmit, formState: { errors, isSubmitting, isSubmitted, isDirty } } = useForm<ReportValues>({
     resolver: zodResolver(reportSchema),
     shouldFocusError: false,
     defaultValues: { category: "", photo: null, description: "", location: null },
   });
-  const v = watch();
+  const v = useWatch({ control }) as ReportValues;
   const state = (key: keyof ReportValues, filled: boolean) => (errors[key] ? "error" : filled ? "done" : "todo") as "todo" | "done" | "error";
   const errorKeys = Object.keys(errors);
 
@@ -77,7 +77,7 @@ export function ReportForm() {
       <h1 className="mt-3 text-h1"><T>{"Report an infrastructure issue"}</T></h1>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
-        <form onSubmit={handleSubmit(onSubmit, () => requestAnimationFrame(() => summaryRef.current?.focus()))} noValidate className="space-y-6">
+        <form onSubmit={(event) => handleSubmit(onSubmit, () => requestAnimationFrame(() => summaryRef.current?.focus()))(event)} noValidate className="space-y-6">
           <div ref={summaryRef} tabIndex={-1} className="outline-none" aria-live="polite">
           {isSubmitted && errorKeys.length > 0 && (
             <ErrorMessage

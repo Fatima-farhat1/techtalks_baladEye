@@ -22,13 +22,13 @@ MongoDB (Mongoose 9, photos in GridFS), deployed on Vercel. No SQL, no Docker.
 - Next reads `next.config.mjs`.
 - Tests never call DeepL or Google: `tests/e2e/helpers/fake-deepl.ts` (port 3418) and `fake-google.ts`
   (OpenID provider on 3419) stand in for them. Sign in with `loginAs`/`apiAs`/`googleSignIn`.
-- `npm run lint` (ESLint 9, 0 errors expected).
+- `npm run lint` (ESLint 9, 0 errors and 0 warnings expected).
 
 ## Map
 | Path | Contents |
 |---|---|
-| `src/server/` | Backend only. `db.ts`, `http.ts` (`route()`, `HttpError`), `models/`, `auth/`, `domain/`, `validation/`, `services/`, `serializers/`, `storage/`, `seed/` |
-| `src/server/services/` | `reports.ts` (create, list, filter), `moderation.ts` (all admin logic), `rating.ts`, `users.ts`, `notifications.ts` (residents via `transition()`; admins and municipalities too), `translate.ts` (DeepL + MongoDB cache), `rate-limit.ts`, `accounts.ts` (Google linking, username + password step; one username, English or Arabic), `staff.ts`, `messages.ts`, `flags.ts` |
+| `src/server/` | Backend only. `db.ts`, `http.ts` (`route()`, `HttpError`), `models/` (ratings: one per report and account), `auth/`, `domain/`, `validation/`, `services/`, `serializers/`, `storage/`, `seed/` |
+| `src/server/services/` | `reports.ts` (create, list, filter), `moderation.ts` (all admin logic), `rating.ts` (any resident or admin, editable), `users.ts`, `notifications.ts` (residents via `transition()`; admins and municipalities too), `translate.ts` (DeepL + MongoDB cache), `rate-limit.ts`, `accounts.ts` (Google linking, username + password step; one username, English or Arabic), `staff.ts`, `messages.ts`, `flags.ts` |
 | `src/auth.ts` | Auth.js (Google, plus username/email + password via `server/auth/password.ts`; JWT session holding the user id); `server/auth/session.ts` reads it |
 | `src/app/api/**/route.ts` | Thin HTTP adapters: auth check, zod parse, call a service |
 | `src/features/admin/` | Console. `actions.ts` -> `data/admin.service.ts` -> `moderation.ts` |

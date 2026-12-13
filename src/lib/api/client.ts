@@ -31,6 +31,7 @@ export async function apiFetch<T>(path: string, { method, json, body }: Options 
     // The server session ended: forget the browser copy and ask the user to log in again.
     if (res.status === 401 && !path.startsWith("/auth/")) {
       clearSession();
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full reload is intended: it clears client state held outside React
       window.location.assign("/login");
     }
     throw new ApiError(data.message ?? "Something went wrong.", res.status, data.attemptsLeft);

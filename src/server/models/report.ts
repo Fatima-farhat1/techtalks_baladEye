@@ -23,13 +23,6 @@ export interface ReportEvidence {
   decision?: { reason?: string; message?: string; at: Date; by: Actor };
 }
 
-export interface ReportRating {
-  stars: number;
-  comment?: string;
-  by: string;
-  at: Date;
-}
-
 /** One document per report, so every status change is a single atomic update. */
 export interface ReportDoc {
   _id: Types.ObjectId;
@@ -48,7 +41,6 @@ export interface ReportDoc {
   rejection?: { reason: string; message: string; at: Date; by: Actor };
   assignment?: { municipalityId: string; at: Date; by: Actor };
   evidence?: ReportEvidence;
-  rating?: ReportRating;
   history: HistoryItem[];
   submittedAt: Date;
 }
@@ -105,15 +97,6 @@ const reportSchema = new Schema<ReportDoc>(
       default: undefined,
     },
     evidence: { type: evidenceSchema, default: undefined },
-    rating: {
-      type: sub({
-        stars: { type: Number, min: 1, max: 5, required: true },
-        comment: String,
-        by: { type: String, required: true },
-        at: { type: Date, required: true },
-      }),
-      default: undefined,
-    },
     history: { type: [historySchema], default: [] },
     submittedAt: { type: Date, required: true, default: Date.now },
   },

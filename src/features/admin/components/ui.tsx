@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/features/reports/components/Icon";
-import { LocalDate, Note, T, Trans } from "@/lib/i18n/T";
+import { LocalDate, Note, T } from "@/lib/i18n/T";
 
 export const card = "rounded-[var(--r)] border border-[color:var(--line)] bg-[color:var(--surface)]";
 

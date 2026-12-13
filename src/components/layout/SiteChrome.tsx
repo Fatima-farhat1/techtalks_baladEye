@@ -23,6 +23,7 @@ function useSessionUser() {
   const [user, setUser] = useState<User | null>(null);
   useEffect(() => {
     // Show the browser copy at once, then confirm it with the server (it may have expired).
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser storage: read after hydration so server and client HTML match
     setUser(getSession());
     let active = true;
     fetchCurrentUser().then((u) => active && setUser(u));

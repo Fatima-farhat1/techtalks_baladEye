@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Card, CardTitle, ErrorMessage, Notice, Textarea } from "@/components/ui";
 import { PhotoUpload } from "@/components/reports/PhotoUpload";
@@ -14,10 +14,10 @@ import type { Report } from "@/types";
 function EvidenceForm({ report, resubmit, onUpdated }: { report: Report; resubmit?: boolean; onUpdated: (r: Report) => void }) {
   const { t } = useLanguage();
   const [serverError, setServerError] = useState<string | null>(null);
-  const { control, register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm<EvidenceValues>({
+  const { control, register, handleSubmit, formState: { errors, isSubmitting } } = useForm<EvidenceValues>({
     resolver: zodResolver(evidenceSchema), defaultValues: { photo: null, comment: "" },
   });
-  const comment = watch("comment") ?? "";
+  const comment = useWatch({ control, name: "comment" }) ?? "";
 
   async function onSubmit(v: EvidenceValues) {
     setServerError(null);
