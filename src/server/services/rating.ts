@@ -1,65 +1,113 @@
+/**
+ * Repair ratings: any resident or admin may rate a repair on a public report once it is
+ * resolved with approved evidence. One rating per account, which that account can change.
+ * Who wrote a rating never leaves the server.
+ */
 import type { SessionUser } from "../auth/session";
-import { isPublicReport } from "../domain/access";
+import { isPublicReport, isReporter } from "../domain/access";
 import { checkRatingEligibility } from "../domain/rating-eligibility";
 import { HttpError } from "../http";
-import { ReportModel, type ReportRating } from "../models/report";
+import { RatingModel, type RatingDoc } from "../models/rating";
+import { ReportModel } from "../models/report";
 import type { RatingInput } from "../validation/rating";
 import { findReport } from "./reports";
 
-/** Only the resident who filed the report may rate it, or ask about rating it. */
-async function ownReport(code: string, userId: string) {
+const RECENT = 5;
+
+/** A report the account may ask about: public, or its own (so the reporter gets a reason, not a 404). */
+async function rateableReport(code: string, userId: string) {
   const report = await findReport(code);
-  if (!report) throw new HttpError(404, "We couldn't find this report.");
-  if (report.reporter.id !== userId) {
-    throw new HttpError(403, "Only the resident who filed this report can rate its repair.");
+  if (!report || !(isPublicReport(report) || isReporter(report, { id: userId } as SessionUser))) {
+    throw new HttpError(404, "We couldn't find this report.");
   }
   return report;
 }
 
-const toClientRating = (rating: ReportRating) => ({
+const toClientRating = (rating: Pick<RatingDoc, "stars" | "comment" | "updatedAt">) => ({
   stars: rating.stars,
   comment: rating.comment,
-  ratedAt: rating.at.toISOString(),
+  ratedAt: rating.updatedAt.toISOString(),
+});
+
+const toSummaryRating = (rating: Pick<RatingDoc, "stars" | "comment" | "updatedAt">) => ({
+  stars: rating.stars,
+  comment: rating.comment,
+  at: rating.updatedAt.toISOString(),
 });
 
 /** TB-86 */
 export async function getRatingStatus(code: string, userId: string) {
-  const report = await ownReport(code, userId);
-  return {
-    ...checkRatingEligibility(report),
-    rating: report.rating ? toClientRating(report.rating) : null,
-  };
+  const report = await rateableReport(code, userId);
+  const mine = await RatingModel.findOne({ reportCode: report.code, userId }).lean<RatingDoc>();
+  return { ...checkRatingEligibility(report), rating: mine ? toClientRating(mine) : null };
 }
 
-/** TB-85: one rating per report, final. Atomic, so a double click can't rate twice. */
-export async function rateRepair(code: string, userId: string, input: RatingInput) {
-  await ownReport(code, userId);
-  const rating: ReportRating = { ...input, by: userId, at: new Date() };
-  const { matchedCount } = await ReportModel.updateOne(
-    // Same conditions as checkRatingEligibility, enforced at the moment of writing.
-    { code, "reporter.id": userId, status: "resolved", "evidence.status": "approved", rating: { $exists: false } },
-    { $set: { rating } },
-  );
-  if (!matchedCount) {
-    const eligibility = checkRatingEligibility(await ownReport(code, userId));
-    throw new HttpError(409, eligibility.eligible ? "Please try again." : eligibility.reason);
+/** TB-85: add or change the account's rating. One upsert, so parallel requests can't add two. */
+export async function rateRepair(code: string, userId: string, input: RatingInput, retry = true): Promise<{
+  rating: ReturnType<typeof toClientRating>;
+  created: boolean;
+}> {
+  const report = await rateableReport(code, userId);
+  const eligibility = checkRatingEligibility(report);
+  if (!eligibility.eligible) throw new HttpError(409, eligibility.reason);
+  try {
+    const result = await RatingModel.findOneAndUpdate(
+      { reportCode: report.code, userId },
+      input.comment
+        ? { $set: { stars: input.stars, comment: input.comment } }
+        : { $set: { stars: input.stars }, $unset: { comment: "" } },
+      { upsert: true, returnDocument: "after", includeResultMetadata: true },
+    );
+    return { rating: toClientRating(result.value!), created: !result.lastErrorObject?.updatedExisting };
+  } catch (error) {
+    // Two first ratings from one account can race to insert.
+    if (retry && (error as { code?: number }).code === 11000) return rateRepair(code, userId, input, false);
+    throw error;
   }
-  return { rating: toClientRating(rating) };
 }
 
-/**
- * The public summary main's RatingPanel shows on a resolved report. Only the reporter can
- * rate, so there is at most one rating; it is shown without who wrote it.
- */
+/** The public summary shown on a resolved report. */
 export async function getRatingSummary(code: string, viewer: SessionUser | null) {
   const report = await findReport(code);
   if (!report || !isPublicReport(report)) throw new HttpError(404, "We couldn't find this report.");
-  const rating = report.rating;
-  const shown = rating && { stars: rating.stars, comment: rating.comment, at: rating.at.toISOString() };
+  const reportCode = report.code;
+  const [totals, mine, recent] = await Promise.all([
+    RatingModel.aggregate<{ average: number; count: number }>([
+      { $match: { reportCode } },
+      { $group: { _id: null, average: { $avg: "$stars" }, count: { $sum: 1 } } },
+    ]),
+    viewer ? RatingModel.findOne({ reportCode, userId: viewer.id }).lean<RatingDoc>() : null,
+    RatingModel.find({ reportCode, comment: { $exists: true } })
+      .sort({ updatedAt: -1 })
+      .limit(RECENT)
+      .lean<RatingDoc[]>(),
+  ]);
   return {
-    average: rating?.stars ?? 0,
-    count: rating ? 1 : 0,
-    mine: shown && viewer?.id === report.reporter.id ? shown : null,
-    recent: shown?.comment ? [shown] : [],
+    average: totals[0] ? Math.round(totals[0].average * 10) / 10 : 0,
+    count: totals[0]?.count ?? 0,
+    mine: mine ? toSummaryRating(mine) : null,
+    recent: recent.map(toSummaryRating),
   };
+}
+
+/** Moves the old single rating stored on a report into the ratings collection. Safe to run again. */
+export async function migrateLegacyRatings(): Promise<number> {
+  type Legacy = { code: string; rating: { stars: number; comment?: string; by: string; at: Date } };
+  const legacy = await ReportModel.collection.find<Legacy>({ rating: { $exists: true } }).toArray();
+  for (const { code, rating } of legacy) {
+    await RatingModel.updateOne(
+      { reportCode: code, userId: rating.by },
+      {
+        $setOnInsert: {
+          stars: rating.stars,
+          ...(rating.comment && { comment: rating.comment }),
+          createdAt: rating.at,
+          updatedAt: rating.at,
+        },
+      },
+      { upsert: true, timestamps: false },
+    );
+    await ReportModel.collection.updateOne({ code }, { $unset: { rating: "" } });
+  }
+  return legacy.length;
 }

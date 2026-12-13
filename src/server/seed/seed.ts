@@ -16,7 +16,9 @@ import { historyEntry, type HistoryItem } from "../domain/history";
 import { findMunicipality, MUNICIPALITIES } from "../domain/municipalities";
 import { CounterModel } from "../models/counter";
 import { FlagModel } from "../models/flag";
+import { RatingModel } from "../models/rating";
 import { ReportModel } from "../models/report";
+import { migrateLegacyRatings } from "../services/rating";
 import { NotificationModel } from "../models/notification";
 import { UserModel, type UserDoc } from "../models/user";
 import { backfillNotifications } from "../services/notifications";
@@ -166,8 +168,9 @@ export async function seedDatabase(options: { demo: boolean; reset: boolean; adm
     const collections = await mongoose.connection.db!.collections();
     await Promise.all(collections.map((c) => c.deleteMany({})));
   }
-  await Promise.all([UserModel, ReportModel, FlagModel, CounterModel, NotificationModel].map((m) => m.syncIndexes()));
+  await Promise.all([UserModel, ReportModel, FlagModel, CounterModel, NotificationModel, RatingModel].map((m) => m.syncIndexes()));
   await removeLegacyPasswords();
+  await migrateLegacyRatings();
   await seedUsers();
   const admin = options.admin ? await inviteAdmin(options.admin) : null;
 

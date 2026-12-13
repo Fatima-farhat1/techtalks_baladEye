@@ -2,10 +2,10 @@ import { ApiError, apiFetch } from "./client";
 
 /**
  * Served by this app (src/app/api/reports/[id]):
- *   GET /reports/:id/ratings                          -> RatingSummary (public; `mine` only for the reporter)
+ *   GET /reports/:id/ratings                          -> RatingSummary (public; `mine` is the caller's own rating)
  *   PUT /reports/:id/rating { stars: 1-5, comment? }  -> RatingSummary
- *       Only the resident who filed the report, only once it is resolved with approved
- *       repair evidence, and only once: a rating is final (409 afterwards).
+ *       Any resident or admin, once the report is resolved with approved repair evidence.
+ *       One rating per account; sending again changes it.
  * Never returns who wrote a rating.
  */
 export interface PublicRating { stars: number; comment?: string; at: string }
@@ -21,8 +21,8 @@ export function submitRating(reportId: string, _userKey: string, input: { stars:
 }
 
 /**
- *   GET /reports/:id/rating -> { eligible, reason? }  (the reporter only; others get 403)
- * null = the signed-in resident did not file this report, so they can't rate it.
+ *   GET /reports/:id/rating -> { eligible, reason? }  (residents and admins; others get 403)
+ * null = this account can't rate.
  */
 export async function getRatingEligibility(reportId: string): Promise<{ eligible: boolean; reason?: string } | null> {
   try {

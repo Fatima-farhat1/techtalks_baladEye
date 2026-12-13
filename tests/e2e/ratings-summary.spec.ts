@@ -34,14 +34,14 @@ test("summary before and after the reporter rates, without saying who rated", as
   expect((await (await other.get(`/api/reports/${code}/ratings`)).json()).mine).toBeNull();
 });
 
-test("PUT keeps the TB-85/86 rules: reporter only, eligible only, once", async () => {
+test("PUT: residents, eligible reports only, and it can be changed", async () => {
   const { code } = await resolved();
-  expect((await other.put(`/api/reports/${code}/rating`, { data: { stars: 5 } })).status()).toBe(403);
+  expect((await other.put(`/api/reports/${code}/rating`, { data: { stars: 5 } })).status()).toBe(200);
   expect((await owner.put(`/api/reports/${code}/rating`, { data: { stars: 9 } })).status()).toBe(400);
   expect((await owner.put(`/api/reports/${code}/rating`, { data: { stars: 2 } })).status()).toBe(200);
   const again = await owner.put(`/api/reports/${code}/rating`, { data: { stars: 5 } });
-  expect(again.status()).toBe(409);
-  expect((await again.json()).message).toBe("You already rated this repair.");
+  expect(again.status()).toBe(200);
+  expect((await again.json()).mine).toMatchObject({ stars: 5 });
 
   const unfinished = await createReport({ status: "in_progress", reporter: { id: me.id, name: me.name } });
   expect((await owner.put(`/api/reports/${unfinished.code}/rating`, { data: { stars: 5 } })).status()).toBe(409);

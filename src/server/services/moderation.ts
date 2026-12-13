@@ -9,6 +9,7 @@ import { historyEntry } from "../domain/history";
 import { findMunicipality } from "../domain/municipalities";
 import { HttpError } from "../http";
 import { FlagModel, type FlagDoc } from "../models/flag";
+import { RatingModel } from "../models/rating";
 import { NotificationModel } from "../models/notification";
 import { ReportModel, type Actor, type ReportDoc, type ReportEvidence } from "../models/report";
 import { toAdminReport, toReportFlag } from "../serializers/admin";
@@ -292,6 +293,7 @@ export async function deleteReport(code: string, _admin: Actor) {
   if (!deleted) throw new HttpError(404, "This report no longer exists.");
   await Promise.all([
     FlagModel.deleteMany({ reportCode: code }),
+    RatingModel.deleteMany({ reportCode: code }),
     NotificationModel.deleteMany({ reportCode: code }),
     ...[deleted.photoFileId, deleted.evidence?.photoFileId]
       .filter((id): id is string => Boolean(id))

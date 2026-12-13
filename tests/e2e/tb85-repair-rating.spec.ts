@@ -1,5 +1,6 @@
 /** TB-85: resident repair rating API. There is no rating screen, so this is API only. */
 import { expect, test, type APIRequestContext } from "@playwright/test";
+import { RatingModel } from "@/server/models/rating";
 import { ReportModel } from "@/server/models/report";
 import { apiAs } from "./helpers/auth";
 import { resetDb } from "./helpers/db";
@@ -22,17 +23,17 @@ const resolved = () =>
   createReport({ status: "resolved", evidence: "approved", reporter: { id: me.id, name: me.name } });
 const rate = (code: string, data: unknown, api = owner) =>
   api.post(`/api/reports/${code}/rating`, { data: data as object });
-const ratingOf = async (code: string) => (await ReportModel.findOne({ code }).orFail().lean()).rating;
+const ratingOf = async (code: string) => (await RatingModel.findOne({ reportCode: code }).lean()) ?? undefined;
 
 test("the reporter rates a repair and reads it back", async ({ request }) => {
   const { code } = await resolved();
   const response = await rate(code, { stars: 5, comment: "  Fixed quickly.  " });
   expect(response.status()).toBe(201);
   expect(await response.json()).toMatchObject({ rating: { stars: 5, comment: "Fixed quickly." } });
-  expect(await ratingOf(code)).toMatchObject({ stars: 5, comment: "Fixed quickly.", by: me.id });
+  expect(await ratingOf(code)).toMatchObject({ stars: 5, comment: "Fixed quickly.", userId: me.id });
 
   const status = await (await owner.get(`/api/reports/${code}/rating`)).json();
-  expect(status).toMatchObject({ eligible: false, rating: { stars: 5 } });
+  expect(status).toMatchObject({ eligible: true, rating: { stars: 5 } });
   // Not part of the public report data (the anonymous summary is GET /ratings, see ratings-summary.spec).
   expect(await (await request.get(`/api/public/reports/${code}`)).text()).not.toContain("Fixed quickly");
 });
@@ -45,19 +46,18 @@ test("the comment is optional", async () => {
   }
 });
 
-test("a rating is final", async () => {
+test("a rating can be updated", async () => {
   const { code } = await resolved();
   expect((await rate(code, { stars: 2 })).status()).toBe(201);
-  const again = await rate(code, { stars: 5 });
-  expect(again.status()).toBe(409);
-  expect((await again.json()).message).toBe("You already rated this repair.");
-  expect((await ratingOf(code))?.stars).toBe(2);
+  expect((await rate(code, { stars: 5 })).status()).toBe(200);
+  expect((await ratingOf(code))?.stars).toBe(5);
 });
 
-test("simultaneous ratings: exactly one is saved", async () => {
+test("one user's simultaneous ratings: one document", async () => {
   const { code } = await resolved();
   const statuses = (await Promise.all([1, 2, 3, 4, 5].map((stars) => rate(code, { stars })))).map((r) => r.status());
-  expect(statuses.sort()).toEqual([201, 409, 409, 409, 409]);
+  expect(statuses.sort()).toEqual([200, 200, 200, 200, 201]);
+  expect(await RatingModel.countDocuments({ reportCode: code })).toBe(1);
 });
 
 test("input is validated", async () => {
@@ -91,14 +91,14 @@ test("ineligible reports are refused", async () => {
   expect(await ratingOf(code)).toBeUndefined();
 });
 
-test("nobody else may rate", async ({ playwright, request }) => {
+test("other residents and admins may rate; guests may not", async ({ playwright, request }) => {
   const { code } = await resolved();
   expect((await rate(code, { stars: 5 }, request)).status()).toBe(401);
-  expect((await rate(code, { stars: 5 }, admin)).status()).toBe(403);
-  const other = await apiAs(playwright, "other@e2e.test");
-  expect((await rate(code, { stars: 5 }, other)).status()).toBe(403);
   expect((await rate("BE-999999", { stars: 5 })).status()).toBe(404);
-  expect(await ratingOf(code)).toBeUndefined();
+  expect(await RatingModel.countDocuments({ reportCode: code })).toBe(0);
+  expect((await rate(code, { stars: 5 }, admin)).status()).toBe(201);
+  const other = await apiAs(playwright, "other@e2e.test");
+  expect((await rate(code, { stars: 5 }, other)).status()).toBe(201);
 });
 
 test("the whole journey: submit, approve, assign, verify, rate", async () => {
