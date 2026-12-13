@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -19,18 +19,18 @@ interface ModalProps {
 }
 
 const widths = { sm: "max-w-md", md: "max-w-xl", lg: "max-w-4xl" };
+const noSubscription = () => () => {};
 
 export function Modal({ open, onClose, title, description, children, footer, size = "md", closeOnOverlay = true }: ModalProps) {
   const { t } = useLanguage();
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
-  const [mounted, setMounted] = useState(false);
+  // False while rendering on the server, true in the browser: the portal needs document.
+  const mounted = useSyncExternalStore(noSubscription, () => true, () => false);
   // Callers pass a new onClose on every render. Read it through a ref so the effect below
   // runs only when the dialog opens or closes; otherwise each keystroke moved focus away.
   const onCloseRef = useRef(onClose);
   useEffect(() => { onCloseRef.current = onClose; });
-
-  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     if (!open) return;

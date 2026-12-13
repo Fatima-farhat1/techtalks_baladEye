@@ -18,7 +18,7 @@ const ids = { resident: '000000000000000000000001', other: '00000000000000000000
   admin: '000000000000000000000003', staff: '000000000000000000000004' };
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const jpeg = readFileSync(absolute('public/images/reports/pothole.jpg'));
-let rows, photos, users, cookie, sequence, saved, removed, createCalls, counterCalls, referenceChecks, failures;
+let rows, photos, users, cookie, sequence, saved, removed, createCalls, counterCalls, failures;
 const errors = [];
 const context = vm.createContext({ Response, Request, URL, URLSearchParams, FormData, File, Blob, Buffer, Date,
   process: { env: { SESSION_SECRET: 'tb65-offline-tests-only' } },
@@ -58,7 +58,6 @@ const model = {
       (field(a, key) > field(b, key) ? 1 : field(a, key) < field(b, key) ? -1 : 0) * direction));
   } }) }),
   async exists(query) {
-    referenceChecks++;
     if (failures.reference) throw failures.reference;
     return rows.some(row => matches(row, query));
   },
@@ -153,7 +152,7 @@ async function created(body = form()) {
   const response = await submit(body); assert.equal(response.status, 201); return response.json();
 }
 beforeEach(() => {
-  rows = []; photos = new Map(); sequence = 0; saved = 0; removed = []; createCalls = 0; counterCalls = 0; referenceChecks = 0; failures = {}; errors.length = 0;
+  rows = []; photos = new Map(); sequence = 0; saved = 0; removed = []; createCalls = 0; counterCalls = 0; failures = {}; errors.length = 0;
   users = new Map(Object.entries(ids).map(([name, id]) => [id, { _id: id,
     fullName: name === 'resident' ? 'Actual Resident' : name, email: `${name}@test.invalid`,
     role: name === 'other' ? 'resident' : name === 'staff' ? 'municipality' : name }]));

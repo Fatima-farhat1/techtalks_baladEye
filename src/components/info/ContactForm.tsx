@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Mail, User } from "lucide-react";
 import { Button, ErrorMessage, Input, Notice, Select, Textarea } from "@/components/ui";
@@ -14,10 +14,10 @@ export function ContactForm() {
   const { t } = useLanguage();
   const [sent, setSent] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-  const { register, handleSubmit, reset, watch, formState: { errors, isSubmitting } } = useForm<ContactValues>({
+  const { register, handleSubmit, reset, control, formState: { errors, isSubmitting } } = useForm<ContactValues>({
     resolver: zodResolver(contactSchema), defaultValues: { name: "", email: "", topic: "", message: "" },
   });
-  const message = watch("message");
+  const message = useWatch({ control, name: "message" });
 
   async function onSubmit(values: ContactValues) {
     setServerError(null); setSent(false);

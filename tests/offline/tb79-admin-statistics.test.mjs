@@ -13,7 +13,6 @@ import { sessionStubs } from './helpers/session-stub.mjs';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const absolute = relative => path.resolve(root, relative);
 const zod = createRequire(path.join(root, 'package.json'))('zod');
-const plain = value => JSON.parse(JSON.stringify(value));
 const errors = [];
 const context = vm.createContext({
   Response, Request, Buffer, Date,

@@ -62,17 +62,19 @@ export function ReportsMap({ reports, selectedId = null, onSelect, compact = fal
     return () => ro.disconnect();
   }, []);
 
-  // Fit the view to the visible reports whenever the set (or the box shape) changes.
-  useEffect(() => {
+  // Fit the view to the visible reports whenever the set (or the box shape) changes, then
+  // centre on a newly selected report. Adjusted while rendering, so no extra effect pass.
+  const fitKey = `${idsKey}|${Math.round(aspect * 10)}`;
+  const [fitted, setFitted] = useState<string | null>(null);
+  if (fitted !== fitKey) {
+    setFitted(fitKey);
     setView(fit(reports, aspect));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [idsKey, Math.round(aspect * 10)]);
-
-  // Centre on the selected report.
-  useEffect(() => {
+  }
+  const [centred, setCentred] = useState<string | null>(null);
+  if (centred !== selectedId) {
+    setCentred(selectedId);
     if (selected) setView((v) => ({ ...v, lat: selected.latitude, lng: selected.longitude }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedId]);
+  }
 
   function onPointerDown(e: ReactPointerEvent) {
     if (compact || e.button !== 0) return;

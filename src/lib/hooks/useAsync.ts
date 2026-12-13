@@ -10,6 +10,7 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[] = []) {
 
   useEffect(() => {
     let cancelled = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- show loading again when the inputs change or on reload()
     setState((s) => ({ ...s, loading: true, error: null }));
     fn()
       .then((data) => !cancelled && setState({ data, error: null, loading: false }))

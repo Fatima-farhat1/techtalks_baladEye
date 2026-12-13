@@ -29,10 +29,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   // Restore the saved language after the first render (keeps server and client HTML identical).
   useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect -- browser storage, see above */
     try {
       if (localStorage.getItem(KEY) === "ar") setLangState("ar");
       setAuto(JSON.parse(localStorage.getItem(AUTO_KEY) ?? "{}") as Record<string, string>);
     } catch { /* storage unavailable */ }
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
   // Sends the strings t() could not translate, a few at a time, once per page visit.
