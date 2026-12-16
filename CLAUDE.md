@@ -15,6 +15,7 @@ MongoDB (Mongoose 9, photos in GridFS), deployed on Vercel. No SQL, no Docker.
 ## Commands
 - `npm run dev` (needs `MONGODB_URI` in `.env.local`)
 - `npm run seed [-- --admin you@gmail.com]` (accounts) / `npm run seed -- --demo [--reset]` (PowerShell: `npm.cmd`, else options are dropped)
+- `npm run reports:add [-- --reporter you@gmail.com]`: starter reports with photos, filed by real resident accounts
 - `npm run test:e2e`, or `npx playwright test tb75`. Own temporary MongoDB, builds into `.next-e2e`,
   port 3417. `E2E_SKIP_BUILD=1` reuses the last build.
 - Type errors: `node --import tsx tests/e2e/start-server.ts --build-only` (a production build that
@@ -35,7 +36,7 @@ MongoDB (Mongoose 9, photos in GridFS), deployed on Vercel. No SQL, no Docker.
 | `src/features/reports/` | Public explore. `data/reports.service.ts` |
 | `src/lib/api/` | Browser calls for resident screens, notifications, ratings, support; municipality uses real APIs by default, with an optional development mock |
 | `src/lib/i18n/` | Arabic: `dictionary.ts` (hand-written, wins), `t()`, `<T>`, `<Trans text="... {x}">`, `<Tx>`, `<Note>`; gaps come from `/api/translate`. New text needs an entry: `npx tsx scripts/check-i18n.ts` (`--unwrapped` finds unwrapped text) |
-| `scripts/` | `seed.ts` (accounts, demo data), `check-i18n.ts` (Arabic dictionary gaps), `run-offline-checks.mjs` |
+| `scripts/` | `seed.ts` (accounts, demo data), `add-reports.ts` (starter reports; photos in `report-photos/`), `check-i18n.ts` (Arabic dictionary gaps), `run-offline-checks.mjs` |
 | `tests/e2e/helpers/` | `resetDb`, `createUser`, `createReport`, `apiAs`, `loginAs`, test files |
 
 Server components and actions call services directly (never `fetch` the app's own API).

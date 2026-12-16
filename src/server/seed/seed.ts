@@ -6,14 +6,8 @@
  * account can ever sign in as them; they only own the demo data. A real admin is added with
  * `--admin you@gmail.com` and signs in with that Google account.
  */
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import mongoose from "mongoose";
-import type { ReportRecord } from "@/features/reports/types";
 import { dbConnect } from "../db";
-import { nextReportCode } from "../domain/codes";
-import { historyEntry, type HistoryItem } from "../domain/history";
-import { findMunicipality, MUNICIPALITIES } from "../domain/municipalities";
 import { CounterModel } from "../models/counter";
 import { FlagModel } from "../models/flag";
 import { RatingModel } from "../models/rating";
@@ -22,9 +16,8 @@ import { migrateLegacyRatings } from "../services/rating";
 import { NotificationModel } from "../models/notification";
 import { UserModel, type UserDoc } from "../models/user";
 import { backfillNotifications } from "../services/notifications";
-import { savePhoto } from "../storage/photos";
-import { DEMO_EVIDENCE, DEMO_FLAGS } from "./admin-data";
-import { DEMO_REPORTS } from "./reports-data";
+import { insertReport, STARTER_REPORTS } from "./add-reports";
+import { DEMO_FLAGS } from "./admin-data";
 
 const ACCOUNTS: Array<Pick<UserDoc, "email" | "fullName" | "username" | "usernameAr" | "role" | "district" | "municipalityId">> = [
   { email: "admin@baladeye.test", fullName: "Admin User", username: "demo_moderator", usernameAr: "حساب_تجريبي", role: "admin", district: "Beirut" },
@@ -66,86 +59,19 @@ export async function removeLegacyPasswords() {
   for (const name of ["passwordresets", "loginattempts"]) if (names.has(name)) await db.dropCollection(name);
 }
 
-function demoHistory(r: ReportRecord, municipalityName: string): HistoryItem[] {
-  const day = r.submittedAt.slice(0, 10);
-  const at = (time: string) => new Date(`${day}T${time}:00+02:00`);
-  const history = [
-    historyEntry("submitted", "pending", { at: at("09:00"), by: { id: r.reporter.id, name: r.reporter.name } }),
-  ];
-  if (r.status === "pending" || r.status === "under_review") return history;
-  if (r.status === "rejected") {
-    return [...history, historyEntry("rejected", "rejected", { at: at("11:30"), note: "Duplicate report", by: SYSTEM })];
-  }
-  history.push(historyEntry("approved", "approved", { at: at("13:02"), note: "Published on the public map", by: SYSTEM }));
-  if (r.status === "approved") return history;
-  history.push(historyEntry("assigned", "in_progress", { at: at("15:40"), note: `Assigned to ${municipalityName}`, by: SYSTEM }));
-  if (r.status === "resolved") {
-    history.push(historyEntry("resolved", "resolved", { at: at("17:15"), note: "Completion evidence approved", by: SYSTEM }));
-  }
-  return history;
-}
-
-async function uploadImage(publicPath: string) {
-  const data = await readFile(path.join(process.cwd(), "public", publicPath));
-  return savePhoto(data, "image/jpeg");
-}
-
 async function seedDemo() {
   const resident = await UserModel.findOne({ email: "resident@baladeye.test" }).orFail();
   const codes = new Map<string, string>();
-  const oldestFirst = [...DEMO_REPORTS].sort((a, b) => a.submittedAt.localeCompare(b.submittedAt));
 
-  for (const r of oldestFirst) {
-    const municipality =
-      MUNICIPALITIES.find((m) => m.cities.includes(r.city)) ?? findMunicipality("m-mopwt")!;
-    const assigned = r.status === "in_progress" || r.status === "resolved";
-    const evidence = DEMO_EVIDENCE.find((e) => e.reportId === r.id);
+  for (const r of STARTER_REPORTS) {
     const mine = RESIDENT_REPORTS.includes(r.id);
-    const code = await nextReportCode();
-    codes.set(r.id, code);
-
-    const report = await ReportModel.create({
-      code,
-      reporter: mine
+    const report = await insertReport(
+      r,
+      mine
         ? { id: resident.id, name: resident.fullName }
         : { id: r.reporter.id, name: r.reporter.name, phone: r.reporter.phone },
-      category: r.category,
-      title: r.title,
-      description: r.description,
-      address: `${r.locationName}`,
-      city: r.city,
-      latitude: r.latitude,
-      longitude: r.longitude,
-      photoFileId: r.imageUrl ? await uploadImage(r.imageUrl) : undefined,
-      status: r.status,
-      submittedAt: new Date(r.submittedAt),
-      history: demoHistory(r, municipality.name),
-      assignment: assigned
-        ? { municipalityId: municipality.id, at: new Date(r.submittedAt), by: SYSTEM }
-        : undefined,
-      rejection:
-        r.status === "rejected"
-          ? {
-              reason: "Duplicate report",
-              message: "This issue was already reported. Please follow the original report for updates.",
-              at: new Date(r.submittedAt),
-              by: SYSTEM,
-            }
-          : undefined,
-      evidence: evidence
-        ? {
-            status: evidence.status,
-            photoFileId: await uploadImage(r.imageUrl ?? "/images/reports/streetlight.jpg"),
-            comment: evidence.comment,
-            submittedAt: new Date(evidence.submittedAt),
-            submittedBy: { id: municipality.id, name: evidence.submittedBy },
-            distanceFromPinM: evidence.distanceFromPinM,
-            decision: evidence.decision
-              ? { ...evidence.decision, at: new Date(evidence.decision.at), by: SYSTEM }
-              : undefined,
-          }
-        : undefined,
-    });
+    );
+    codes.set(r.id, report.code);
     // The demo resident's bell starts with the updates on their reports.
     if (mine) await backfillNotifications(report.toObject());
   }

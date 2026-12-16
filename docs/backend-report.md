@@ -42,6 +42,7 @@ on Windows. **Not yet deployed to Vercel or tested against MongoDB Atlas.**
 npm install
 cp .env.example .env.local     # MONGODB_URI, GOOGLE_CLIENT_ID/SECRET, AUTH_SECRET; DEEPL_API_KEY for Arabic
 npm run seed -- --demo --admin you@gmail.com   # demo data + make your Google account an admin
+npm run reports:add                            # starter reports with photos, filed by your resident accounts
 npm run dev
 ```
 On Windows PowerShell use `npm.cmd run seed -- --demo`: plain `npm` silently drops the options.
@@ -342,6 +343,27 @@ Municipality report text uses the cached translation service when Arabic is sele
 - Photos stored before 5 December 2026 keep their original size and metadata.
 - A free Atlas cluster (512 MB) holds roughly 120 photos of the maximum size.
 - A public photo may stay in a browser cache for up to 60 seconds after unpublishing.
+
+## Starter reports with photos (16 December 2026)
+Branch `report-photos`. Backend only; no frontend change.
+- **Why:** the old reports shared three photos (pothole, streetlight, garbage), and the road, water and
+  "other" reports had none. The team deleted them and wanted real reports, not demo data.
+- **New command:** `npm run reports:add` (`server/seed/add-reports.ts`, `scripts/add-reports.ts`) adds the
+  45 starter reports in `server/seed/reports-data.ts` to the database in `MONGODB_URI`. They are filed in
+  turn by the resident accounts already in the database (never the `@baladeye.test` demo accounts), or by the
+  accounts named with `--reporter you@gmail.com` (repeatable). Each reporter gets the usual notifications. No
+  demo accounts or flags are created. A report whose title already exists is skipped, so it is safe to run again.
+- **Photos:** every report, and each of the 6 pieces of repair evidence, has its own freely licensed
+  Wikimedia Commons photo matching its category; evidence shows the repaired state. List with authors and
+  licenses: `server/seed/report-photos.ts`; credits: `scripts/report-photos/CREDITS.md`. The first run
+  downloads them (1280 px) into `scripts/report-photos/<key>.jpg`; commit that folder and later runs work
+  offline. With no copy and no connection (or `SEED_OFFLINE=1`) the old generic photos stand in.
+- **Two new reports:** `r-1009` open manhole (Hamra) and `r-1106` knocked-over speed sign (Hazmieh).
+- **Demo seed:** `npm run seed -- --demo` builds its reports with the same code and photos.
+- **Tests:** `report-photos.spec.ts` (in `playwright.logic.config.ts`, passed): every report and evidence has
+  a photo and none is used twice. `add-reports.spec.ts`: real reporters only, every category, nothing added on
+  a second run, unknown `--reporter` refused. `add-reports` and `seed` specs were not run here: the sandbox
+  cannot download MongoDB.
 
 ## Report limitations fixed (13 December 2026)
 Branch `fix/report-limitations`.

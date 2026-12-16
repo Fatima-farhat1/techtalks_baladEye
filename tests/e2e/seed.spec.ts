@@ -14,7 +14,8 @@ import { E2E } from "./env";
 
 const seed = (...args: string[]) =>
   execFileSync(process.execPath, ["--import", "tsx", "scripts/seed.ts", ...args], {
-    env: { ...process.env, MONGODB_URI: E2E.mongoUri },
+    // Offline: tests never call Wikimedia; the demo photos fall back to the generic ones.
+    env: { ...process.env, MONGODB_URI: E2E.mongoUri, SEED_OFFLINE: "1" },
     stdio: "pipe",
   }).toString();
 

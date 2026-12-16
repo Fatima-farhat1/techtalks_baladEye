@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "seed": "tsx scripts/seed.ts",
+    "reports:add": "tsx scripts/add-reports.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
