@@ -9,3 +9,12 @@ next-env.d.ts
 test-results/
 playwright-report/
 .next-e2e/
+
+# Demo recording output: regenerate with npm run demo:record && npm run demo:build
+demo-artifacts/.auth/
+demo-artifacts/raw/
+demo-artifacts/tmp/
+demo-artifacts/logs/
+demo-artifacts/videos/
+demo-artifacts/traces/
+demo-artifacts/screenshots/

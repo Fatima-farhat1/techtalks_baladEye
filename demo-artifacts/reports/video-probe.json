@@ -1,0 +1,81 @@
+{
+  "code": "BE-1001",
+  "probes": [
+    {
+      "file": "demo-artifacts\\videos\\01-resident-submission.mp4",
+      "duration": 34.53,
+      "size": 3327155,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "codec": "h264",
+      "profile": "High",
+      "pixFmt": "yuv420p",
+      "streams": 1
+    },
+    {
+      "file": "demo-artifacts\\videos\\02-admin-approval.mp4",
+      "duration": 21.8,
+      "size": 2782530,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "codec": "h264",
+      "profile": "High",
+      "pixFmt": "yuv420p",
+      "streams": 1
+    },
+    {
+      "file": "demo-artifacts\\videos\\03-municipality-resolution.mp4",
+      "duration": 35.87,
+      "size": 4853534,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "codec": "h264",
+      "profile": "High",
+      "pixFmt": "yuv420p",
+      "streams": 1
+    },
+    {
+      "file": "demo-artifacts\\videos\\04-resident-followup.mp4",
+      "duration": 12.67,
+      "size": 1982019,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "codec": "h264",
+      "profile": "High",
+      "pixFmt": "yuv420p",
+      "streams": 1
+    },
+    {
+      "file": "demo-artifacts\\videos\\baladeye-full-demo.mp4",
+      "duration": 104.87,
+      "size": 12942651,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "codec": "h264",
+      "profile": "High",
+      "pixFmt": "yuv420p",
+      "streams": 1
+    }
+  ],
+  "timeline": {
+    "resident: form complete, about to submit": 28,
+    "resident: submitted, status Pending": 29.5,
+    "resident: My Reports shows Pending": 33.4,
+    "admin: reviewing the pending report": 41.3,
+    "admin: approval confirmation dialog": 44.6,
+    "admin: report approved (toast)": 46.1,
+    "admin: assigned to municipality": 54.7,
+    "municipality: opens the assigned report": 62.2,
+    "municipality: progress update recorded": 68.3,
+    "municipality: repair evidence submitted": 78,
+    "admin: reviewing repair evidence": 85.5,
+    "admin: evidence approved, report Resolved": 90.5,
+    "resident: sees Resolved in My Reports": 97.6,
+    "resident: report detail shows Resolved": 101.9
+  }
+}

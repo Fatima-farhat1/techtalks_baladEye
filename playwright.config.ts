@@ -19,7 +19,7 @@ export default defineConfig({
     command: "node --import tsx tests/e2e/start-server.ts",
     url: `${E2E.baseURL}/login`,
     timeout: 600_000,
-    reuseExistingServer: false,
+    reuseExistingServer: process.env.E2E_REUSE_SERVER === "1",
     stdout: "pipe",
     stderr: "pipe",
   },

@@ -32,3 +32,17 @@ export function reportForm(overrides: Record<string, string | ReturnType<typeof 
     string | ReturnType<typeof photoFile>
   >;
 }
+
+/**
+ * A synthetic "freshly patched asphalt" photo for the demo repair evidence (no real photo of a
+ * repaired Lebanese road is bundled). Generated, so nothing needs a licence.
+ */
+export async function syntheticRepairPhoto(): Promise<Buffer> {
+  const { default: sharp } = await import("sharp");
+  return sharp({
+    create: { width: 1280, height: 960, channels: 3, background: "#4b4e54", noise: { type: "gaussian", mean: 90, sigma: 14 } },
+  })
+    .blur(0.8)
+    .jpeg({ quality: 82 })
+    .toBuffer();
+}
