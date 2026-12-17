@@ -23,6 +23,6 @@ export function HeroMap({ reports }: { reports: PublicReport[] }) {
     {(!GEOAPIFY_KEY || failed) && <p className="absolute inset-0 grid place-items-center bg-paper p-6 text-center text-sm font-semibold">{t("The map isn't available right now")}</p>}
     <MapLegend />
     <Link href="/explore" aria-label={t("Open the full map of reports")} className="absolute inset-x-0 bottom-6 top-0 z-10" />
-    <span className="pointer-events-none absolute bottom-8 end-3 z-20 rounded-lg bg-white px-3 py-1.5 text-small font-semibold shadow">{t("Open full map")}</span>
+    <span className="pointer-events-none absolute end-3 top-3 z-20 sm:bottom-8 sm:top-auto rounded-lg bg-white px-3 py-1.5 text-small font-semibold shadow">{t("Open full map")}</span>
   </div>;
 }

@@ -82,7 +82,7 @@ export default async function PublicReportPage({ params }: { params: Params }) {
         </span>
       </p>
 
-      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+      <div className="mt-5 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <div className="grid gap-5">
           <div className={`${card} p-3`}>
             <div className="relative aspect-[16/10] overflow-hidden rounded-[8px] bg-[color:var(--sage)]">

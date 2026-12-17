@@ -6,7 +6,7 @@ export default function Loading() {
     <div role="status" aria-label="Loading" className="mx-auto w-full max-w-[1100px] px-4 py-10 sm:px-6">
       <div className={`${bar} h-8 w-64`} />
       <div className={`${bar} mt-4 h-4 w-full max-w-xl`} />
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }).map((_, i) => <div key={i} className={`${bar} h-40`} />)}
       </div>
     </div>

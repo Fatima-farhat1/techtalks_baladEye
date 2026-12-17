@@ -189,7 +189,7 @@ export function SiteFooter() {
   return (
     <footer className="bg-[color:var(--ink)] pb-7 pt-12 text-white">
       <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6">
-        <div className="grid gap-9 min-[600px]:grid-cols-2 min-[1020px]:grid-cols-[1.6fr_1fr_1fr_1fr]">
+        <div className="grid grid-cols-1 gap-9 min-[600px]:grid-cols-2 min-[1020px]:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div>
             <Logo onDark />
             <p className="mt-4 max-w-[26em] text-[14.5px] leading-relaxed text-white/75">

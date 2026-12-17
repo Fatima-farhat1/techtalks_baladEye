@@ -16,7 +16,7 @@ export default async function AdminLoginPage({ searchParams }: { searchParams: P
   if (await getAdminSession()) redirect("/admin");
   const error = signInError((await searchParams).error);
   return (
-    <div className="grid min-h-screen bg-[color:var(--surface)] lg:grid-cols-2">
+    <div className="grid grid-cols-1 min-h-screen bg-[color:var(--surface)] lg:grid-cols-2">
       <aside className="relative hidden flex-col justify-between overflow-hidden bg-[color:var(--ink)] p-12 text-white lg:flex">
         <div
           aria-hidden="true"

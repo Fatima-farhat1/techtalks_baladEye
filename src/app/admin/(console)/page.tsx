@@ -100,7 +100,7 @@ export default async function AdminOverviewPage() {
         )}
       </section>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section className={card}>
           <div className="flex items-center justify-between px-5 py-4">
             <h3 className="flex items-center gap-2 text-[17px] font-bold">

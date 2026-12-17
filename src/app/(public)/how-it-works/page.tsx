@@ -46,7 +46,7 @@ export default function HowItWorksLayout() {
       <SiteHeader />
       <main className="flex-1" />
        <InfoPage title="How BaladEye works" intro="Four steps from “someone should fix this” to fixed.">
-      <ol className="mt-8 grid gap-4 sm:grid-cols-2">
+      <ol className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
         {STEPS.map(({ icon: Icon, title, text }, i) => (
           <li key={title} className="rounded-xl border border-line bg-white p-5">
             <span className="flex size-10 items-center justify-center rounded-lg bg-ink text-white"><Icon className="size-5" aria-hidden /></span>

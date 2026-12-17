@@ -537,3 +537,8 @@ name, with only one language mandatory).
 - Frontend (speed, no design change): `loading.tsx` skeletons for the public, resident and municipality route groups, so a click answers at once; `fetchCurrentUser` shares one request per page (signed-in answers reused 5 s); report cards use `content-visibility: auto` to make scrolling cheaper.
 - Footer routes (About, Contact, Privacy Policy, FAQ, Community guidelines, Report misuse) checked: all open with content; spec `public-pages-footer-cache.spec.ts`.
 - TB-122 follow-up (frontend, requested design fix): in every stat-card row (resident dashboard, admin home, municipality assigned reports) the label has a two-line minimum height and the number is pinned to the bottom of the card, so numbers align even when a label such as "Waiting Confirmation" wraps. The dark "My Reports" card got a matching border so its content lines up with the others.
+
+## Mobile layout fix (17 December 2026)
+- Frontend change (bug fix requested by the owner: "the responsive isn't working"): grids that only set columns from a breakpoint up (`grid lg:grid-cols-[…]`, `sm:grid-cols-2`, …) now also have `grid-cols-1`. Without it the single mobile column grew to the widest content, so Explore was ~372 px wide and scrolled sideways on 320–360 px phones. Same one class in every grid of that kind (explore, report details and form, dashboard, admin, auth, info pages, footers, loading skeletons); no design change on wider screens.
+- Frontend change (same request): on the home map, "Open full map" sits top-right below 640 px so it no longer covers the status legend.
+- No backend change. Spec: `tests/e2e/mobile-layout.spec.ts`.

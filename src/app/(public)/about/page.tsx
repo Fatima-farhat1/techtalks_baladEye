@@ -41,7 +41,7 @@ export default function AboutPage() {
       </InfoSection>
 
       <InfoSection title="What you can report">
-        <ul className="!list-none !ml-0 grid gap-3 sm:grid-cols-2">
+        <ul className="!list-none !ml-0 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {CATEGORY_OPTIONS.map((c) => (
             <li key={c.id} className="!ml-0 flex items-center gap-3 rounded-xl border border-line bg-white p-3">
               <CategoryIcon category={c.id} />

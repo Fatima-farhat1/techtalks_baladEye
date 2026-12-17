@@ -48,7 +48,7 @@ export function ReportDetails({ report, backHref, backLabel, sample = false, sho
         <ErrorMessage className="mt-5" title="This report was rejected" message={report.rejection ? <>{t(report.rejection.reason)}{report.rejection.message && <>. <TranslatedText reportId={report.id} field="rejection">{report.rejection.message}</TranslatedText></>}</> : report.rejectionReason} />
       )}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
           <Card padding="none" className="overflow-hidden">
             <ReportThumb report={report} className="h-64 w-full rounded-none sm:h-80" />
@@ -57,7 +57,7 @@ export function ReportDetails({ report, backHref, backLabel, sample = false, sho
                 <h2 className="text-small text-muted"><T>{"Description"}</T></h2>
                 <p className="mt-1 text-body"><TranslatedText reportId={report.id} field="description" sample={sample}>{report.description}</TranslatedText></p>
               </div>
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
                   <h2 className="text-small text-muted"><T>{"Location"}</T></h2>
                   <p className="mt-1 flex items-start gap-1.5 text-sm font-semibold"><MapPin className="mt-0.5 size-4 shrink-0 text-cone" aria-hidden /> <TranslatedText reportId={report.id} field="address" sample={sample}>{report.address}</TranslatedText></p>
@@ -74,7 +74,7 @@ export function ReportDetails({ report, backHref, backLabel, sample = false, sho
           {showRepairComparison && report.status !== "resolved" && report.repairEvidence && report.repairEvidence.status !== "rejected" && (
             <Card>
               <CardTitle className="mb-4"><T>{"Repair evidence"}</T></CardTitle>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <figure className="m-0">
                   <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-line">
                     {/* eslint-disable-next-line @next/next/no-img-element -- the image optimizer sends no cookie and would cache private photos (see ReportImage.tsx) */}

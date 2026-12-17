@@ -153,7 +153,7 @@ function ExploreReportsView({
       />
 
       {view === "map" ? (
-        <div className="grid bg-[color:var(--surface)] lg:h-[max(560px,calc(100vh-148px))] lg:grid-cols-[400px_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 bg-[color:var(--surface)] lg:h-[max(560px,calc(100vh-148px))] lg:grid-cols-[400px_minmax(0,1fr)]">
           <div
             ref={mapWrapRef}
             className="be-map relative order-1 h-[440px] scroll-mt-20 overflow-hidden bg-[color:var(--map-land)] lg:order-2 lg:h-auto"
@@ -255,7 +255,7 @@ function ExploreReportsView({
               </div>
             </div>
           ) : (
-            <ul className="grid gap-5 min-[600px]:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-5 min-[600px]:grid-cols-2 lg:grid-cols-3">
               {pageItems.map((r) => (
                 <ReportCard key={r.id} report={r} />
               ))}

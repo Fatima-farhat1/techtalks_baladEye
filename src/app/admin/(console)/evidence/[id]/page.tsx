@@ -62,7 +62,7 @@ export default async function EvidenceDetailPage({ params }: PageProps<"/admin/e
 
       <section className={`${card} mt-5 p-5`}>
         <h3 className="text-[17px] font-bold"><T>{"Evidence comparison"}</T></h3>
-        <div className="mt-4 grid gap-4 min-[700px]:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 min-[700px]:grid-cols-2">
           <figure className="m-0">
             <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--r-sm)] bg-[color:var(--sage)]">
               <ReportImage report={r} sizes="(min-width:700px) 50vw, 100vw" />
@@ -84,7 +84,7 @@ export default async function EvidenceDetailPage({ params }: PageProps<"/admin/e
           </figure>
         </div>
 
-        <div className="mt-5 grid gap-5 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
+        <div className="mt-5 grid grid-cols-1 gap-5 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
           <div>
             <h4 className="text-[14px] font-bold"><T>{"Municipality repair comment"}</T></h4>
             <p className="mt-2 rounded-[var(--r-sm)] bg-[color:var(--bg)] px-4 py-3 text-[14.5px] leading-relaxed text-[color:var(--neutral-ink)]">“{ev.comment}”</p>
@@ -101,7 +101,7 @@ export default async function EvidenceDetailPage({ params }: PageProps<"/admin/e
         </div>
       </section>
 
-      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="mt-5 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <section className={`${card} p-5`}>
           <h3 className="text-[17px] font-bold">{ev.status === "pending" ? <T>{"Decision"}</T> : <T>{"Verification result"}</T>}</h3>
           {ev.status === "pending" ? (

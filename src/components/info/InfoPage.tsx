@@ -34,7 +34,7 @@ export function InfoPage({ title, intro, updated, children }: { title: string; i
   return (
     <div className="container-page py-10 lg:py-14">
       <BackButton fallback="/" className="-ml-2 mb-4" />
-      <div className="grid gap-8 lg:grid-cols-[220px_1fr] lg:gap-12">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[220px_1fr] lg:gap-12">
         <nav aria-label={t("About BaladEye")} className="lg:sticky lg:top-28 lg:self-start">
           <ul className="flex flex-wrap gap-2 lg:flex-col lg:gap-1">
             {PAGES.map((p) => (

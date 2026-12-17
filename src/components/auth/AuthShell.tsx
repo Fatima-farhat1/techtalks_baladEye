@@ -65,7 +65,7 @@ function BrandPanel() {
 export function AuthShell({ children }: { children: ReactNode }) {
   const { t } = useLanguage();
   return (
-    <div className="grid min-h-screen bg-white lg:grid-cols-[42fr_58fr]">
+    <div className="grid grid-cols-1 min-h-screen bg-white lg:grid-cols-[42fr_58fr]">
       <BrandPanel />
       <div className="flex flex-col">
         {/* Mobile header */}

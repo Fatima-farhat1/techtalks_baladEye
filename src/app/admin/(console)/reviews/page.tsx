@@ -58,7 +58,7 @@ function ReviewCard({ report: r, meId }: { report: AdminReport; meId?: string })
   const title = reportTitle(r);
   return (
     <li className={`${card} overflow-hidden`}>
-      <article className="grid gap-0 min-[760px]:grid-cols-[260px_minmax(0,1fr)]">
+      <article className="grid grid-cols-1 gap-0 min-[760px]:grid-cols-[260px_minmax(0,1fr)]">
         <Link
           href={`/admin/reviews/${r.id}`}
           aria-label={`Open details: ${title}`}

@@ -65,7 +65,7 @@ export function AssignedReports({ reports, loading, error, onRetry }: Props) {
             </EmptyState>
           </Card>
         ) : (
-          <ul className="grid gap-4 md:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {shown.map((r) => (
               <li key={r.id}>
                 <Card padding="none" className="flex h-full flex-col overflow-hidden">

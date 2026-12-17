@@ -11,7 +11,7 @@ export function Footer() {
   return (
     <footer className="bg-ink text-white">
       <div className="container-page py-12">
-        <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <Logo onDark />
             <p className="mt-5 max-w-xs text-sm font-normal leading-relaxed text-white/70">

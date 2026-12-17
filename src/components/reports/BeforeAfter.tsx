@@ -19,7 +19,7 @@ export function BeforeAfter({ reportId }: { reportId: string }) {
     { key: "after" as const, src: `/api/reports/${reportId}/evidence-photo`, alt: t("After the repair"), label: "AFTER", badge: "bg-emerald-600" },
   ];
   return (
-    <div className="mt-4 grid gap-3 sm:grid-cols-2" data-testid="before-after">
+    <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" data-testid="before-after">
       {photos.filter((p) => !missing[p.key]).map((p) => (
         <figure key={p.key} className="relative m-0 aspect-[4/3] overflow-hidden rounded-lg bg-line">
           {/* eslint-disable-next-line @next/next/no-img-element */}

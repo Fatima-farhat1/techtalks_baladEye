@@ -78,7 +78,7 @@ export function ExploreView() {
           <Button variant="secondary" onClick={clear}><T>{"Clear Filters"}</T></Button>
         </EmptyState>
       ) : view === "map" ? (
-        <div className="grid lg:grid-cols-[380px_1fr]">
+        <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr]">
           <aside className="hidden h-[72vh] min-h-[480px] overflow-y-auto border-r border-line bg-white lg:block">
             <div className="p-4">
               <p className="font-bold">{filtered.length} {filtered.length === 1 ? "report" : "reports"}</p>
@@ -105,7 +105,7 @@ export function ExploreView() {
       ) : (
         <div className="container-page py-8">
           <p className="mb-4 font-bold">{filtered.length} {filtered.length === 1 ? t("report matches") : t("reports match")}</p>
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.slice(0, visible).map((r) => (
               <li key={r.id}>
                 <Card padding="none" className="flex h-full flex-col overflow-hidden">

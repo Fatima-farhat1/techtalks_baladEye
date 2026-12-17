@@ -11,7 +11,7 @@ export default function Loading() {
           <div className={`${bar} hidden h-11 w-[190px] md:block`} />
         </div>
       </div>
-      <div className="grid bg-[color:var(--surface)] lg:h-[560px] lg:grid-cols-[400px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 bg-[color:var(--surface)] lg:h-[560px] lg:grid-cols-[400px_minmax(0,1fr)]">
         <div className="hidden content-start gap-3 p-4 lg:grid">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className={`${bar} h-[78px]`} />

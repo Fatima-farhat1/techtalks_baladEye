@@ -11,7 +11,7 @@ import { FreshnessNote } from "./FreshnessNote";
 export function HomeHero({ reports }: { reports: PublicReport[] }) {
   const { t } = useLanguage();
   return (
-    <section className="container-page grid items-center gap-10 py-12 lg:grid-cols-[1.05fr_1fr] lg:py-20">
+    <section className="container-page grid grid-cols-1 items-center gap-10 py-12 lg:grid-cols-[1.05fr_1fr] lg:py-20">
       <div>
         <p className="inline-flex items-center gap-1.5 rounded-full border border-cone/30 bg-cone/10 px-3 py-1 text-small text-cone">
           <MapPin className="size-3.5" aria-hidden /> {t("Covering districts across Lebanon")}

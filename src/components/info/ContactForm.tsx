@@ -29,7 +29,7 @@ export function ContactForm() {
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5 rounded-xl border border-line bg-white p-6">
       {sent && <Notice title={t("Message sent")} message="Thank you for getting in touch." />}
       {serverError && <ErrorMessage title={t("We couldn't send your message.")} message={serverError} />}
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Input label={t("Your name")} icon={User} autoComplete="name" error={errors.name?.message} {...register("name")} />
         <Input label={t("Email")} type="email" icon={Mail} autoComplete="email" placeholder={t("you@example.com")} error={errors.email?.message} {...register("email")} />
       </div>

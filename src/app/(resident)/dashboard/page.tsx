@@ -79,7 +79,7 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
         <MyReportsPanel reports={reports} loading={loading} error={error} onRetry={reload} />
         <Card className="h-fit">
           <h2 className="text-h3"><T>{"Recent activity"}</T></h2>
