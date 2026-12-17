@@ -76,7 +76,7 @@ export function ReportForm() {
       </nav>
       <h1 className="mt-3 text-h1"><T>{"Report an infrastructure issue"}</T></h1>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <form onSubmit={(event) => handleSubmit(onSubmit, () => requestAnimationFrame(() => summaryRef.current?.focus()))(event)} noValidate className="space-y-6">
           <div ref={summaryRef} tabIndex={-1} className="outline-none" aria-live="polite">
           {isSubmitted && errorKeys.length > 0 && (

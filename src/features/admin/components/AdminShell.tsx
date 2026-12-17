@@ -225,11 +225,11 @@ export function AdminShell({
               <Icon name="menu" size={20} />
             </button>
             {pathname !== "/admin" && <BackButton fallback="/admin" />}
-            <div className="leading-tight">
-              <p className="text-[12px] text-[color:var(--muted)]"><T>{"Admin console"}</T></p>
-              <h1 className="text-[18px] font-bold">{t(title)}</h1>
+            <div className="min-w-0 leading-tight">
+              <p className="truncate text-[12px] text-[color:var(--muted)]"><T>{"Admin console"}</T></p>
+              <h1 className="truncate text-[18px] font-bold">{t(title)}</h1>
             </div>
-            <div className="ms-auto">
+            <div className="ms-auto shrink-0">
               <NotificationsMenu role="admin" />
             </div>
           </header>

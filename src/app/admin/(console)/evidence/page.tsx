@@ -3,7 +3,7 @@ import { CATEGORY_META } from "@/features/reports/constants";
 import { CategoryIcon } from "@/features/reports/components/Icon";
 import { ReportImage } from "@/features/reports/components/ReportImage";
 import { reportTitle } from "@/features/reports/lib/format";
-import { btn } from "@/features/admin/components/ActionButtons";
+import { btn } from "@/features/admin/components/buttons";
 import { EvidencePill } from "@/features/admin/components/EvidencePill";
 import { EmptyState, PageHeading, Tabs, card } from "@/features/admin/components/ui";
 import { listEvidenceRequests } from "@/features/admin/data/admin.service";

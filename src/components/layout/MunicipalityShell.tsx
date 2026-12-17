@@ -81,11 +81,11 @@ export function MunicipalityShell({ user, onLogout, children }: { user: { name: 
             <Icon name="menu" size={20} />
           </button>
           {pathname !== "/municipality" && <BackButton fallback="/municipality" />}
-          <div className="leading-tight">
-            <p className="text-[12px] text-[color:var(--muted)]">{t("Municipality")}</p>
-            <p className="text-[18px] font-bold">{t(title)}</p>
+          <div className="min-w-0 leading-tight">
+            <p className="truncate text-[12px] text-[color:var(--muted)]">{t("Municipality")}</p>
+            <p className="truncate text-[18px] font-bold">{t(title)}</p>
           </div>
-          <div className="ms-auto flex items-center gap-3"><LanguageSwitch /><NotificationsMenu role="municipality" /></div>
+          <div className="ms-auto flex shrink-0 items-center gap-3"><LanguageSwitch /><NotificationsMenu role="municipality" /></div>
         </header>
         <main>{children}</main>
       </div>

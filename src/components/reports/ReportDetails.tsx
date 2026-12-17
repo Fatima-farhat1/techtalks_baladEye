@@ -48,7 +48,7 @@ export function ReportDetails({ report, backHref, backLabel, sample = false, sho
         <ErrorMessage className="mt-5" title="This report was rejected" message={report.rejection ? <>{t(report.rejection.reason)}{report.rejection.message && <>. <TranslatedText reportId={report.id} field="rejection">{report.rejection.message}</TranslatedText></>}</> : report.rejectionReason} />
       )}
 
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
           <Card padding="none" className="overflow-hidden">
             <ReportThumb report={report} className="h-64 w-full rounded-none sm:h-80" />

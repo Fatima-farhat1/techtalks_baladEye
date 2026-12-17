@@ -48,7 +48,7 @@ export default async function AdminLoginPage({ searchParams }: { searchParams: P
         <div className="m-auto w-full max-w-[420px] py-10">
           <h1 className="text-[30px] font-bold tracking-[-.01em]"><T>{"Admin login"}</T></h1>
           <p className="mt-1.5 text-[15.5px] text-[color:var(--muted)]"><T>{"Sign in to the BaladEye moderation console."}</T></p>
-          <div className="mt-7 grid gap-5">
+          <div className="mt-7 grid grid-cols-1 gap-5">
             {error && <ErrorMessage title={error.title} message={error.message} />}
             <PasswordSignInForm next="/admin" />
             <div className="flex items-center gap-3 text-[13px] font-semibold text-[color:var(--muted)]" aria-hidden>

@@ -21,9 +21,9 @@ export function AccountMenu({ user, onLogout }: { user: { name: string; subtitle
 
   return (
     <div ref={ref} className="relative">
-      <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex items-center gap-3 rounded-lg">
+      <button type="button" aria-haspopup="menu" aria-expanded={open} aria-label={user.name} onClick={() => setOpen((v) => !v)} className="flex items-center gap-3 rounded-lg">
         <span className="flex size-10 items-center justify-center rounded-full bg-[#3A6A8F] text-sm font-bold text-white">{getInitials(user.name)}</span>
-        <span className="text-left leading-tight">
+        <span className="hidden text-left leading-tight xl:block">
           <span className="block text-sm font-semibold">{user.name}</span>
           {user.subtitle && <span className="block text-small font-normal text-muted">{user.subtitle}</span>}
         </span>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CATEGORY_META } from "@/features/reports/constants";
 import { CategoryIcon, Icon } from "@/features/reports/components/Icon";
 import { reportTitle } from "@/features/reports/lib/format";
-import { btn } from "@/features/admin/components/ActionButtons";
+import { btn } from "@/features/admin/components/buttons";
 import { AdminStatusPill } from "@/features/admin/components/AdminStatusPill";
 import { FlagActions } from "@/features/admin/components/FlagActions";
 import { ReportThumb } from "@/features/admin/components/ReportThumb";

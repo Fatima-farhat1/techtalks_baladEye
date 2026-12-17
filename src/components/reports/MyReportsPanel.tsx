@@ -43,9 +43,9 @@ export function MyReportsPanel({ reports, loading, error, onRetry }: Props) {
     <Card padding="none">
       <div className="flex flex-wrap items-center justify-between gap-3 p-5 pb-0 sm:p-6 sm:pb-0">
         <h2 className="text-h2"><T>{"My Reports"}</T></h2>
-        <div className="flex flex-1 items-center gap-3 sm:max-w-md">
-          <Input icon={Search} placeholder={t("Search my reports")} aria-label={t("Search my reports")} className="flex-1" value={query} onChange={(e) => { setQuery(e.target.value); setVisible(PAGE_SIZE); }} />
-          <select aria-label={t("Sort reports")} value={sort} onChange={(e) => setSort(e.target.value as "newest" | "oldest")} className="h-12 rounded-lg border border-line bg-white px-3 text-sm font-semibold">
+        <div className="flex w-full min-w-0 items-center gap-3 sm:w-auto sm:max-w-md sm:flex-1">
+          <Input icon={Search} placeholder={t("Search my reports")} aria-label={t("Search my reports")} className="min-w-0 flex-1" value={query} onChange={(e) => { setQuery(e.target.value); setVisible(PAGE_SIZE); }} />
+          <select aria-label={t("Sort reports")} value={sort} onChange={(e) => setSort(e.target.value as "newest" | "oldest")} className="h-12 shrink-0 rounded-lg border border-line bg-white px-3 text-sm font-semibold">
             <option value="newest"><T>{"Newest first"}</T></option>
             <option value="oldest"><T>{"Oldest first"}</T></option>
           </select>
@@ -86,9 +86,9 @@ export function MyReportsPanel({ reports, loading, error, onRetry }: Props) {
                 <div className="flex flex-1 gap-4">
                   <ReportThumb report={r} className="h-[76px] w-[100px]" />
                   <div className="min-w-0 flex-1">
-                    <p className="flex items-center gap-2 text-small text-muted">
+                    <p className="flex flex-wrap items-center gap-x-2 text-small text-muted">
                       <CategoryIcon category={r.category} size="sm" className="bg-transparent" />
-                      <span className="font-semibold text-ink">{t(CATEGORY_META[r.category].label)}</span> #{r.code}
+                      <span className="font-semibold text-ink">{t(CATEGORY_META[r.category].label)}</span> <span className="whitespace-nowrap">#{r.code}</span>
                     </p>
                     <p className="mt-0.5 font-semibold"><TranslatedText reportId={r.id} field="title">{r.title}</TranslatedText></p>
                     <p className="mt-0.5 flex items-center gap-1 text-small font-normal text-muted">
